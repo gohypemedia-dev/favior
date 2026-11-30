@@ -11,7 +11,7 @@ import FaqSection from "@/components/FaqSection";
 import SiteFooter from "@/components/SiteFooter";
 import { db } from "@/lib/db";
 import { listActiveBanners } from "@/lib/server/controllers/banners.controller";
-import { get3DShakerData } from "@/lib/server/controllers/three-d-shaker.controller";
+import { get3DShakerData, DEFAULT_3D_SHAKER_DATA } from "@/lib/server/controllers/three-d-shaker.controller";
 
 export const dynamic = 'force-dynamic';
 
@@ -88,12 +88,20 @@ const ArrowRightIcon = () => (
 ───────────────────────────────────── */
 export default async function Home() {
   const [dbProducts, activeBanners, shakerBanner, allActiveBanners] = await Promise.all([
-    db.product.findMany({
-      orderBy: { createdAt: "desc" }
-    }),
+    db.product
+      .findMany({
+        orderBy: { createdAt: "desc" },
+      })
+      .catch((err) => {
+        console.error("Home: Failed to fetch products:", err);
+        return [];
+      }),
     listActiveBanners("hero"),
-    get3DShakerData(),
-    listActiveBanners("all")
+    get3DShakerData().catch((err) => {
+      console.error("Home: Failed to fetch 3D shaker data:", err);
+      return DEFAULT_3D_SHAKER_DATA;
+    }),
+    listActiveBanners("all"),
   ]);
 
   const allProducts: Product[] = dbProducts.map((p: any) => ({

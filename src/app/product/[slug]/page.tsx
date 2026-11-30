@@ -1,7 +1,8 @@
 import ProductDetailPage, {
   generateMetadata,
-  generateStaticParams,
 } from "../../products/[slug]/page";
 
-export { generateMetadata, generateStaticParams };
+export const dynamic = "force-dynamic";
+
+export { generateMetadata };
 export default ProductDetailPage;

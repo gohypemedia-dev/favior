@@ -234,11 +234,6 @@ function mapToProductDetail(p: any): ProductDetail {
   };
 }
 
-export async function generateStaticParams() {
-  const products = await db.product.findMany({ select: { slug: true } });
-  return products.map((p) => ({ slug: p.slug }));
-}
-
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
   const { slug } = await params;
   const dbProduct = await fetchDbProduct(slug);

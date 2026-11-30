@@ -1,5 +1,43 @@
 import { PrismaPg } from "@prisma/adapter-pg";
 import { PrismaClient } from "@prisma/client";
+import dns from "node:dns";
+
+// Ensure DNS resolution for Neon database on Windows when local router DNS fails
+if (typeof dns !== "undefined" && typeof dns.lookup === "function") {
+  const customDnsServers = ["8.8.8.8", "1.1.1.1", "8.8.4.4"];
+  try {
+    dns.setServers(customDnsServers);
+  } catch {}
+
+  const originalLookup = dns.lookup;
+  (dns as any).lookup = function (
+    hostname: string,
+    options: any,
+    callback: (err: any, address?: any, family?: any) => void
+  ) {
+    if (typeof options === "function") {
+      callback = options;
+      options = {};
+    }
+
+    if (typeof hostname === "string" && hostname.includes("neon.tech")) {
+      dns.resolve4(hostname, (err, addresses) => {
+        if (!err && addresses && addresses.length > 0) {
+          if (options && options.all) {
+            return callback(
+              null,
+              addresses.map((a) => ({ address: a, family: 4 }))
+            );
+          }
+          return callback(null, addresses[0], 4);
+        }
+        originalLookup(hostname, options, callback);
+      });
+    } else {
+      originalLookup(hostname, options, callback);
+    }
+  };
+}
 
 const globalForPrisma = globalThis as unknown as {
   prisma: PrismaClient | undefined;

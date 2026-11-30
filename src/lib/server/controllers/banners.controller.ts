@@ -204,21 +204,29 @@ export async function listBanners(category?: string) {
 }
 
 export async function listActiveBanners(category?: string) {
-  await ensureDefaultBannersSeeded()
-  const where: any = { ...excludeProductHighlights, isActive: true }
-  if (category && category !== "all") {
-    if (category === "hero") {
-      where.OR = [{ category: "hero" }, { category: null }]
+  try {
+    await ensureDefaultBannersSeeded()
+    const where: any = { ...excludeProductHighlights, isActive: true }
+    if (category && category !== "all") {
+      if (category === "hero") {
+        where.OR = [{ category: "hero" }, { category: null }]
+      } else {
+        where.category = category
+      }
     } else {
-      where.category = category
+      where.NOT = { category: "3d_shaker" }
     }
-  } else {
-    where.NOT = { category: "3d_shaker" }
+    return await (db as any).heroBanner.findMany({
+      where,
+      orderBy: { sortOrder: "asc" },
+    })
+  } catch (err) {
+    console.error("Error in listActiveBanners, returning default banners:", err)
+    if (category === "hero") {
+      return DEFAULT_HERO_BANNERS.filter((b) => b.category === "hero")
+    }
+    return DEFAULT_HERO_BANNERS
   }
-  return (db as any).heroBanner.findMany({
-    where,
-    orderBy: { sortOrder: "asc" },
-  })
 }
 
 export async function createBanner(data: {
