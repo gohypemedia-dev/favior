@@ -17,6 +17,8 @@ import {
   RotateCcw,
   CheckCircle2,
   Lock,
+  Tag,
+  Gift,
 } from "lucide-react";
 import { useCart, formatPrice } from "@/context/CartContext";
 
@@ -65,6 +67,10 @@ export function SideCartDrawer() {
     freeShippingProgress,
     addToCart,
     currencySymbol,
+    appliedCoupon,
+    discountAmount,
+    freeAccessory,
+    removeCoupon,
   } = useCart();
 
   const [isCheckingOut, setIsCheckingOut] = useState(false);
@@ -635,13 +641,83 @@ export function SideCartDrawer() {
                     gap: "6px",
                   }}
                 >
+                  {/* Coupon & Free Accessory Pill in Drawer */}
+                  {appliedCoupon && (
+                    <div
+                      style={{
+                        display: "flex",
+                        alignItems: "center",
+                        justifyContent: "space-between",
+                        backgroundColor: "#f4f4f5",
+                        border: "1px dashed #18181b",
+                        padding: "8px 12px",
+                        borderRadius: "4px",
+                        marginBottom: "4px",
+                      }}
+                    >
+                      <div style={{ display: "flex", alignItems: "center", gap: "6px" }}>
+                        {appliedCoupon === "FREEBELT" ? (
+                          <Gift style={{ width: "13px", height: "13px", color: "#16a34a" }} />
+                        ) : (
+                          <Tag style={{ width: "13px", height: "13px", color: "#18181b" }} />
+                        )}
+                        <div>
+                          <span style={{ fontSize: "11px", fontWeight: 700, textTransform: "uppercase" }}>
+                            {appliedCoupon}
+                          </span>
+                          <span style={{ fontSize: "10.5px", color: "#16a34a", marginLeft: "6px", fontWeight: 600 }}>
+                            {appliedCoupon === "SAVE300" ? "-₹300 OFF" : "Free Accessory Unlocked"}
+                          </span>
+                        </div>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={removeCoupon}
+                        style={{
+                          background: "none",
+                          border: "none",
+                          color: "#888888",
+                          cursor: "pointer",
+                          padding: 0,
+                        }}
+                        title="Remove coupon"
+                      >
+                        <X style={{ width: "12px", height: "12px" }} />
+                      </button>
+                    </div>
+                  )}
+
                   <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline" }}>
-                    <span style={{ fontSize: "14px", fontWeight: 700, color: "#111111" }}>Subtotal</span>
-                    <span style={{ fontSize: "16px", fontWeight: 800, color: "#111111" }}>
+                    <span style={{ fontSize: "13px", color: "#666666" }}>Items Subtotal</span>
+                    <span style={{ fontSize: "14px", fontWeight: 600, color: "#111111" }}>
                       {formatPrice(subtotal, currencySymbol)}
                     </span>
                   </div>
-                  <p style={{ fontSize: "11px", color: "#666666", margin: 0, lineHeight: "1.4" }}>
+
+                  {discountAmount > 0 && (
+                    <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", color: "#16a34a" }}>
+                      <span style={{ fontSize: "13px", fontWeight: 600 }}>Coupon ({appliedCoupon})</span>
+                      <span style={{ fontSize: "14px", fontWeight: 700 }}>
+                        -{formatPrice(discountAmount, currencySymbol)}
+                      </span>
+                    </div>
+                  )}
+
+                  {freeAccessory && (
+                    <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", color: "#059669" }}>
+                      <span style={{ fontSize: "13px", fontWeight: 600 }}>Bonus Gym Belt</span>
+                      <span style={{ fontSize: "14px", fontWeight: 700 }}>FREE</span>
+                    </div>
+                  )}
+
+                  <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", paddingTop: "4px", borderTop: "1px solid #f0f0f0" }}>
+                    <span style={{ fontSize: "14px", fontWeight: 700, color: "#111111" }}>Estimated Total</span>
+                    <span style={{ fontSize: "16px", fontWeight: 800, color: "#111111" }}>
+                      {formatPrice(Math.max(0, subtotal - discountAmount), currencySymbol)}
+                    </span>
+                  </div>
+
+                  <p style={{ fontSize: "11px", color: "#666666", margin: "2px 0 0 0", lineHeight: "1.4" }}>
                     Taxes and shipping calculated at checkout.
                   </p>
                 </div>

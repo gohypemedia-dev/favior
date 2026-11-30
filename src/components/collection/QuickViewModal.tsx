@@ -149,8 +149,12 @@ export function QuickViewModal({
     ? "/products/favior-luxury-gym-towel"
     : `/products/${product.id}`;
 
+  const isOutOfStock =
+    product.inStock === false ||
+    (typeof product.quantity === "number" && product.quantity <= 0);
+
   const handleAdd = () => {
-    if (product) {
+    if (product && !isOutOfStock) {
       addToCart({
         id: activeSlug,
         name: activeTitle,
@@ -432,6 +436,22 @@ export function QuickViewModal({
                   <span style={{ fontSize: "16px", fontWeight: 800, color: "#000000" }}>
                     {product.price}
                   </span>
+                  {isOutOfStock && (
+                    <span
+                      style={{
+                        fontSize: "10px",
+                        fontWeight: 700,
+                        color: "#B91C1C",
+                        backgroundColor: "#FEF2F2",
+                        border: "1px solid #FCA5A5",
+                        borderRadius: "3px",
+                        padding: "2px 6px",
+                        textTransform: "uppercase",
+                      }}
+                    >
+                      OUT OF STOCK
+                    </span>
+                  )}
                 </div>
 
                 <div style={{ display: "flex", alignItems: "center", gap: "6px", fontSize: "11px", color: "#737373", fontWeight: 500 }}>
@@ -591,6 +611,7 @@ export function QuickViewModal({
               <button
                 type="button"
                 onClick={handleAdd}
+                disabled={isOutOfStock}
                 style={{
                   width: "100%",
                   height: "42px",
@@ -601,15 +622,21 @@ export function QuickViewModal({
                   fontSize: "11px",
                   textTransform: "uppercase",
                   letterSpacing: "0.16em",
-                  backgroundColor: added ? "#5b8c38" : "#000000",
-                  color: "#ffffff",
+                  backgroundColor: isOutOfStock
+                    ? "#E4E4E7"
+                    : added
+                    ? "#5b8c38"
+                    : "#000000",
+                  color: isOutOfStock ? "#9CA3AF" : "#ffffff",
                   border: 0,
-                  cursor: "pointer",
+                  cursor: isOutOfStock ? "not-allowed" : "pointer",
                   transition: "background-color 0.2s ease",
                   boxSizing: "border-box",
                 }}
               >
-                {added ? (
+                {isOutOfStock ? (
+                  "OUT OF STOCK"
+                ) : added ? (
                   <span style={{ display: "inline-flex", alignItems: "center", gap: "8px" }}>
                     <Check className="h-4 w-4 stroke-[2.5]" /> ADDED TO CART
                   </span>

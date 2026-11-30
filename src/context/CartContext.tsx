@@ -48,9 +48,15 @@ interface CartContextType {
   shippingRemaining: number;
   freeShippingProgress: number;
   currencySymbol: string;
+  appliedCoupon: string | null;
+  discountAmount: number;
+  freeAccessory: boolean;
+  applyCoupon: (code: string) => void;
+  removeCoupon: () => void;
 }
 
 const STORAGE_KEY = "favior_shopping_cart";
+const COUPON_STORAGE_KEY = "favior_applied_coupon";
 const FREE_SHIPPING_THRESHOLD = 1999; // ₹1,999 threshold for free shipping
 
 export function parseNumericPrice(price?: string | number): number {
@@ -75,8 +81,9 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
   const [cart, setCart] = useState<CartItem[]>([]);
   const [isOpen, setIsOpen] = useState(false);
   const [isLoaded, setIsLoaded] = useState(false);
+  const [appliedCoupon, setAppliedCoupon] = useState<string | null>(null);
 
-  // Load initial cart from localStorage safely on client
+  // Load initial cart and coupon from localStorage safely on client
   useEffect(() => {
     try {
       const stored = localStorage.getItem(STORAGE_KEY);
@@ -85,6 +92,10 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
         if (Array.isArray(parsed)) {
           setCart(parsed);
         }
+      }
+      const storedCoupon = localStorage.getItem(COUPON_STORAGE_KEY);
+      if (storedCoupon) {
+        setAppliedCoupon(storedCoupon);
       }
     } catch (e) {
       console.error("Failed to load cart from localStorage", e);
@@ -102,6 +113,29 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
       console.error("Failed to save cart to localStorage", e);
     }
   }, [cart, isLoaded]);
+
+  // Sync coupon to localStorage
+  useEffect(() => {
+    if (!isLoaded) return;
+    try {
+      if (appliedCoupon) {
+        localStorage.setItem(COUPON_STORAGE_KEY, appliedCoupon);
+      } else {
+        localStorage.removeItem(COUPON_STORAGE_KEY);
+      }
+    } catch (e) {
+      console.error("Failed to sync coupon to localStorage", e);
+    }
+  }, [appliedCoupon, isLoaded]);
+
+  const applyCoupon = useCallback((code: string) => {
+    const formatted = code.trim().toUpperCase();
+    setAppliedCoupon(formatted);
+  }, []);
+
+  const removeCoupon = useCallback(() => {
+    setAppliedCoupon(null);
+  }, []);
 
   const openCart = useCallback(() => setIsOpen(true), []);
   const closeCart = useCallback(() => setIsOpen(false), []);
@@ -170,6 +204,10 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
 
   const clearCart = useCallback(() => {
     setCart([]);
+    setAppliedCoupon(null);
+    try {
+      localStorage.removeItem(COUPON_STORAGE_KEY);
+    } catch {}
   }, []);
 
   // Computed values
@@ -178,6 +216,12 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
   const freeShippingThreshold = FREE_SHIPPING_THRESHOLD;
   const shippingRemaining = Math.max(0, freeShippingThreshold - subtotal);
   const freeShippingProgress = Math.min(100, (subtotal / freeShippingThreshold) * 100);
+
+  // Discount & Accessory calculation
+  const isSave300 = appliedCoupon === "SAVE300";
+  const isFreeAccessory = appliedCoupon === "FREEBELT";
+  const discountAmount = isSave300 ? (subtotal > 0 ? Math.min(300, subtotal) : 0) : 0;
+  const freeAccessory = isFreeAccessory;
 
   // Infer currency symbol from stored item price if available
   const currencySymbol = cart[0]?.price?.includes("RS.") ? "RS. " : "₹";
@@ -200,6 +244,11 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
         shippingRemaining,
         freeShippingProgress,
         currencySymbol,
+        appliedCoupon,
+        discountAmount,
+        freeAccessory,
+        applyCoupon,
+        removeCoupon,
       }}
     >
       {children}

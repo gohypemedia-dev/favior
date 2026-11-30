@@ -58,6 +58,8 @@ export type CreateOrderInput = {
     productId: string;
     quantity: number;
     unitPrice: number;
+    name?: string;
+    slug?: string;
   }[];
 };
 
@@ -83,7 +85,7 @@ export async function createOrder(data: CreateOrderInput) {
 
 export async function updateOrderStatus(
   id: string,
-  status: "PENDING" | "CONFIRMED" | "PROCESSING" | "SHIPPED" | "DELIVERED" | "CANCELLED"
+  status: "PENDING" | "CONFIRMED" | "PROCESSING" | "SHIPPED" | "DELIVERED" | "CANCELLED" | "RETURNED" | "REFUNDED"
 ) {
   return db.order.update({
     where: { id },

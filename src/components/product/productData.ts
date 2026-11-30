@@ -65,6 +65,8 @@ export type ProductDetail = {
   completeLook: ProductImage[]
   highlights?: any[]
   specifications?: string[]
+  quantity?: number
+  inStock?: boolean
 }
 
 export const trendingProducts: ProductCard[] = [

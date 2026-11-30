@@ -20,6 +20,8 @@ import {
   AlertCircle,
   ExternalLink,
   Check,
+  Tag,
+  Gift,
 } from "lucide-react";
 
 import { AppSidebar } from "@/components/admin/navigation/app-sidebar";
@@ -193,8 +195,21 @@ export default function OrderDetailPage({ params }: { params: Promise<{ id: stri
 
   const rawAddress = order.shippingAddress || "";
   const paymentMatch = rawAddress.match(/\[Payment:\s*([A-Z_]+)\]/i);
+  const couponMatch = rawAddress.match(/\[Coupon:\s*([^\]]+)\]/i);
+  const discountMatch = rawAddress.match(/\[Discount:\s*([^\]]+)\]/i);
+  const accessoryMatch = rawAddress.match(/\[Accessory:\s*([^\]]+)\]/i);
+
+  const appliedCoupon = couponMatch ? couponMatch[1].trim() : null;
+  const appliedDiscount = discountMatch ? discountMatch[1].trim() : null;
+  const freeAccessory = accessoryMatch ? accessoryMatch[1].trim() : null;
+
   const displayPaymentMethod = order.paymentMethod || (paymentMatch ? paymentMatch[1].toUpperCase() : "CARD");
-  const cleanAddress = rawAddress.replace(/\[Payment:\s*[A-Z_]+\]/gi, "").trim();
+  const cleanAddress = rawAddress
+    .replace(/\[Payment:\s*[A-Z_]+\]/gi, "")
+    .replace(/\[Coupon:\s*[^\]]+\]/gi, "")
+    .replace(/\[Discount:\s*[^\]]+\]/gi, "")
+    .replace(/\[Accessory:\s*[^\]]+\]/gi, "")
+    .trim();
 
   const getPaymentLabel = (method: string) => {
     switch (method) {
@@ -345,6 +360,22 @@ export default function OrderDetailPage({ params }: { params: Promise<{ id: stri
                       <span style={{"color":"rgb(0,0,0,0.6)"}}>Subtotal ({totalItemsCount} items)</span>
                       <span>{formatINR(order.total)}</span>
                     </div>
+                    {appliedCoupon && (
+                      <div style={{"display":"flex","justifyContent":"space-between","paddingTop":"0.125rem","paddingBottom":"0.125rem","color":"rgb(22,163,74)","fontWeight":"600"}}>
+                        <span style={{"display":"flex","alignItems":"center","gap":"0.25rem"}}>
+                          <Tag style={{"width":"0.875rem","height":"0.875rem"}} /> Coupon Applied:
+                        </span>
+                        <span>{appliedCoupon} {appliedDiscount ? `(-${appliedDiscount})` : ""}</span>
+                      </div>
+                    )}
+                    {freeAccessory && (
+                      <div style={{"display":"flex","justifyContent":"space-between","paddingTop":"0.125rem","paddingBottom":"0.125rem","color":"rgb(5,150,105)","fontWeight":"600"}}>
+                        <span style={{"display":"flex","alignItems":"center","gap":"0.25rem"}}>
+                          <Gift style={{"width":"0.875rem","height":"0.875rem"}} /> Free Accessory:
+                        </span>
+                        <span>{freeAccessory}</span>
+                      </div>
+                    )}
                     <div style={{"display":"flex","justifyContent":"space-between","paddingTop":"0.125rem","paddingBottom":"0.125rem"}}>
                       <span style={{"color":"rgb(0,0,0,0.6)"}}>Shipping (Standard Free Delivery)</span>
                       <span>₹0.00</span>
@@ -394,6 +425,23 @@ export default function OrderDetailPage({ params }: { params: Promise<{ id: stri
                     <p style={{"fontSize":"0.875rem","lineHeight":"1.25rem","fontWeight":"600","color":"rgb(0,0,0)"}}>{order.user.name}</p>
                     <p style={{"marginTop":"0.125rem","fontSize":"0.75rem","lineHeight":"1rem","fontWeight":"500"}}>1 order placed</p>
                   </div>
+                  {(appliedCoupon || freeAccessory) && (
+                    <div style={{"marginTop":"0.75rem","paddingTop":"0.75rem","borderTopWidth":"1px","borderColor":"rgb(0,0,0,0.1)"}}>
+                      <p style={{"marginBottom":"0.375rem","fontSize":"0.75rem","lineHeight":"1rem","fontWeight":"600","color":"rgb(0,0,0,0.75)"}}>Order Offers</p>
+                      {appliedCoupon && (
+                        <div style={{"display":"flex","alignItems":"center","gap":"0.375rem","fontSize":"0.75rem","color":"rgb(22,163,74)","fontWeight":"600","marginBottom":"0.25rem"}}>
+                          <Tag style={{"width":"0.875rem","height":"0.875rem"}} />
+                          <span>Coupon: {appliedCoupon}</span>
+                        </div>
+                      )}
+                      {freeAccessory && (
+                        <div style={{"display":"flex","alignItems":"center","gap":"0.375rem","fontSize":"0.75rem","color":"rgb(5,150,105)","fontWeight":"600"}}>
+                          <Gift style={{"width":"0.875rem","height":"0.875rem"}} />
+                          <span>Accessory: {freeAccessory}</span>
+                        </div>
+                      )}
+                    </div>
+                  )}
                   <div style={{"marginTop":"calc(0.375rem * calc(1 - 0))","marginBottom":"calc(0.375rem * 0)","borderTopWidth":"1px","borderColor":"rgb(0,0,0,0.1)","paddingTop":"0.75rem"}}>
                     <p style={{"marginBottom":"0.25rem","fontSize":"0.75rem","lineHeight":"1rem","fontWeight":"600","color":"rgb(0,0,0,0.75)"}}>Contact Information</p>
                     <a

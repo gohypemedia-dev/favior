@@ -229,6 +229,8 @@ function mapToProductDetail(p: any): ProductDetail {
       { label: "Tracked shipping", detail: "Live updates", icon: "card" },
     ],
     completeLook: [],
+    quantity: typeof p.quantity === "number" ? p.quantity : 100,
+    inStock: typeof p.quantity === "number" ? p.quantity > 0 : true,
   };
 }
 

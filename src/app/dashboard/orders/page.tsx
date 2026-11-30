@@ -122,7 +122,15 @@ export default async function OrdersPage() {
                       </tr>
                     ) : orders.map((order: any) => {
                       const itemCount = order.items.reduce((sum: number, item: any) => sum + item.quantity, 0);
-                      const cleanAddress = (order.shippingAddress || "").replace(/\[Payment:\s*[A-Z_]+\]/gi, "").trim();
+                      const rawAddress = order.shippingAddress || "";
+                      const couponMatch = rawAddress.match(/\[Coupon:\s*([^\]]+)\]/i);
+                      const accessoryMatch = rawAddress.match(/\[Accessory:\s*([^\]]+)\]/i);
+                      const cleanAddress = rawAddress
+                        .replace(/\[Payment:\s*[A-Z_]+\]/gi, "")
+                        .replace(/\[Coupon:\s*[^\]]+\]/gi, "")
+                        .replace(/\[Discount:\s*[^\]]+\]/gi, "")
+                        .replace(/\[Accessory:\s*[^\]]+\]/gi, "")
+                        .trim();
                       return (
                         <tr key={order.id} style={{"cursor":"pointer","transitionProperty":"color, background-color, border-color, text-decoration-color, fill, stroke","transitionTimingFunction":"cubic-bezier(0.4, 0, 0.2, 1)","transitionDuration":"150ms","backgroundColor":"rgb(0,0,0,0.03)"}}>
                           <td style={{"borderBottomWidth":"1px","borderColor":"rgb(0,0,0,0.1)","paddingLeft":"0.75rem","paddingRight":"0.75rem","paddingTop":"0.625rem","paddingBottom":"0.625rem","fontWeight":"600","color":"rgb(0,0,0)"}}>
@@ -135,7 +143,21 @@ export default async function OrdersPage() {
                           <td style={{"borderBottomWidth":"1px","borderColor":"rgb(0,0,0,0.1)","paddingLeft":"0.75rem","paddingRight":"0.75rem","paddingTop":"0.625rem","paddingBottom":"0.625rem","textAlign":"right","fontWeight":"600","fontVariantNumeric":"tabular-nums"}}><Link href={`/dashboard/orders/${order.id}`} style={{"display":"block","color":"inherit"}}>{currencyFormatter.format(order.total)}</Link></td>
                           <td style={{"borderBottomWidth":"1px","borderColor":"rgb(0,0,0,0.1)","paddingLeft":"0.75rem","paddingRight":"0.75rem","paddingTop":"0.625rem","paddingBottom":"0.625rem"}}><Link href={`/dashboard/orders/${order.id}`} style={{"display":"block"}}><span style={{ borderRadius: "0.375rem", padding: "0.25rem 0.5rem", fontWeight: 600, ...statusClass(order.status) }}>{formatStatus(order.status)}</span></Link></td>
                           <td style={{"borderBottomWidth":"1px","borderColor":"rgb(0,0,0,0.1)","paddingLeft":"0.75rem","paddingRight":"0.75rem","paddingTop":"0.625rem","paddingBottom":"0.625rem"}}><Link href={`/dashboard/orders/${order.id}`} style={{"display":"block","color":"inherit"}}>{itemCount} {itemCount === 1 ? "item" : "items"}</Link></td>
-                          <td style={{"borderBottomWidth":"1px","borderColor":"rgb(0,0,0,0.1)","paddingLeft":"0.75rem","paddingRight":"0.75rem","paddingTop":"0.625rem","paddingBottom":"0.625rem","fontWeight":"500","color":"rgb(0,0,0,0.8)"}}><Link href={`/dashboard/orders/${order.id}`} style={{"display":"block","color":"inherit"}}>{extractPaymentMethod(order.shippingAddress)}</Link></td>
+                          <td style={{"borderBottomWidth":"1px","borderColor":"rgb(0,0,0,0.1)","paddingLeft":"0.75rem","paddingRight":"0.75rem","paddingTop":"0.625rem","paddingBottom":"0.625rem","fontWeight":"500","color":"rgb(0,0,0,0.8)"}}>
+                            <Link href={`/dashboard/orders/${order.id}`} style={{"display":"block","color":"inherit"}}>
+                              <div>{extractPaymentMethod(order.shippingAddress)}</div>
+                              {couponMatch && (
+                                <span style={{ display: "inline-block", fontSize: "10px", fontWeight: "700", color: "#16a34a", backgroundColor: "#f0fdf4", padding: "1px 5px", borderRadius: "3px", marginTop: "2px" }}>
+                                  {couponMatch[1]}
+                                </span>
+                              )}
+                              {accessoryMatch && (
+                                <span style={{ display: "inline-block", fontSize: "10px", fontWeight: "700", color: "#059669", backgroundColor: "#ecfdf5", padding: "1px 5px", borderRadius: "3px", marginTop: "2px", marginLeft: couponMatch ? "4px" : "0" }}>
+                                  +Accessory
+                                </span>
+                              )}
+                            </Link>
+                          </td>
                           <td style={{"maxWidth":"20rem","borderBottomWidth":"1px","borderColor":"rgb(0,0,0,0.1)","paddingLeft":"0.75rem","paddingRight":"0.75rem","paddingTop":"0.625rem","paddingBottom":"0.625rem","fontWeight":"500","lineHeight":"1.5","color":"rgb(0,0,0,0.8)"}}><Link href={`/dashboard/orders/${order.id}`} style={{"display":"block","color":"inherit"}}>{cleanAddress || "—"}</Link></td>
                         </tr>
                       );

@@ -4,7 +4,7 @@ import React, { useState, useEffect } from "react";
 import Navbar from "@/components/Navbar";
 import { useCart, formatPrice } from "@/context/CartContext";
 import Image from "next/image";
-import { Lock, ArrowRight, ShieldCheck, Minus, Plus } from "lucide-react";
+import { Lock, ArrowRight, ShieldCheck, Minus, Plus, Tag, Gift, Check, X } from "lucide-react";
 import Link from "next/link";
 import { authClient } from "@/lib/auth-client";
 
@@ -21,7 +21,20 @@ function useIsMobile() {
 }
 
 export default function CheckoutPage() {
-  const { cart, subtotal, currencySymbol, freeShippingThreshold, updateQuantity } = useCart();
+  const {
+    cart,
+    subtotal,
+    currencySymbol,
+    freeShippingThreshold,
+    updateQuantity,
+    appliedCoupon,
+    discountAmount,
+    freeAccessory,
+    applyCoupon,
+    removeCoupon,
+  } = useCart();
+  const [couponInput, setCouponInput] = useState("");
+  const [couponError, setCouponError] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const isMobile = useIsMobile();
@@ -79,9 +92,12 @@ export default function CheckoutPage() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           items: cart,
-          total: subtotal,
+          total,
           shippingAddress: fullAddress,
           phone: formData.phone,
+          appliedCoupon: appliedCoupon || undefined,
+          discountAmount: discountAmount || 0,
+          freeAccessory: Boolean(freeAccessory),
         }),
       });
 
@@ -107,7 +123,20 @@ export default function CheckoutPage() {
   };
 
   const shippingCost = subtotal >= freeShippingThreshold ? 0 : 500; // Flat 500 if under threshold
-  const total = subtotal + shippingCost;
+  const total = Math.max(0, subtotal - discountAmount) + shippingCost;
+
+  const handleManualApplyCoupon = (e: React.FormEvent) => {
+    e.preventDefault();
+    setCouponError(null);
+    const code = couponInput.trim().toUpperCase();
+    if (!code) return;
+    if (code === "SAVE300" || code === "FREEBELT") {
+      applyCoupon(code);
+      setCouponInput("");
+    } else {
+      setCouponError("Invalid coupon code. Try SAVE300 or FREEBELT");
+    }
+  };
 
   if (cart.length === 0) {
     return (
@@ -288,11 +317,135 @@ export default function CheckoutPage() {
                 ))}
               </div>
 
+              {/* Promo Code / Coupon Section */}
+              <div style={{ marginBottom: "20px", paddingBottom: "20px", borderBottom: "1px solid #e4e4e7" }}>
+                {appliedCoupon ? (
+                  <div
+                    style={{
+                      display: "flex",
+                      alignItems: "center",
+                      justifyContent: "space-between",
+                      backgroundColor: "#f4f4f5",
+                      border: "1px dashed #18181b",
+                      padding: "10px 14px",
+                      borderRadius: "4px",
+                    }}
+                  >
+                    <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
+                      <Tag size={14} style={{ color: "#18181b" }} />
+                      <div>
+                        <span style={{ fontSize: "12px", fontWeight: "700", textTransform: "uppercase", letterSpacing: "0.05em", color: "#18181b" }}>
+                          {appliedCoupon}
+                        </span>
+                        <p style={{ fontSize: "11px", color: "#16a34a", margin: "2px 0 0 0", fontWeight: "600" }}>
+                          {appliedCoupon === "SAVE300" ? "Flat ₹300 Discount Applied" : "Free Accessory (Weightlifting Belt) Included"}
+                        </p>
+                      </div>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => removeCoupon()}
+                      style={{
+                        background: "none",
+                        border: "none",
+                        color: "#71717a",
+                        cursor: "pointer",
+                        padding: "4px",
+                        display: "flex",
+                        alignItems: "center",
+                      }}
+                      title="Remove coupon"
+                    >
+                      <X size={14} />
+                    </button>
+                  </div>
+                ) : (
+                  <form onSubmit={handleManualApplyCoupon} style={{ display: "flex", gap: "8px" }}>
+                    <input
+                      type="text"
+                      placeholder="Coupon Code (e.g. SAVE300)"
+                      value={couponInput}
+                      onChange={(e) => setCouponInput(e.target.value)}
+                      style={{
+                        flex: 1,
+                        padding: "8px 12px",
+                        fontSize: "12px",
+                        textTransform: "uppercase",
+                        letterSpacing: "0.05em",
+                        border: "1px solid #e4e4e7",
+                        borderRadius: "2px",
+                        outline: "none",
+                      }}
+                    />
+                    <button
+                      type="submit"
+                      style={{
+                        backgroundColor: "#18181b",
+                        color: "#fff",
+                        padding: "8px 14px",
+                        fontSize: "11px",
+                        fontWeight: "700",
+                        textTransform: "uppercase",
+                        letterSpacing: "0.05em",
+                        border: "none",
+                        cursor: "pointer",
+                        borderRadius: "2px",
+                      }}
+                    >
+                      Apply
+                    </button>
+                  </form>
+                )}
+                {couponError && (
+                  <p style={{ fontSize: "11px", color: "#dc2626", marginTop: "6px", marginBottom: 0 }}>
+                    {couponError}
+                  </p>
+                )}
+              </div>
+
+              {/* Free Accessory Highlight */}
+              {freeAccessory && (
+                <div
+                  style={{
+                    display: "flex",
+                    alignItems: "center",
+                    gap: "10px",
+                    backgroundColor: "#ecfdf5",
+                    border: "1px solid #a7f3d0",
+                    padding: "10px 12px",
+                    borderRadius: "4px",
+                    marginBottom: "20px",
+                  }}
+                >
+                  <Gift size={16} style={{ color: "#059669", flexShrink: 0 }} />
+                  <div style={{ flex: 1, minWidth: 0 }}>
+                    <p style={{ fontSize: "12px", fontWeight: "700", color: "#065f46", margin: 0 }}>
+                      Free Accessory Unlocked!
+                    </p>
+                    <p style={{ fontSize: "11px", color: "#047857", margin: "2px 0 0 0" }}>
+                      Premium Favior Weightlifting Gym Belt added to your order for ₹0.
+                    </p>
+                  </div>
+                </div>
+              )}
+
               <div style={{ display: "flex", flexDirection: "column", gap: "12px", fontSize: "14px", color: "#52525b", marginBottom: "24px", paddingBottom: "24px", borderBottom: "1px solid #e4e4e7" }}>
                 <div style={{ display: "flex", justifyContent: "space-between" }}>
                   <span>Subtotal</span>
                   <span style={{ fontWeight: "500", color: "#18181b" }}>{formatPrice(subtotal, currencySymbol)}</span>
                 </div>
+                {discountAmount > 0 && (
+                  <div style={{ display: "flex", justifyContent: "space-between", color: "#16a34a" }}>
+                    <span>Coupon Discount ({appliedCoupon})</span>
+                    <span style={{ fontWeight: "600" }}>-{formatPrice(discountAmount, currencySymbol)}</span>
+                  </div>
+                )}
+                {freeAccessory && (
+                  <div style={{ display: "flex", justifyContent: "space-between", color: "#059669" }}>
+                    <span>Free Accessory (Belt)</span>
+                    <span style={{ fontWeight: "600" }}>FREE</span>
+                  </div>
+                )}
                 <div style={{ display: "flex", justifyContent: "space-between" }}>
                   <span>Shipping</span>
                   <span style={{ fontWeight: "500", color: "#18181b" }}>{shippingCost === 0 ? "Free" : formatPrice(shippingCost, currencySymbol)}</span>

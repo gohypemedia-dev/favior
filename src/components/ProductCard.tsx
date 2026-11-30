@@ -23,6 +23,8 @@ export interface Product {
   rating?: number;
   reviews?: number;
   swatches?: string[];
+  quantity?: number;
+  inStock?: boolean;
 }
 
 interface ProductCardProps {
@@ -102,9 +104,14 @@ export function ProductCard({
     onWishlistToggle?.(product, nextState);
   };
 
+  const isOutOfStock =
+    product.inStock === false ||
+    (typeof product.quantity === "number" && product.quantity <= 0);
+
   const handleAddToCart = (e: React.MouseEvent) => {
     e.stopPropagation();
     e.preventDefault();
+    if (isOutOfStock) return;
     addToCart({
       id: product.id,
       name: product.name,
@@ -163,6 +170,13 @@ export function ProductCard({
             </div>
           )}
         </Link>
+
+        {/* Out of Stock Badge */}
+        {isOutOfStock && (
+          <div className="absolute left-2.5 top-2.5 sm:left-3 sm:top-3 z-10 flex items-center gap-1 rounded bg-black/85 px-2 py-0.5 text-[9px] sm:text-[10px] font-bold tracking-wider text-white uppercase backdrop-blur-xs shadow-xs">
+            OUT OF STOCK
+          </div>
+        )}
 
         {/* Circular Wishlist Button matching Reference Image 2 Top-Right placement */}
         <button
@@ -249,10 +263,15 @@ export function ProductCard({
         {/* Shopping Bag Add to Cart Button matching Reference Image 2 */}
         <button
           type="button"
-          aria-label="Add to cart"
+          aria-label={isOutOfStock ? "Out of stock" : "Add to cart"}
           onClick={handleAddToCart}
-          className={`flex h-7 w-7 shrink-0 items-center justify-center rounded border border-neutral-300 bg-white text-neutral-800 transition-all duration-200 hover:bg-black hover:text-white hover:border-black active:scale-95 cursor-pointer ${
-            added ? "bg-black text-white border-black" : ""
+          disabled={isOutOfStock}
+          className={`flex h-7 w-7 shrink-0 items-center justify-center rounded border transition-all duration-200 ${
+            isOutOfStock
+              ? "border-neutral-200 bg-neutral-100 text-neutral-400 cursor-not-allowed opacity-60"
+              : added
+              ? "bg-black text-white border-black"
+              : "border-neutral-300 bg-white text-neutral-800 hover:bg-black hover:text-white hover:border-black active:scale-95 cursor-pointer"
           }`}
         >
           {added ? (

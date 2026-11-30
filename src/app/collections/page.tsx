@@ -43,7 +43,8 @@ export default async function CollectionsIndexPage() {
           : ["/favior_pro_shaker_black.jpg", "/favior_pro_shaker_nude.jpg"]
         : [p.mainImage],
       category: isShaker ? "shakers" : "all",
-      inStock: p.quantity > 0,
+      inStock: typeof p.quantity === "number" ? p.quantity > 0 : true,
+      quantity: typeof p.quantity === "number" ? p.quantity : 100,
       colorName: isShaker ? (isNude ? "Desert Nude" : "Stealth Black") : (p.colors?.[0]?.name || "Standard"),
       swatches: isShaker
         ? isNude ? ["#D2B48C", "#111111"] : ["#111111", "#D2B48C"]

@@ -19,12 +19,16 @@ export function ProductSummary({
   onColorChange,
   activeGallery,
 }: ProductSummaryProps) {
-  const { addToCart } = useCart();
+  const { addToCart, appliedCoupon, applyCoupon, removeCoupon } = useCart();
   const { addToWishlist, removeFromWishlist, isInWishlist } = useWishlist();
 
   const isShaker =
     (product.slug && product.slug.toLowerCase().includes("shaker")) ||
     (product.title && product.title.toLowerCase().includes("shaker"));
+
+  const isOutOfStock =
+    product.inStock === false ||
+    (typeof product.quantity === "number" && product.quantity <= 0);
 
   const [internalColor, setInternalColor] = useState(
     product.colors && product.colors.length > 0 ? product.colors[0].name : product.colorName
@@ -70,7 +74,6 @@ export function ProductSummary({
   const isWishlisted = isInWishlist(isShaker ? activeSlug : (product.id || product.slug));
   const [isDescExpanded, setIsDescExpanded] = useState(false);
   const [activeAccordion, setActiveAccordion] = useState<"care" | "shipping" | null>(null);
-  const [appliedCoupon, setAppliedCoupon] = useState<string | null>(null);
 
   useEffect(() => {
     const key = `reviews_${product.slug}`;
@@ -96,6 +99,7 @@ export function ProductSummary({
   }, [product.slug]);
 
   const handleAddToCart = () => {
+    if (isOutOfStock) return;
     addToCart({
       id: isShaker ? activeSlug : (product.id || product.slug),
       slug: activeSlug,
@@ -113,6 +117,7 @@ export function ProductSummary({
   };
 
   const handleBuyNow = () => {
+    if (isOutOfStock) return;
     addToCart({
       id: isShaker ? activeSlug : (product.id || product.slug),
       slug: activeSlug,
@@ -127,7 +132,11 @@ export function ProductSummary({
   };
 
   const handleApplyCoupon = (code: string) => {
-    setAppliedCoupon(appliedCoupon === code ? null : code);
+    if (appliedCoupon === code) {
+      removeCoupon();
+    } else {
+      applyCoupon(code);
+    }
   };
 
   return (
@@ -285,6 +294,43 @@ export function ProductSummary({
           >
             {product.shippingNotice || "INCL. OF ALL TAXES • FREE SHIPPING ABOVE ₹1,999"}
           </p>
+
+          {/* Out of Stock Notice */}
+          {isOutOfStock && (
+            <div
+              style={{
+                marginTop: "12px",
+                display: "inline-flex",
+                alignItems: "center",
+                gap: "6px",
+                backgroundColor: "#FEF2F2",
+                border: "1px solid #FCA5A5",
+                borderRadius: "4px",
+                padding: "6px 12px",
+              }}
+            >
+              <span
+                style={{
+                  width: "8px",
+                  height: "8px",
+                  borderRadius: "50%",
+                  backgroundColor: "#EF4444",
+                  display: "inline-block",
+                }}
+              />
+              <span
+                style={{
+                  fontSize: "11px",
+                  fontWeight: "700",
+                  letterSpacing: "0.08em",
+                  color: "#B91C1C",
+                  textTransform: "uppercase",
+                }}
+              >
+                OUT OF STOCK
+              </span>
+            </div>
+          )}
         </div>
 
         {/* Short Description */}
@@ -627,37 +673,52 @@ export function ProductSummary({
             <button
               type="button"
               onClick={handleAddToCart}
-              disabled={cartState !== "idle"}
+              disabled={isOutOfStock || cartState !== "idle"}
               style={{
                 flex: 1,
                 height: "48px",
-                border: "1.5px solid #111111",
-                backgroundColor:
-                  cartState === "added" ? "#111111" : "transparent",
-                color: cartState === "added" ? "#FFFFFF" : "#111111",
+                border: isOutOfStock ? "1.5px solid #E4E4E7" : "1.5px solid #111111",
+                backgroundColor: isOutOfStock
+                  ? "#F4F4F5"
+                  : cartState === "added"
+                  ? "#111111"
+                  : "transparent",
+                color: isOutOfStock
+                  ? "#A1A1AA"
+                  : cartState === "added"
+                  ? "#FFFFFF"
+                  : "#111111",
                 fontSize: "12px",
                 fontWeight: "600",
                 textTransform: "uppercase",
                 letterSpacing: "0.18em",
-                cursor: cartState === "adding" ? "not-allowed" : "pointer",
+                cursor: isOutOfStock
+                  ? "not-allowed"
+                  : cartState === "adding"
+                  ? "not-allowed"
+                  : "pointer",
                 transition: "all 0.2s ease",
               }}
               onMouseEnter={(e) => {
-                if (cartState === "idle") {
+                if (!isOutOfStock && cartState === "idle") {
                   e.currentTarget.style.backgroundColor = "#111111";
                   e.currentTarget.style.color = "#FFFFFF";
                 }
               }}
               onMouseLeave={(e) => {
-                if (cartState === "idle") {
+                if (!isOutOfStock && cartState === "idle") {
                   e.currentTarget.style.backgroundColor = "transparent";
                   e.currentTarget.style.color = "#111111";
                 }
               }}
             >
-              {cartState === "idle" && "ADD TO CART"}
-              {cartState === "adding" && "ADDING..."}
-              {cartState === "added" && "ADDED TO BAG ✓"}
+              {isOutOfStock
+                ? "OUT OF STOCK"
+                : cartState === "idle"
+                ? "ADD TO CART"
+                : cartState === "adding"
+                ? "ADDING..."
+                : "ADDED TO BAG ✓"}
             </button>
 
             <button
@@ -708,30 +769,35 @@ export function ProductSummary({
         <button
           type="button"
           onClick={handleBuyNow}
+          disabled={isOutOfStock}
           style={{
             width: "100%",
             height: "48px",
-            backgroundColor: "#000000",
-            color: "#FFFFFF",
-            border: "1.5px solid #000000",
+            backgroundColor: isOutOfStock ? "#E4E4E7" : "#000000",
+            color: isOutOfStock ? "#9CA3AF" : "#FFFFFF",
+            border: isOutOfStock ? "1.5px solid #E4E4E7" : "1.5px solid #000000",
             fontSize: "12px",
             fontWeight: "700",
             textTransform: "uppercase",
             letterSpacing: "0.18em",
-            cursor: "pointer",
+            cursor: isOutOfStock ? "not-allowed" : "pointer",
             transition: "all 0.2s ease",
-            boxShadow: "0 2px 8px rgba(0, 0, 0, 0.08)",
+            boxShadow: isOutOfStock ? "none" : "0 2px 8px rgba(0, 0, 0, 0.08)",
           }}
           onMouseEnter={(e) => {
-            e.currentTarget.style.backgroundColor = "#222222";
-            e.currentTarget.style.borderColor = "#222222";
+            if (!isOutOfStock) {
+              e.currentTarget.style.backgroundColor = "#222222";
+              e.currentTarget.style.borderColor = "#222222";
+            }
           }}
           onMouseLeave={(e) => {
-            e.currentTarget.style.backgroundColor = "#000000";
-            e.currentTarget.style.borderColor = "#000000";
+            if (!isOutOfStock) {
+              e.currentTarget.style.backgroundColor = "#000000";
+              e.currentTarget.style.borderColor = "#000000";
+            }
           }}
         >
-          BUY IT NOW
+          {isOutOfStock ? "OUT OF STOCK" : "BUY IT NOW"}
         </button>
 
         {/* Social Proof Sold Today Bar */}

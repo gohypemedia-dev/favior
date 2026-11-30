@@ -18,7 +18,7 @@ export const metadata: Metadata = {
 
 export default async function BundlesPage() {
   const dbProducts = await db.product.findMany({ orderBy: { createdAt: "desc" } });
-  const products: CatalogItem[] = dbProducts.map((p: any) => ({ id: p.id, name: p.name, desc: p.description, price: `RS. ${p.price}`, originalPrice: p.oldPrice ? `RS. ${p.oldPrice}` : undefined, numericPrice: parseFloat(p.price.replace(/,/g, "")), rating: p.rating, reviews: parseInt(p.reviewsCount, 10) || 0, img: p.mainImage, gallery: [p.mainImage], category: "bundles", inStock: p.quantity > 0 }));
+  const products: CatalogItem[] = dbProducts.map((p: any) => ({ id: p.id, slug: p.slug, name: p.name, desc: p.description, price: `RS. ${p.price}`, originalPrice: p.oldPrice ? `RS. ${p.oldPrice}` : undefined, numericPrice: parseFloat(p.price.replace(/,/g, "")), rating: p.rating, reviews: parseInt(p.reviewsCount, 10) || 0, img: p.mainImage, gallery: [p.mainImage], category: "bundles", inStock: typeof p.quantity === "number" ? p.quantity > 0 : true, quantity: p.quantity }));
 
   return (
     <div className="min-h-screen flex flex-col bg-white">

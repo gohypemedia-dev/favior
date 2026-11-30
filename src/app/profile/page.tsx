@@ -101,7 +101,7 @@ export default async function ProfileOverviewPage() {
                   {recentOrder.status} on {new Date(recentOrder.createdAt).toLocaleDateString()}
                 </p>
                 <p style={{ fontSize: "13px", fontWeight: "500", color: "#18181b", margin: 0 }}>
-                  ${recentOrder.total.toFixed(2)}
+                  ₹{recentOrder.total.toLocaleString("en-IN")}
                 </p>
               </div>
             </div>

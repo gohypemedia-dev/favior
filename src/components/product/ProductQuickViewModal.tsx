@@ -109,7 +109,12 @@ export function ProductQuickViewModal({
   const [cartState, setCartState] = useState<"idle" | "adding" | "added">("idle")
   const [isBuying, setIsBuying] = useState(false)
 
+  const isOutOfStock =
+    product.inStock === false ||
+    (typeof product.quantity === "number" && product.quantity <= 0)
+
   const handleAddToCart = () => {
+    if (isOutOfStock) return
     setCartState("adding")
     addToCart({
       id: product.slug,
@@ -127,7 +132,7 @@ export function ProductQuickViewModal({
   }
 
   const handleBuyNow = async () => {
-    if (isBuying) return
+    if (isBuying || isOutOfStock) return
     setIsBuying(true)
 
     const timer = setTimeout(() => {
@@ -295,6 +300,11 @@ export function ProductQuickViewModal({
                   <span className="font-heading text-[18px] sm:text-[22px] font-medium leading-none tracking-[-0.04em] text-black">
                     {product.price}
                   </span>
+                  {isOutOfStock && (
+                    <span className="inline-flex items-center justify-center bg-red-50 text-red-700 border border-red-200 px-2.5 py-1 text-[8.5px] sm:text-[9.5px] font-bold uppercase tracking-wider leading-none">
+                      Out Of Stock
+                    </span>
+                  )}
                   <span className="inline-flex items-center justify-center bg-black text-[#F6F2EA] px-2.5 py-1 text-[8.5px] sm:text-[9.5px] font-bold uppercase tracking-wider leading-none">
                     1,238 Sold Today
                   </span>
@@ -323,17 +333,25 @@ export function ProductQuickViewModal({
                   <button
                     type="button"
                     onClick={handleAddToCart}
-                    disabled={cartState !== "idle" || isBuying}
+                    disabled={isOutOfStock || cartState !== "idle" || isBuying}
                     className={cn(
-                      "flex h-11 flex-1 items-center justify-center border border-black text-[13px] sm:text-[14px] font-medium uppercase tracking-[0.14em] transition-all duration-200 ease-out cursor-pointer",
-                      cartState === "idle" && "bg-white text-black hover:bg-black hover:text-white",
-                      cartState === "adding" && "bg-black/10 text-black/40 border-black/10 cursor-not-allowed",
-                      cartState === "added" && "bg-[#5b8c38] text-white border-[#5b8c38]"
+                      "flex h-11 flex-1 items-center justify-center border text-[13px] sm:text-[14px] font-medium uppercase tracking-[0.14em] transition-all duration-200 ease-out",
+                      isOutOfStock
+                        ? "bg-neutral-100 text-neutral-400 border-neutral-200 cursor-not-allowed"
+                        : cartState === "idle"
+                        ? "bg-white text-black border-black hover:bg-black hover:text-white cursor-pointer"
+                        : cartState === "adding"
+                        ? "bg-black/10 text-black/40 border-black/10 cursor-not-allowed"
+                        : "bg-[#5b8c38] text-white border-[#5b8c38]"
                     )}
                   >
-                    {cartState === "idle" && "Add To Cart"}
-                    {cartState === "adding" && "Adding..."}
-                    {cartState === "added" && "Added To Bag ✓"}
+                    {isOutOfStock
+                      ? "Out Of Stock"
+                      : cartState === "idle"
+                      ? "Add To Cart"
+                      : cartState === "adding"
+                      ? "Adding..."
+                      : "Added To Bag ✓"}
                   </button>
                   <button
                     type="button"
@@ -359,13 +377,16 @@ export function ProductQuickViewModal({
                 <button
                   type="button"
                   onClick={handleBuyNow}
-                  disabled={isBuying}
+                  disabled={isOutOfStock || isBuying}
                   className={cn(
-                    "flex h-11 w-full items-center justify-center border border-black bg-black text-[13px] sm:text-[14px] font-semibold uppercase tracking-[0.14em] text-white transition-opacity duration-200 ease-out hover:bg-black/85 cursor-pointer shadow-sm active:scale-[0.99]",
+                    "flex h-11 w-full items-center justify-center border text-[13px] sm:text-[14px] font-semibold uppercase tracking-[0.14em] transition-opacity duration-200 ease-out shadow-sm active:scale-[0.99]",
+                    isOutOfStock
+                      ? "border-neutral-200 bg-neutral-200 text-neutral-400 cursor-not-allowed"
+                      : "border-black bg-black text-white hover:bg-black/85 cursor-pointer",
                     isBuying && "opacity-50 pointer-events-none"
                   )}
                 >
-                  Buy Now
+                  {isOutOfStock ? "Out Of Stock" : "Buy Now"}
                 </button>
 
               </div>

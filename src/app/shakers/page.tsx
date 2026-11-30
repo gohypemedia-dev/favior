@@ -45,7 +45,8 @@ export default async function ShakersPage() {
         ? ["/favior_pro_shaker_nude.jpg", "/favior_pro_shaker_black.jpg"]
         : ["/favior_pro_shaker_black.jpg", "/favior_pro_shaker_nude.jpg"],
       category: "shakers",
-      inStock: p.quantity > 0,
+      inStock: typeof p.quantity === "number" ? p.quantity > 0 : true,
+      quantity: p.quantity,
       colorName: isNude ? "Desert Nude" : "Stealth Black",
       swatches: isNude ? ["#D2B48C", "#111111"] : ["#111111", "#D2B48C"],
     };

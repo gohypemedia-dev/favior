@@ -15,7 +15,7 @@ export async function POST(req: Request) {
     }
 
     const body = await req.json();
-    const { items, total, shippingAddress, phone } = body;
+    const { items, total, shippingAddress, phone, appliedCoupon, discountAmount, freeAccessory } = body;
 
     if (!items || !items.length) {
       return NextResponse.json(
@@ -24,16 +24,41 @@ export async function POST(req: Request) {
       );
     }
 
+    // Embed payment & coupon/accessory metadata into shippingAddress string so it is visible in DB & Admin
+    let enrichedShippingAddress = shippingAddress || "Default Address";
+    if (appliedCoupon) {
+      enrichedShippingAddress += ` [Coupon: ${appliedCoupon}]`;
+    }
+    if (discountAmount && discountAmount > 0) {
+      enrichedShippingAddress += ` [Discount: ₹${discountAmount}]`;
+    }
+    if (freeAccessory || appliedCoupon === "FREEBELT") {
+      enrichedShippingAddress += ` [Accessory: Free Favior Weightlifting Belt Included]`;
+    }
+
     const orderInput = {
       userId: user.id,
-      items: items.map((item: any) => ({
-        productId: isShakerVariantSlug(item.productId) ? item.productId : item.id || item.productId,
-        quantity: item.quantity || 1,
-        unitPrice: parseFloat(item.price.toString().replace(/[^0-9.]/g, "")),
-      })),
+      items: items.map((item: any) => {
+        // Find clean productId: prioritize explicit item.productId or item.slug before composite item.id
+        const cleanProductId =
+          item.productId ||
+          item.slug ||
+          (typeof item.id === "string" ? item.id.split("-")[0] : item.id);
+
+        return {
+          productId: cleanProductId,
+          slug: item.slug || "",
+          name: item.name || "",
+          quantity: item.quantity || 1,
+          unitPrice: parseFloat(
+            item.price ? item.price.toString().replace(/[^0-9.]/g, "") : "0"
+          ) || 0,
+        };
+      }),
       total,
-      shippingAddress: shippingAddress || "Default Address",
+      shippingAddress: enrichedShippingAddress,
       phone: phone || (user as any).phone || "",
+      discountCode: appliedCoupon || undefined,
     };
 
     const order = await createOrder(orderInput);

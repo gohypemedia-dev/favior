@@ -116,7 +116,9 @@ export default async function Home() {
     rating: p.rating,
     reviews: parseInt(p.reviewsCount, 10) || 0,
     img: p.mainImage,
-    gallery: [p.mainImage]
+    gallery: [p.mainImage],
+    quantity: typeof p.quantity === "number" ? p.quantity : 100,
+    inStock: typeof p.quantity === "number" ? p.quantity > 0 : true,
   }));
 
   const duffle = allProducts.find((p) => p.slug === "favior-heritage-gym-duffle-bag");
