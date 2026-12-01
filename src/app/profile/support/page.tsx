@@ -23,7 +23,7 @@ export default function SupportPage() {
             <details style={{ cursor: "pointer" }}>
               <summary style={{ fontSize: "14px", fontWeight: "500", color: "#18181b", outline: "none" }}>What is your return policy?</summary>
               <p style={{ fontSize: "14px", color: "#71717a", marginTop: "8px", lineHeight: "1.5" }}>
-                We offer a 30-day return policy for all unused and unopened items. Go to the "Returns & Refunds" section to initiate a return.
+                We offer a 7-day return policy for all unused and unopened items. Go to "My Orders" on your delivered order to initiate a return.
               </p>
             </details>
             <details style={{ cursor: "pointer" }}>
@@ -42,8 +42,8 @@ export default function SupportPage() {
             <Link href="mailto:support@favior.com" style={{ fontSize: "11px", fontWeight: "bold", textTransform: "uppercase", letterSpacing: "0.05em", padding: "12px 24px", backgroundColor: "#000", color: "#fff", textDecoration: "none" }}>
               Email Support
             </Link>
-            <Link href="tel:+1234567890" style={{ fontSize: "11px", fontWeight: "bold", textTransform: "uppercase", letterSpacing: "0.05em", padding: "12px 24px", border: "1px solid #e4e4e7", color: "#18181b", textDecoration: "none" }}>
-              Call Us
+            <Link href="tel:+91XXXXXXXXXX" style={{ fontSize: "11px", fontWeight: "bold", textTransform: "uppercase", letterSpacing: "0.05em", padding: "12px 24px", border: "1px solid #e4e4e7", color: "#18181b", textDecoration: "none" }}>
+              Call Us (+91 XXXXXXXXXX)
             </Link>
           </div>
         </div>

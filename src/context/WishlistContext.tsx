@@ -90,6 +90,33 @@ export function WishlistProvider({ children }: { children: React.ReactNode }) {
     } finally {
       setIsLoaded(true);
     }
+
+    // Sync with database wishlist when user is logged in
+    fetch("/api/wishlist", { cache: "no-store" })
+      .then((res) => res.json())
+      .then((data) => {
+        if (data?.authenticated && Array.isArray(data.items)) {
+          setWishlist((prev) => {
+            const merged = [...prev];
+            for (const dbItem of data.items) {
+              const exists = merged.some(
+                (m) =>
+                  m.productId === dbItem.productId ||
+                  m.id === dbItem.id ||
+                  (m.slug && m.slug === dbItem.slug)
+              );
+              if (!exists) {
+                merged.push({
+                  ...dbItem,
+                  numericPrice: parseNumericPrice(dbItem.price),
+                });
+              }
+            }
+            return merged;
+          });
+        }
+      })
+      .catch(() => {});
   }, []);
 
   useEffect(() => {
@@ -138,10 +165,28 @@ export function WishlistProvider({ children }: { children: React.ReactNode }) {
     });
 
     setIsOpen(true); // Optionally slide open when added, similar to cart
+
+    // Sync addition to database if logged in
+    fetch("/api/wishlist", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        id: rawId,
+        productId: rawId,
+        slug: payload.slug || rawId,
+      }),
+    }).catch(() => {});
   }, []);
 
   const removeFromWishlist = useCallback((id: string) => {
-    setWishlist((prev) => prev.filter((item) => item.id !== id && item.productId !== id));
+    setWishlist((prev) => {
+      const target = prev.find((item) => item.id === id || item.productId === id);
+      const syncId = target?.productId || target?.slug || id;
+      fetch(`/api/wishlist?productId=${encodeURIComponent(syncId)}`, {
+        method: "DELETE",
+      }).catch(() => {});
+      return prev.filter((item) => item.id !== id && item.productId !== id);
+    });
   }, []);
 
   const clearWishlist = useCallback(() => {

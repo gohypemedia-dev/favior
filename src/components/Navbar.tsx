@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState, useEffect, useRef } from "react";
+import { useRouter } from "next/navigation";
 import { useCart } from "@/context/CartContext";
 import { useWishlist } from "@/context/WishlistContext";
 import { authClient } from "@/lib/auth-client";
@@ -78,7 +79,21 @@ export default function Navbar() {
   const [isScrolled, setIsScrolled] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
+  const [searchQuery, setSearchQuery] = useState("");
+  const router = useRouter();
   const { totalItems, openCart } = useCart();
+
+  const handleSearchSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    const q = searchQuery.trim();
+    setSearchOpen(false);
+    setMobileMenuOpen(false);
+    if (q) {
+      router.push(`/collections?search=${encodeURIComponent(q)}`);
+    } else {
+      router.push("/collections");
+    }
+  };
   const { totalItems: wishlistTotalItems, openWishlist } = useWishlist();
   const { data, isPending } = authClient.useSession();
   const lastScrollY = useRef(0);
@@ -188,36 +203,17 @@ export default function Navbar() {
 
           {/* Right Section: Search Icon, Account Icon, Cart Icon */}
           <div className="nav-right flex items-center justify-end gap-0.5 sm:gap-1">
-            {/* Search Icon & Expandable Bar */}
+            {/* Search Icon */}
             <div className="relative hidden sm:flex items-center justify-center">
-              {searchOpen ? (
-                <div className="flex items-center gap-1 bg-zinc-100 px-2 py-0.5 sm:px-2.5 sm:py-1 rounded-full border border-zinc-200 text-xs">
-                  <SearchIcon />
-                  <input
-                    type="text"
-                    placeholder="Search..."
-                    autoFocus
-                    className="w-20 sm:w-36 bg-transparent outline-none text-zinc-900 text-xs"
-                  />
-                  <button
-                    type="button"
-                    onClick={() => setSearchOpen(false)}
-                    className="text-zinc-400 hover:text-zinc-900 ml-1 text-xs"
-                  >
-                    ✕
-                  </button>
-                </div>
-              ) : (
-                <button
-                  type="button"
-                  aria-label="Search"
-                  onClick={() => setSearchOpen(true)}
-                  className="nav-icon-link flex items-center justify-center w-6 h-6 sm:w-8 sm:h-8 cursor-pointer text-zinc-900 hover:opacity-60 transition-opacity"
-                  title="Search"
-                >
-                  <SearchIcon />
-                </button>
-              )}
+              <button
+                type="button"
+                aria-label="Search"
+                onClick={() => setSearchOpen((prev) => !prev)}
+                className="nav-icon-link flex items-center justify-center w-6 h-6 sm:w-8 sm:h-8 cursor-pointer text-zinc-900 hover:opacity-60 transition-opacity"
+                title="Search"
+              >
+                <SearchIcon />
+              </button>
             </div>
 
             {data?.user ? (
@@ -289,6 +285,115 @@ export default function Navbar() {
             </button>
           </div>
         </div>
+
+        {/* Clean Desktop Search Bar Dropdown */}
+        {searchOpen && (
+          <div
+            className="hidden sm:block"
+            style={{
+              width: "100%",
+              borderTop: "1px solid #e5e5e5",
+              backgroundColor: "#ffffff",
+              padding: "16px 24px",
+              boxShadow: "0 8px 24px rgba(0, 0, 0, 0.06)",
+            }}
+          >
+            <form
+              onSubmit={handleSearchSubmit}
+              style={{
+                maxWidth: "720px",
+                width: "100%",
+                margin: "0 auto",
+                display: "flex",
+                alignItems: "center",
+                gap: "12px",
+                backgroundColor: "#fafafa",
+                border: "1.5px solid #d4d4d8",
+                borderRadius: "8px",
+                padding: "8px 14px",
+                boxSizing: "border-box",
+              }}
+            >
+              <span style={{ color: "#52525b", display: "flex", alignItems: "center", flexShrink: 0 }}>
+                <SearchIcon />
+              </span>
+              <input
+                type="text"
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                placeholder="Search shakers, duffle bags, towels, accessories..."
+                autoFocus
+                style={{
+                  flex: 1,
+                  backgroundColor: "transparent",
+                  border: "none",
+                  outline: "none",
+                  fontSize: "14px",
+                  fontWeight: 500,
+                  color: "#111111",
+                  minWidth: 0,
+                }}
+              />
+              {searchQuery && (
+                <button
+                  type="button"
+                  onClick={() => setSearchQuery("")}
+                  style={{
+                    background: "none",
+                    border: "none",
+                    fontSize: "11px",
+                    fontWeight: 600,
+                    textTransform: "uppercase",
+                    letterSpacing: "0.08em",
+                    color: "#71717a",
+                    cursor: "pointer",
+                    padding: "4px 6px",
+                  }}
+                >
+                  Clear
+                </button>
+              )}
+              <button
+                type="submit"
+                style={{
+                  padding: "8px 18px",
+                  backgroundColor: "#111111",
+                  color: "#ffffff",
+                  fontSize: "11px",
+                  fontWeight: 700,
+                  textTransform: "uppercase",
+                  letterSpacing: "0.12em",
+                  borderRadius: "6px",
+                  border: "none",
+                  cursor: "pointer",
+                  flexShrink: 0,
+                }}
+              >
+                Search
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setSearchOpen(false);
+                  setSearchQuery("");
+                }}
+                aria-label="Close search"
+                style={{
+                  background: "none",
+                  border: "none",
+                  color: "#71717a",
+                  cursor: "pointer",
+                  fontSize: "16px",
+                  lineHeight: 1,
+                  padding: "4px 6px",
+                  flexShrink: 0,
+                }}
+              >
+                ✕
+              </button>
+            </form>
+          </div>
+        )}
       </header>
 
       {/* Mobile Navigation Drawer - Matches exact evrydae.com inspect specs (24px 20px 32px) */}
@@ -329,21 +434,33 @@ export default function Navbar() {
               {/* Row 2: SEARCH Row */}
               <div className="border-b border-zinc-100">
                 {searchOpen ? (
-                  <div className="flex items-center justify-between h-[54px]">
+                  <form onSubmit={handleSearchSubmit} className="flex items-center justify-between h-[54px] gap-2">
                     <input
                       type="text"
-                      placeholder="SEARCH..."
+                      value={searchQuery}
+                      onChange={(e) => setSearchQuery(e.target.value)}
+                      placeholder="SEARCH PRODUCTS..."
                       autoFocus
                       className="w-full bg-transparent text-[13px] font-medium uppercase tracking-[0.08em] text-zinc-900 outline-none placeholder:text-zinc-400"
                     />
                     <button
+                      type="submit"
+                      aria-label="Submit search"
+                      className="text-zinc-700 hover:text-black p-1 cursor-pointer"
+                    >
+                      <SearchIcon />
+                    </button>
+                    <button
                       type="button"
-                      onClick={() => setSearchOpen(false)}
-                      className="text-zinc-400 hover:text-black text-xs font-bold p-1 ml-2 cursor-pointer"
+                      onClick={() => {
+                        setSearchOpen(false);
+                        setSearchQuery("");
+                      }}
+                      className="text-zinc-400 hover:text-black text-xs font-bold p-1 cursor-pointer"
                     >
                       ✕
                     </button>
-                  </div>
+                  </form>
                 ) : (
                   <button
                     type="button"

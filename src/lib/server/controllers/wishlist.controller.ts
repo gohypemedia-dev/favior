@@ -46,3 +46,19 @@ export async function toggleWishlist(userId: string, productId: string) {
     return { added: true };
   }
 }
+
+export async function addToWishlist(userId: string, productId: string) {
+  return db.wishlist.upsert({
+    where: {
+      userId_productId: { userId, productId },
+    },
+    update: {},
+    create: { userId, productId },
+  });
+}
+
+export async function removeFromWishlist(userId: string, productId: string) {
+  return db.wishlist.deleteMany({
+    where: { userId, productId },
+  });
+}

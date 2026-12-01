@@ -1,7 +1,7 @@
 "use client";
 
-import React, { useState, useMemo } from "react";
-import { useRouter } from "next/navigation";
+import React, { useState, useMemo, useEffect } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
 import { Truck, ShieldCheck, RefreshCcw, Award } from "lucide-react";
 import { ProductCard, type Product } from "@/components/ProductCard";
 import { CollectionHeader } from "./CollectionHeader";
@@ -40,13 +40,24 @@ export function CollectionPage({
   products,
 }: CollectionPageProps) {
   const router = useRouter();
+  const searchParams = useSearchParams();
   const { addToCart } = useCart();
 
   const [activeCategory, setActiveCategory] = useState<CollectionCategoryKey>(
     initialCategory || initialCollection?.categoryKey || "all"
   );
   const [filterState, setFilterState] =
-    useState<FilterState>(DEFAULT_FILTER_STATE);
+    useState<FilterState>(() => ({
+      ...DEFAULT_FILTER_STATE,
+      searchQuery: searchParams?.get("search") || "",
+    }));
+
+  useEffect(() => {
+    const q = searchParams?.get("search") || "";
+    setFilterState((prev) =>
+      prev.searchQuery === q ? prev : { ...prev, searchQuery: q }
+    );
+  }, [searchParams]);
   const [gridCols, setGridCols] = useState<2 | 3 | 4>(4);
 
   // Quick View Modal

@@ -1,6 +1,7 @@
 import React from "react";
 import Navbar from "@/components/Navbar";
 import SiteFooter from "@/components/SiteFooter";
+import { ContactForm } from "./contact-form";
 
 export default function ContactPage() {
   return (
@@ -66,43 +67,7 @@ export default function ContactPage() {
             padding: "clamp(2rem, 4vw, 3rem)", 
             borderRadius: "1.5rem" 
           }}>
-            <form style={{ display: "flex", flexDirection: "column", gap: "1.5rem" }} action="#" method="POST">
-              
-              <div style={{ display: "flex", flexWrap: "wrap", gap: "1.5rem" }}>
-                <div style={{ flex: "1 1 200px", display: "flex", flexDirection: "column", gap: "0.5rem" }}>
-                  <label htmlFor="first-name" style={{ fontSize: "0.875rem", fontWeight: 700, color: "#18181b", textTransform: "uppercase", letterSpacing: "0.025em" }}>First Name</label>
-                  <input type="text" id="first-name" name="first-name" required style={{ width: "100%", boxSizing: "border-box", backgroundColor: "#fff", border: "1px solid #e4e4e7", borderRadius: "0.75rem", padding: "0.75rem 1rem", fontSize: "1rem", outline: "none" }} />
-                </div>
-                <div style={{ flex: "1 1 200px", display: "flex", flexDirection: "column", gap: "0.5rem" }}>
-                  <label htmlFor="last-name" style={{ fontSize: "0.875rem", fontWeight: 700, color: "#18181b", textTransform: "uppercase", letterSpacing: "0.025em" }}>Last Name</label>
-                  <input type="text" id="last-name" name="last-name" required style={{ width: "100%", boxSizing: "border-box", backgroundColor: "#fff", border: "1px solid #e4e4e7", borderRadius: "0.75rem", padding: "0.75rem 1rem", fontSize: "1rem", outline: "none" }} />
-                </div>
-              </div>
-
-              <div style={{ display: "flex", flexDirection: "column", gap: "0.5rem" }}>
-                <label htmlFor="email" style={{ fontSize: "0.875rem", fontWeight: 700, color: "#18181b", textTransform: "uppercase", letterSpacing: "0.025em" }}>Email Address</label>
-                <input type="email" id="email" name="email" required style={{ width: "100%", boxSizing: "border-box", backgroundColor: "#fff", border: "1px solid #e4e4e7", borderRadius: "0.75rem", padding: "0.75rem 1rem", fontSize: "1rem", outline: "none" }} />
-              </div>
-
-              <div style={{ display: "flex", flexDirection: "column", gap: "0.5rem" }}>
-                <label htmlFor="subject" style={{ fontSize: "0.875rem", fontWeight: 700, color: "#18181b", textTransform: "uppercase", letterSpacing: "0.025em" }}>Subject</label>
-                <select id="subject" name="subject" style={{ width: "100%", boxSizing: "border-box", backgroundColor: "#fff", border: "1px solid #e4e4e7", borderRadius: "0.75rem", padding: "0.75rem 1rem", fontSize: "1rem", outline: "none", appearance: "none" }}>
-                  <option>Order Inquiry</option>
-                  <option>Product Question</option>
-                  <option>Returns & Exchanges</option>
-                  <option>Other</option>
-                </select>
-              </div>
-
-              <div style={{ display: "flex", flexDirection: "column", gap: "0.5rem" }}>
-                <label htmlFor="message" style={{ fontSize: "0.875rem", fontWeight: 700, color: "#18181b", textTransform: "uppercase", letterSpacing: "0.025em" }}>Message</label>
-                <textarea id="message" name="message" rows={5} required style={{ width: "100%", boxSizing: "border-box", backgroundColor: "#fff", border: "1px solid #e4e4e7", borderRadius: "0.75rem", padding: "0.75rem 1rem", fontSize: "1rem", outline: "none", resize: "none" }}></textarea>
-              </div>
-
-              <button type="submit" style={{ marginTop: "1rem", alignSelf: "flex-start", padding: "1rem 2rem", backgroundColor: "#000", color: "#fff", fontWeight: 700, letterSpacing: "0.1em", textTransform: "uppercase", fontSize: "0.875rem", borderRadius: "9999px", border: "none", cursor: "pointer" }}>
-                Send Message
-              </button>
-            </form>
+            <ContactForm />
           </div>
 
         </div>
