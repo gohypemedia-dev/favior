@@ -12,6 +12,7 @@ export default function Model3DSection({ data }: { data: ThreeDShakerData }) {
   const { addToCart } = useCart();
   const [isDesktop, setIsDesktop] = useState(false);
   const [added, setAdded] = useState(false);
+  const [variantStock, setVariantStock] = useState<Record<string, number>>({});
 
   const { variants } = data;
   const [selectedSize, setSelectedSize] = useState(variants[0].name);
@@ -24,6 +25,23 @@ export default function Model3DSection({ data }: { data: ThreeDShakerData }) {
     return () => window.removeEventListener("resize", checkDesktop);
   }, []);
 
+  useEffect(() => {
+    fetch("/api/products", { cache: "no-store" })
+      .then((res) => res.json())
+      .then((json) => {
+        if (json?.success && Array.isArray(json.data)) {
+          const map: Record<string, number> = {};
+          for (const p of json.data) {
+            if (p.slug && typeof p.quantity === "number") {
+              map[String(p.slug).toLowerCase()] = p.quantity;
+            }
+          }
+          setVariantStock(map);
+        }
+      })
+      .catch(() => {});
+  }, []);
+
   if (!data.isActive) {
     return null;
   }
@@ -34,9 +52,15 @@ export default function Model3DSection({ data }: { data: ThreeDShakerData }) {
   const cameraOrbit = `0deg 75deg ${isDesktop ? "220%" : "170%"}`;
 
   const item = getShakerCartItem(data, localVariant);
+  const currentStock = variantStock[item.slug.toLowerCase()];
+  const isOutOfStock = typeof currentStock === "number" && currentStock <= 0;
 
   const handleAddToCart = () => {
-    addToCart(item);
+    if (isOutOfStock) return;
+    addToCart({
+      ...item,
+      maxStock: typeof currentStock === "number" ? currentStock : undefined,
+    });
     setAdded(true);
     setTimeout(() => setAdded(false), 2000);
   };
@@ -154,16 +178,29 @@ export default function Model3DSection({ data }: { data: ThreeDShakerData }) {
 
             {/* Action Buttons */}
             <div className="hero-action-row">
-              <Link href={getShakerProductHref(localVariant.name)} className="hero-btn-buy">
-                Buy Now
-              </Link>
+              {isOutOfStock ? (
+                <button
+                  type="button"
+                  disabled
+                  className="hero-btn-buy opacity-50 cursor-not-allowed"
+                >
+                  Out of Stock
+                </button>
+              ) : (
+                <Link href={getShakerProductHref(localVariant.name)} className="hero-btn-buy">
+                  Buy Now
+                </Link>
+              )}
 
               <button
                 type="button"
                 onClick={handleAddToCart}
-                className="hero-btn-cart"
+                disabled={isOutOfStock}
+                className={`hero-btn-cart ${isOutOfStock ? "opacity-50 cursor-not-allowed" : ""}`}
               >
-                {added ? (
+                {isOutOfStock ? (
+                  <span>Out of Stock</span>
+                ) : added ? (
                   <>
                     <Check className="w-4 h-4 text-emerald-600" />
                     <span>Added to Cart</span>

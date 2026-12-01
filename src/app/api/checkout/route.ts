@@ -24,6 +24,14 @@ export async function POST(req: Request) {
       );
     }
 
+    const sanitizedPhone = typeof phone === "string" ? phone.replace(/\D/g, "") : "";
+    if (phone && !/^\d{10}$/.test(sanitizedPhone)) {
+      return NextResponse.json(
+        { error: "Please enter a valid 10-digit phone number (numbers only)." },
+        { status: 400 }
+      );
+    }
+
     // Embed payment & coupon/accessory metadata into shippingAddress string so it is visible in DB & Admin
     let enrichedShippingAddress = shippingAddress || "Default Address";
     if (appliedCoupon) {
@@ -57,7 +65,7 @@ export async function POST(req: Request) {
       }),
       total,
       shippingAddress: enrichedShippingAddress,
-      phone: phone || (user as any).phone || "",
+      phone: sanitizedPhone || (user as any).phone || "",
       discountCode: appliedCoupon || undefined,
     };
 
@@ -66,9 +74,15 @@ export async function POST(req: Request) {
     return NextResponse.json({ success: true, order });
   } catch (error: any) {
     console.error("Checkout error:", error);
+    const msg = error?.message || "Something went wrong during checkout.";
+    const isClientError =
+      msg.includes("Insufficient stock") ||
+      msg.includes("out of stock") ||
+      msg.includes("not found") ||
+      msg.includes("Missing required");
     return NextResponse.json(
-      { error: error.message || "Something went wrong during checkout." },
-      { status: 500 }
+      { error: msg },
+      { status: isClientError ? 400 : 500 }
     );
   }
 }

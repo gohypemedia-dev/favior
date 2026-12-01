@@ -31,6 +31,7 @@ export function SideCartDrawer() {
     image: string;
     color: string;
     size: string;
+    maxStock?: number;
   }>>([]);
 
   useEffect(() => {
@@ -39,15 +40,19 @@ export function SideCartDrawer() {
       .then((json) => {
         if (json.success && Array.isArray(json.data)) {
           setQuickAddItems(
-            json.data.slice(0, 2).map((p: any) => ({
-              id: p.id,
-              slug: p.slug,
-              name: p.name,
-              price: `RS. ${p.price}`,
-              image: p.mainImage,
-              color: "Standard",
-              size: "Standard",
-            }))
+            json.data
+              .filter((p: any) => typeof p.quantity !== "number" || p.quantity > 0)
+              .slice(0, 2)
+              .map((p: any) => ({
+                id: p.id,
+                slug: p.slug,
+                name: p.name,
+                price: `RS. ${p.price}`,
+                image: p.mainImage,
+                color: "Standard",
+                size: "Standard",
+                maxStock: typeof p.quantity === "number" ? p.quantity : undefined,
+              }))
           );
         }
       })
@@ -71,6 +76,8 @@ export function SideCartDrawer() {
     discountAmount,
     freeAccessory,
     removeCoupon,
+    stockWarning,
+    clearStockWarning,
   } = useCart();
 
   const [isCheckingOut, setIsCheckingOut] = useState(false);
@@ -285,6 +292,40 @@ export function SideCartDrawer() {
                 gap: "20px",
               }}
             >
+              {stockWarning && (
+                <div
+                  style={{
+                    backgroundColor: "#FEF2F2",
+                    border: "1px solid #FECACA",
+                    color: "#B91C1C",
+                    padding: "10px 12px",
+                    borderRadius: "6px",
+                    fontSize: "12px",
+                    fontWeight: 600,
+                    display: "flex",
+                    alignItems: "center",
+                    justifyContent: "space-between",
+                    gap: "8px",
+                  }}
+                >
+                  <span>{stockWarning}</span>
+                  <button
+                    type="button"
+                    onClick={clearStockWarning}
+                    style={{
+                      background: "none",
+                      border: "none",
+                      color: "#B91C1C",
+                      cursor: "pointer",
+                      fontWeight: 700,
+                      padding: "2px 4px",
+                    }}
+                    aria-label="Dismiss stock warning"
+                  >
+                    ×
+                  </button>
+                </div>
+              )}
               {cart.length === 0 ? (
                 <div
                   style={{
@@ -586,6 +627,10 @@ export function SideCartDrawer() {
                           <button
                             type="button"
                             onClick={() => updateQuantity(item.id, 1)}
+                            disabled={
+                              typeof item.maxStock === "number" &&
+                              item.quantity >= item.maxStock
+                            }
                             style={{
                               width: "28px",
                               height: "28px",
@@ -594,8 +639,16 @@ export function SideCartDrawer() {
                               justifyContent: "center",
                               background: "none",
                               border: "none",
-                              cursor: "pointer",
-                              color: "#444444",
+                              cursor:
+                                typeof item.maxStock === "number" &&
+                                item.quantity >= item.maxStock
+                                  ? "not-allowed"
+                                  : "pointer",
+                              color:
+                                typeof item.maxStock === "number" &&
+                                item.quantity >= item.maxStock
+                                  ? "#cccccc"
+                                  : "#444444",
                             }}
                             aria-label="Increase quantity"
                           >
@@ -615,6 +668,18 @@ export function SideCartDrawer() {
                           )}
                         </div>
                       </div>
+                      {typeof item.maxStock === "number" && item.maxStock <= 0 && (
+                        <span style={{ fontSize: "11px", fontWeight: 600, color: "#B91C1C" }}>
+                          Out of stock — please remove this item
+                        </span>
+                      )}
+                      {typeof item.maxStock === "number" &&
+                        item.maxStock > 0 &&
+                        item.quantity >= item.maxStock && (
+                          <span style={{ fontSize: "11px", fontWeight: 500, color: "#B45309" }}>
+                            Max available stock reached ({item.maxStock})
+                          </span>
+                        )}
                     </div>
                   </div>
                 ))

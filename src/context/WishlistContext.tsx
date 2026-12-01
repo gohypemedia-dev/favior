@@ -46,12 +46,12 @@ interface WishlistContextType {
 const STORAGE_KEY = "favior_wishlist";
 
 export function parseNumericPrice(price?: string | number): number {
-  if (typeof price === "number") return price;
+  if (typeof price === "number") return isNaN(price) ? 0 : price;
   if (!price) return 0;
-  const str = price.toString();
-  const noCommas = str.replace(/,/g, "");
-  const cleaned = noCommas.replace(/[^0-9.]/g, "");
-  const val = parseFloat(cleaned);
+  const str = price.toString().replace(/,/g, "");
+  const match = str.match(/\d+(?:\.\d+)?/);
+  if (!match) return 0;
+  const val = parseFloat(match[0]);
   return isNaN(val) ? 0 : val;
 }
 
@@ -73,7 +73,16 @@ export function WishlistProvider({ children }: { children: React.ReactNode }) {
       if (stored) {
         const parsed = JSON.parse(stored);
         if (Array.isArray(parsed)) {
-          setWishlist(parsed);
+          setWishlist(
+            parsed.map((item: WishlistItem) => {
+              const repairedPrice = parseNumericPrice(item.price);
+              return {
+                ...item,
+                numericPrice:
+                  repairedPrice > 0 ? repairedPrice : item.numericPrice || 0,
+              };
+            })
+          );
         }
       }
     } catch (e) {

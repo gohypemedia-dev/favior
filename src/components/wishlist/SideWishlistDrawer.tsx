@@ -1,16 +1,17 @@
 "use client";
 
-import React, { useEffect } from "react";
+import React, { useEffect, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { motion, AnimatePresence } from "framer-motion";
-import { X, Heart, Trash2, ShoppingBag } from "lucide-react";
-import { useWishlist, formatPrice } from "@/context/WishlistContext";
+import { X, Heart, Trash2, ShoppingBag, Check } from "lucide-react";
+import { useWishlist, formatPrice, parseNumericPrice } from "@/context/WishlistContext";
 import { useCart } from "@/context/CartContext";
 
 export function SideWishlistDrawer() {
   const { wishlist, isOpen, closeWishlist, removeFromWishlist, totalItems } = useWishlist();
   const { addToCart } = useCart();
+  const [addedId, setAddedId] = useState<string | null>(null);
 
   useEffect(() => {
     if (isOpen) {
@@ -33,10 +34,11 @@ export function SideWishlistDrawer() {
   }, [isOpen, closeWishlist]);
 
   const handleAddToCart = (item: any) => {
+    const resolvedPrice = parseNumericPrice(item.price) || item.numericPrice || 0;
     addToCart({
       id: item.productId || item.id,
       name: item.name,
-      price: item.numericPrice,
+      price: resolvedPrice,
       originalPrice: item.originalPrice,
       image: item.image,
       color: item.color,
@@ -44,8 +46,11 @@ export function SideWishlistDrawer() {
       slug: item.slug,
       quantity: 1,
     });
-    // Optional: could remove from wishlist after adding to cart
-    // removeFromWishlist(item.id);
+    setAddedId(item.id);
+    setTimeout(() => {
+      setAddedId(null);
+      closeWishlist();
+    }, 350);
   };
 
   return (
@@ -325,7 +330,7 @@ export function SideWishlistDrawer() {
                       <div style={{ marginTop: "6px", display: "flex", alignItems: "center", justifyContent: "space-between" }}>
                         <div style={{ textAlign: "left" }}>
                           <span style={{ fontSize: "13px", fontWeight: 700, color: "#111111" }}>
-                            {item.price}
+                            {formatPrice(parseNumericPrice(item.price) || item.numericPrice || 0)}
                           </span>
                           {item.originalPrice && (
                             <div style={{ fontSize: "11px", color: "#999999", textDecoration: "line-through" }}>
@@ -342,7 +347,7 @@ export function SideWishlistDrawer() {
                             alignItems: "center",
                             gap: "6px",
                             padding: "6px 10px",
-                            backgroundColor: "#111111",
+                            backgroundColor: addedId === item.id ? "#16a34a" : "#111111",
                             color: "#ffffff",
                             fontSize: "10px",
                             fontWeight: 600,
@@ -350,10 +355,20 @@ export function SideWishlistDrawer() {
                             borderRadius: "4px",
                             border: "none",
                             cursor: "pointer",
+                            transition: "background-color 0.2s ease",
                           }}
                         >
-                          <ShoppingBag style={{ width: "12px", height: "12px" }} />
-                          ADD
+                          {addedId === item.id ? (
+                            <>
+                              <Check style={{ width: "12px", height: "12px" }} />
+                              ADDED
+                            </>
+                          ) : (
+                            <>
+                              <ShoppingBag style={{ width: "12px", height: "12px" }} />
+                              ADD
+                            </>
+                          )}
                         </button>
                       </div>
                     </div>

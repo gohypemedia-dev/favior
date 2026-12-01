@@ -231,8 +231,8 @@ export default function Navbar() {
                     <UserIcon />
                   </a>
 
-                  {/* Dropdown Menu on Hover */}
-                  <div className="absolute top-full right-0 pt-2 opacity-0 group-hover:opacity-100 invisible group-hover:visible transition-all duration-200 z-50">
+                  {/* Dropdown Menu on Hover (only on true hover devices so touch devices navigate in 1 tap) */}
+                  <div className="hidden [@media(hover:hover)]:block absolute top-full right-0 pt-2 opacity-0 group-hover:opacity-100 invisible group-hover:visible transition-all duration-200 z-50">
                     <div className="bg-white border border-zinc-100 shadow-xl flex flex-col min-w-[160px] py-1">
                       <a
                         href={data.user.role === "ADMIN" ? "/dashboard" : "/profile"}

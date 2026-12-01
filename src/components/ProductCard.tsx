@@ -199,7 +199,7 @@ export function ProductCard({
               type="button"
               aria-label="Previous image"
               onClick={handlePreviousImage}
-              className="absolute left-2.5 top-1/2 z-20 hidden h-7 w-7 -translate-y-1/2 items-center justify-center rounded-full bg-white/95 text-neutral-900 shadow-md opacity-0 transition-all duration-200 ease-out group-hover:opacity-100 hover:scale-110 active:scale-95 sm:flex border border-neutral-200/50"
+              className="absolute left-2.5 top-1/2 z-20 hidden h-7 w-7 -translate-y-1/2 items-center justify-center rounded-full bg-white/95 text-neutral-900 shadow-md opacity-0 transition-all duration-200 ease-out [@media(hover:hover)]:group-hover:opacity-100 hover:scale-110 active:scale-95 sm:flex border border-neutral-200/50"
             >
               <ChevronLeft className="h-3.5 w-3.5 stroke-[2]" />
             </button>
@@ -207,7 +207,7 @@ export function ProductCard({
               type="button"
               aria-label="Next image"
               onClick={handleNextImage}
-              className="absolute right-2.5 top-1/2 z-20 hidden h-7 w-7 -translate-y-1/2 items-center justify-center rounded-full bg-white/95 text-neutral-900 shadow-md opacity-0 transition-all duration-200 ease-out group-hover:opacity-100 hover:scale-110 active:scale-95 sm:flex border border-neutral-200/50"
+              className="absolute right-2.5 top-1/2 z-20 hidden h-7 w-7 -translate-y-1/2 items-center justify-center rounded-full bg-white/95 text-neutral-900 shadow-md opacity-0 transition-all duration-200 ease-out [@media(hover:hover)]:group-hover:opacity-100 hover:scale-110 active:scale-95 sm:flex border border-neutral-200/50"
             >
               <ChevronRight className="h-3.5 w-3.5 stroke-[2]" />
             </button>
@@ -242,12 +242,10 @@ export function ProductCard({
 
       {/* Content Details Below Image matching Reference Image 2 */}
       <div className="mt-3 flex items-center justify-between gap-2 px-1">
-        <div className="min-w-0 flex-1">
-          <Link href={productHref} className="block group/title">
-            <h3 className="truncate text-[13px] sm:text-[14px] font-bold text-neutral-900 transition-colors group-hover/title:text-neutral-600">
-              {product.name}
-            </h3>
-          </Link>
+        <Link href={productHref} className="min-w-0 flex-1 block group/title">
+          <h3 className="truncate text-[13px] sm:text-[14px] font-bold text-neutral-900 transition-colors group-hover/title:text-neutral-600">
+            {product.name}
+          </h3>
           <div className="mt-0.5 flex items-center gap-2">
             <span className="text-[11px] sm:text-[12px] font-medium text-neutral-500">
               {product.price}
@@ -258,7 +256,7 @@ export function ProductCard({
               </span>
             )}
           </div>
-        </div>
+        </Link>
 
         {/* Shopping Bag Add to Cart Button matching Reference Image 2 */}
         <button

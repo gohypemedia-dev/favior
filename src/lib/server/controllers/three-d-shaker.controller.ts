@@ -4,6 +4,7 @@ export type ThreeDShakerVariant = {
   name: string
   price: string
   desc?: string
+  stock?: number
 }
 
 export type ThreeDShakerData = {
@@ -69,6 +70,35 @@ function parseBannerRecord(record: any): ThreeDShakerData {
   }
 }
 
+function getVariantProductSlug(sizeName: string) {
+  return `favior-pro-shaker-${sizeName.trim().toLowerCase().replace(/\s+/g, "-")}`
+}
+
+async function attachVariantStocks(data: ThreeDShakerData): Promise<ThreeDShakerData> {
+  try {
+    const slugs = data.variants.map((v) => getVariantProductSlug(v.name))
+    const products = await db.product.findMany({
+      where: { slug: { in: slugs } },
+      select: { slug: true, quantity: true },
+    })
+    const stockBySlug = new Map(products.map((p) => [p.slug.toLowerCase(), p.quantity]))
+    return {
+      ...data,
+      variants: data.variants.map((v) => {
+        const slug = getVariantProductSlug(v.name).toLowerCase()
+        const dbQty = stockBySlug.get(slug)
+        return {
+          ...v,
+          stock: typeof dbQty === "number" ? dbQty : typeof v.stock === "number" ? v.stock : 100,
+        }
+      }),
+    }
+  } catch (err) {
+    console.error("Failed to attach variant stocks:", err)
+    return data
+  }
+}
+
 export async function get3DShakerData(): Promise<ThreeDShakerData> {
   try {
     const existing = await (db as any).heroBanner.findFirst({
@@ -99,10 +129,10 @@ export async function get3DShakerData(): Promise<ThreeDShakerData> {
           isActive: true,
         },
       })
-      return parseBannerRecord(created)
+      return attachVariantStocks(parseBannerRecord(created))
     }
 
-    return parseBannerRecord(existing)
+    return attachVariantStocks(parseBannerRecord(existing))
   } catch (err) {
     console.error("Failed to load 3D shaker data:", err)
     return DEFAULT_3D_SHAKER_DATA
@@ -144,5 +174,53 @@ export async function update3DShakerData(data: Partial<ThreeDShakerData>): Promi
     },
   })
 
-  return parseBannerRecord(updatedRecord)
+  // Sync each variant's stock & price to its corresponding Product record in DB
+  try {
+    const shakerCategory =
+      (await db.category.findFirst({ where: { slug: "shakers" } })) ||
+      (await db.category.findFirst())
+
+    for (const variant of updatedVariants) {
+      if (!variant.name) continue
+      const slug = getVariantProductSlug(variant.name)
+      const numericStock =
+        typeof variant.stock === "number" && Number.isFinite(variant.stock)
+          ? Math.max(0, Math.floor(variant.stock))
+          : 100
+      const cleanPrice = String(variant.price || "599").replace(/[^0-9.]/g, "") || "599"
+
+      const existingProduct = await db.product.findUnique({ where: { slug } })
+      if (existingProduct) {
+        await db.product.update({
+          where: { id: existingProduct.id },
+          data: {
+            quantity: numericStock,
+            price: cleanPrice,
+            mainImage: updatedFallbackImage || existingProduct.mainImage,
+          },
+        })
+      } else if (shakerCategory) {
+        await db.product.create({
+          data: {
+            slug,
+            name: `${updatedTitle} (${variant.name})`,
+            subtitle: updatedSubtitle,
+            price: cleanPrice,
+            oldPrice: cleanPrice,
+            rating: 4.9,
+            reviewsCount: "48",
+            description: updatedDescription,
+            mainImage: updatedFallbackImage || "/favior_pro_shaker_black.jpg",
+            quantity: numericStock,
+            categoryId: shakerCategory.id,
+            sizes: [variant.name],
+          },
+        })
+      }
+    }
+  } catch (err) {
+    console.error("Failed to sync 3D shaker variant inventory to products:", err)
+  }
+
+  return attachVariantStocks(parseBannerRecord(updatedRecord))
 }

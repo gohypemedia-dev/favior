@@ -63,7 +63,13 @@ export default function CheckoutPage() {
   }, [sessionData]);
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    setFormData({ ...formData, [e.target.name]: e.target.value });
+    const { name, value } = e.target;
+    if (name === "phone") {
+      const digitsOnly = value.replace(/\D/g, "").slice(0, 10);
+      setFormData({ ...formData, phone: digitsOnly });
+      return;
+    }
+    setFormData({ ...formData, [name]: value });
   };
 
   const handlePlaceOrder = async (e: React.FormEvent) => {
@@ -79,6 +85,24 @@ export default function CheckoutPage() {
     if (cart.length === 0) {
       setError("Your cart is empty.");
       return;
+    }
+
+    if (!/^\d{10}$/.test(formData.phone)) {
+      setError("Please enter a valid 10-digit phone number (numbers only).");
+      return;
+    }
+
+    for (const item of cart) {
+      if (typeof item.maxStock === "number") {
+        if (item.maxStock <= 0) {
+          setError(`"${item.name}" is currently out of stock. Please remove it from your bag.`);
+          return;
+        }
+        if (item.quantity > item.maxStock) {
+          setError(`Only ${item.maxStock} unit(s) of "${item.name}" available in stock.`);
+          return;
+        }
+      }
     }
 
     setIsSubmitting(true);
@@ -226,7 +250,19 @@ export default function CheckoutPage() {
                   </div>
                   <div style={{ gridColumn: "1 / -1", marginTop: isMobile ? "0" : "8px" }}>
                     <label style={labelStyle}>Phone Number</label>
-                    <input required type="tel" name="phone" value={formData.phone} onChange={handleChange} style={inputStyle} />
+                    <input
+                      required
+                      type="tel"
+                      inputMode="numeric"
+                      pattern="[0-9]{10}"
+                      maxLength={10}
+                      name="phone"
+                      value={formData.phone}
+                      onChange={handleChange}
+                      placeholder="10-digit mobile number"
+                      title="Please enter a valid 10-digit phone number (numbers only)"
+                      style={inputStyle}
+                    />
                   </div>
                 </div>
               </section>
@@ -306,8 +342,33 @@ export default function CheckoutPage() {
                       <div style={{ display: "flex", alignItems: "center", border: "1px solid #e4e4e7", borderRadius: "2px", width: "fit-content" }}>
                          <button type="button" onClick={() => updateQuantity(item.id, -1)} style={{ background: "none", border: "none", padding: "4px 8px", cursor: "pointer", color: "#71717a", display: "flex", alignItems: "center" }}><Minus size={12} /></button>
                          <span style={{ fontSize: "12px", fontWeight: "bold", padding: "0 4px", minWidth: "20px", textAlign: "center" }}>{item.quantity}</span>
-                         <button type="button" onClick={() => updateQuantity(item.id, 1)} style={{ background: "none", border: "none", padding: "4px 8px", cursor: "pointer", color: "#71717a", display: "flex", alignItems: "center" }}><Plus size={12} /></button>
+                         <button
+                           type="button"
+                           onClick={() => updateQuantity(item.id, 1)}
+                           disabled={typeof item.maxStock === "number" && item.quantity >= item.maxStock}
+                           style={{
+                             background: "none",
+                             border: "none",
+                             padding: "4px 8px",
+                             cursor: typeof item.maxStock === "number" && item.quantity >= item.maxStock ? "not-allowed" : "pointer",
+                             color: typeof item.maxStock === "number" && item.quantity >= item.maxStock ? "#d4d4d8" : "#71717a",
+                             display: "flex",
+                             alignItems: "center",
+                           }}
+                         >
+                           <Plus size={12} />
+                         </button>
                       </div>
+                      {typeof item.maxStock === "number" && item.maxStock <= 0 && (
+                        <p style={{ fontSize: "10px", color: "#dc2626", fontWeight: 600, margin: "4px 0 0 0" }}>
+                          Out of stock
+                        </p>
+                      )}
+                      {typeof item.maxStock === "number" && item.maxStock > 0 && item.quantity >= item.maxStock && (
+                        <p style={{ fontSize: "10px", color: "#b45309", fontWeight: 500, margin: "4px 0 0 0" }}>
+                          Max stock: {item.maxStock}
+                        </p>
+                      )}
 
                     </div>
                     <div style={{ display: "flex", flexDirection: "column", justifyContent: "center", alignItems: "flex-end", textAlign: "right" }}>

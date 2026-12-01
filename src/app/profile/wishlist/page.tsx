@@ -36,15 +36,23 @@ export default async function WishlistPage() {
                 )}
                 <p style={{ fontSize: "13px", fontWeight: "bold", color: "#18181b", margin: "0 0 8px 0" }}>{item.product.name}</p>
                 <div style={{ display: "flex", gap: "8px", alignItems: "center" }}>
-                  <p style={{ fontSize: "12px", color: "#18181b", fontWeight: "bold", margin: 0 }}>${item.product.price}</p>
+                  <p style={{ fontSize: "12px", color: "#18181b", fontWeight: "bold", margin: 0 }}>₹{item.product.price}</p>
                   {item.product.oldPrice && (
-                    <p style={{ fontSize: "11px", color: "#a1a1aa", textDecoration: "line-through", margin: 0 }}>${item.product.oldPrice}</p>
+                    <p style={{ fontSize: "11px", color: "#a1a1aa", textDecoration: "line-through", margin: 0 }}>₹{item.product.oldPrice}</p>
                   )}
                 </div>
               </Link>
               
               <div style={{ marginTop: "16px", paddingTop: "16px", borderTop: "1px solid #f4f4f5" }}>
-                 <WishlistClientActions userId={user.id} productId={item.productId} />
+                 <WishlistClientActions
+                   userId={user.id}
+                   productId={item.productId}
+                   name={item.product.name}
+                   price={item.product.price}
+                   originalPrice={item.product.oldPrice || undefined}
+                   image={item.product.mainImage || ""}
+                   slug={item.product.slug}
+                 />
               </div>
             </div>
           ))}

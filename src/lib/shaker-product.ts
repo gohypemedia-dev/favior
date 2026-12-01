@@ -15,9 +15,11 @@ export function formatShakerPrice(price: string) {
 }
 
 export function getShakerCartItem(data: ThreeDShakerData, variant: ThreeDShakerVariant) {
+  const variantSlug = `${SHAKER_PRODUCT_SLUG}-${variant.name.trim().toLowerCase().replace(/\s+/g, "-")}`;
   return {
-    id: `${SHAKER_PRODUCT_SLUG}-${variant.name}`,
-    slug: SHAKER_PRODUCT_SLUG,
+    id: variantSlug,
+    productId: variantSlug,
+    slug: variantSlug,
     name: `${data.title} (${variant.name})`,
     price: formatShakerPrice(variant.price),
     image: data.fallbackImage,

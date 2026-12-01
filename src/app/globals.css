@@ -35,6 +35,18 @@
   --accent-amber: #000000;
 }
 
+/* Eliminate 300ms tap delay and double-tap hover/zoom issues across all interactive elements */
+html,
+body,
+a,
+button,
+input,
+select,
+textarea,
+[role="button"] {
+  touch-action: manipulation;
+}
+
 /* ── Aesop / Favior Luxury Navbar & Cart Badge Styles ── */
 .aesop-header {
   position: fixed;

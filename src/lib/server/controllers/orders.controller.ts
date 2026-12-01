@@ -44,77 +44,65 @@ export async function createOrder(data: ordersDal.CreateOrderInput) {
         product = await productsDal.getProductBySlug(item.slug);
       }
 
-      // 3. Known product alias mapping (shakers, duffle bags, kits, towels)
+      // 3. Exact legacy alias mapping (only for legacy slugs, never override 300ml/750ml into 700ml)
       if (!product) {
         const candidateKeys = [item.productId, item.slug, item.name]
           .filter(Boolean)
           .map((k) => String(k).toLowerCase());
 
-        const isShakerItem = candidateKeys.some(
-          (k) =>
-            k.includes("shaker") ||
-            k.includes("phantom") ||
-            k.includes("favior-pro") ||
-            k.includes("aube") ||
-            k.includes("lumen")
-        );
+        const is300mlShaker = candidateKeys.some((k) => k.includes("300ml"));
+        const is750mlShaker = candidateKeys.some((k) => k.includes("750ml"));
 
-        const isDuffleItem = candidateKeys.some(
-          (k) => k.includes("duffle") || k.includes("havane") || k.includes("heritage")
-        );
-
-        const isKitItem = candidateKeys.some(
-          (k) => k.includes("complete") || k.includes("kit") || k.includes("bundle")
-        );
-
-        const isTowelItem = candidateKeys.some(
-          (k) => k.includes("towel") || k.includes("brume") || k.includes("luxury gym towel")
-        );
-
-        if (isShakerItem) {
+        if (is300mlShaker) {
+          product = await productsDal.getProductBySlug("favior-pro-shaker-300ml");
+        } else if (is750mlShaker) {
+          product = await productsDal.getProductBySlug("favior-pro-shaker-750ml");
+        } else if (
+          candidateKeys.some(
+            (k) =>
+              k === "the-aube" ||
+              k === "the-lumen" ||
+              k === "favior-pro-series-shaker-700ml-desert-nude" ||
+              k.includes("700ml") ||
+              k.includes("phantom") ||
+              k.includes("dune")
+          )
+        ) {
           product =
             (await productsDal.getProductBySlug("favior-pro-series-shaker-stealth-black")) ||
             (await productsDal.getProductById("cmwkgoivb0000x8v8pdeyb7l6"));
-        } else if (isKitItem) {
-          product =
-            (await productsDal.getProductBySlug("favior-complete-gym-kit")) ||
-            (await productsDal.getProductById("cmsx3ewtt000m5ghynheewnvi"));
-        } else if (isTowelItem) {
-          product =
-            (await productsDal.getProductBySlug("favior-luxury-gym-towel")) ||
-            (await productsDal.getProductById("cmwkefz2o0000fsv8bs8tinhn"));
-        } else if (isDuffleItem) {
+        } else if (candidateKeys.some((k) => k === "the-havane" || k === "favior-heritage-gym-duffle-bag")) {
           product =
             (await productsDal.getProductBySlug("favior-heritage-gym-duffle-bag-35l")) ||
             (await productsDal.getProductBySlug("favior-heritage-gym-duffle-bag")) ||
             (await productsDal.getProductById("cmwkgw5cg0000rgv8s0ylgnbi"));
+        } else if (candidateKeys.some((k) => k === "the-brume" || k === "favior-luxury-gym-towel")) {
+          product =
+            (await productsDal.getProductBySlug("favior-luxury-gym-towel")) ||
+            (await productsDal.getProductById("cmwkefz2o0000fsv8bs8tinhn"));
+        } else if (candidateKeys.some((k) => k === "favior-complete-gym-kit")) {
+          product =
+            (await productsDal.getProductBySlug("favior-complete-gym-kit")) ||
+            (await productsDal.getProductById("cmsx3ewtt000m5ghynheewnvi"));
         }
       }
 
-      // 4. Try matching against all products in DB by name or partial slug match
+      // 4. Try exact name or slug match against all products in DB
       if (!product) {
         const allProducts = await productsDal.getAllProducts();
-        const itemName = (item.name || "").toLowerCase();
-        const itemProdId = (item.productId || "").toLowerCase();
-        const itemSlug = (item.slug || "").toLowerCase();
+        const itemName = (item.name || "").trim().toLowerCase();
+        const itemProdId = (item.productId || "").trim().toLowerCase();
+        const itemSlug = (item.slug || "").trim().toLowerCase();
 
         product = allProducts.find((p) => {
-          const pName = p.name.toLowerCase();
-          const pSlug = p.slug.toLowerCase();
+          const pName = p.name.trim().toLowerCase();
+          const pSlug = p.slug.trim().toLowerCase();
           return (
-            (itemName && (pName.includes(itemName) || itemName.includes(pName))) ||
-            (itemProdId && (pSlug.includes(itemProdId) || itemProdId.includes(pSlug))) ||
-            (itemSlug && (pSlug.includes(itemSlug) || itemSlug.includes(pSlug)))
+            (itemName && pName === itemName) ||
+            (itemProdId && pSlug === itemProdId) ||
+            (itemSlug && pSlug === itemSlug)
           );
         });
-
-        // 5. If STILL not found, log warning and use fallback only as absolute last resort
-        if (!product && allProducts.length > 0) {
-          console.warn(
-            `[OrderController] Could not find product for: id=${item.productId}, slug=${item.slug}, name=${item.name}. Falling back to default.`
-          );
-          product = allProducts[0];
-        }
       }
 
       if (!product) {
@@ -129,11 +117,42 @@ export async function createOrder(data: ordersDal.CreateOrderInput) {
 
       return {
         productId: product.id,
+        productName: product.name,
+        availableStock: typeof product.quantity === "number" ? product.quantity : 0,
         quantity: Math.max(1, item.quantity || 1),
         unitPrice: itemPrice,
       };
     })
   );
+
+  // Aggregate requested quantities per productId and validate inventory before creating order
+  const requestedByProduct = new Map<
+    string,
+    { name: string; available: number; requested: number }
+  >();
+  for (const item of resolvedItems) {
+    const existing = requestedByProduct.get(item.productId);
+    if (existing) {
+      existing.requested += item.quantity;
+    } else {
+      requestedByProduct.set(item.productId, {
+        name: item.productName,
+        available: item.availableStock,
+        requested: item.quantity,
+      });
+    }
+  }
+
+  for (const [, info] of requestedByProduct) {
+    if (info.available <= 0) {
+      throw new Error(`"${info.name}" is currently out of stock.`);
+    }
+    if (info.requested > info.available) {
+      throw new Error(
+        `Insufficient stock for "${info.name}". Only ${info.available} left in stock (requested ${info.requested}).`
+      );
+    }
+  }
 
   const calculatedSubtotal = resolvedItems.reduce(
     (sum, item) => sum + item.unitPrice * item.quantity,
@@ -146,18 +165,45 @@ export async function createOrder(data: ordersDal.CreateOrderInput) {
       ? data.total
       : calculatedSubtotal;
 
-  const createdOrder = await ordersDal.createOrder({
-    ...data,
-    items: resolvedItems,
-    total: finalTotal,
-  });
+  const { db } = await import("@/lib/db");
 
-  // Automatically reduce product inventory stock in database
-  await Promise.all(
-    resolvedItems.map((item) =>
-      productsDal.decrementProductStock(item.productId, item.quantity)
-    )
-  );
+  // Atomically decrement inventory and create order inside a single transaction
+  const createdOrder = await db.$transaction(async (tx) => {
+    for (const [productId, info] of requestedByProduct) {
+      const updated = await tx.product.updateMany({
+        where: {
+          id: productId,
+          quantity: { gte: info.requested },
+        },
+        data: {
+          quantity: { decrement: info.requested },
+        },
+      });
+      if (updated.count === 0) {
+        throw new Error(
+          `Insufficient stock for "${info.name}". Only ${info.available} left in stock.`
+        );
+      }
+    }
+
+    return tx.order.create({
+      data: {
+        userId: data.userId,
+        total: finalTotal,
+        shippingAddress: data.shippingAddress,
+        items: {
+          create: resolvedItems.map((item) => ({
+            productId: item.productId,
+            quantity: item.quantity,
+            unitPrice: item.unitPrice,
+          })),
+        },
+      },
+      include: {
+        items: true,
+      },
+    });
+  });
 
   // Increment discount usage count if a discount code or automatic discount was applied
   if (data.discountCode) {
