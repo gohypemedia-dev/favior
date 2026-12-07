@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React, { useCallback, useEffect, useState } from "react";
 import Image, { getImageProps } from "next/image";
 import Link from "next/link";
 import { useStorefrontEntrance } from "./StorefrontIntro";
@@ -262,10 +262,14 @@ export default function HeroVideo({ banners = [] }: { banners?: HeroBannerProps[
   const headingWords = activeBanner.title.trim().split(/\s+/);
   const isFitnessHeadline = headingWords.join(" ").toUpperCase() === "PREMIUM FITNESS ESSENTIALS";
 
-  function handleInitialImageReady() {
+  const handleInitialImageReady = useCallback(() => {
     setFirstImageReady(true);
     reportHeroReady();
-  }
+  }, [reportHeroReady]);
+
+  const checkInitialImage = useCallback((image: HTMLImageElement | null) => {
+    if (image?.complete) handleInitialImageReady();
+  }, [handleInitialImageReady]);
 
   useEffect(() => {
     if (!revealed || !firstImageReady || slides.length <= 1) return;
@@ -393,6 +397,7 @@ export default function HeroVideo({ banners = [] }: { banners?: HeroBannerProps[
                     alt={alt}
                     loading="eager"
                     fetchPriority={index === 0 && !firstImageReady ? "high" : "low"}
+                    ref={index === 0 ? checkInitialImage : undefined}
                     onLoad={index === 0 ? handleInitialImageReady : undefined}
                     onError={index === 0 ? handleInitialImageReady : undefined}
                   />
