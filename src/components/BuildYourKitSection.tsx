@@ -23,7 +23,7 @@ interface BuildYourKitSectionProps {
 export function BuildYourKitSection({ items }: BuildYourKitSectionProps) {
   const { addToCart } = useCart();
   const [showAll, setShowAll] = useState(false);
-  const displayItems = showAll ? items : items.slice(0, 3);
+  const displayItems = showAll ? items : items.slice(0, 4);
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
 
   const toggleItem = (id: string) => {
@@ -59,16 +59,19 @@ export function BuildYourKitSection({ items }: BuildYourKitSectionProps) {
         backgroundColor: "#f7f6f2",
         paddingTop: "56px",
         paddingBottom: "64px",
+        paddingLeft: "16px",
+        paddingRight: "16px",
         borderTop: "1px solid #e5e5e5",
         borderBottom: "1px solid #e5e5e5",
       }}
     >
       <div
         style={{
-          maxWidth: "1240px",
+          maxWidth: "1320px",
           margin: "0 auto",
-          paddingLeft: "24px",
-          paddingRight: "24px",
+          width: "100%",
+          paddingLeft: "0px",
+          paddingRight: "0px",
           boxSizing: "border-box",
         }}
       >
@@ -85,7 +88,7 @@ export function BuildYourKitSection({ items }: BuildYourKitSectionProps) {
               margin: "0 0 8px 0",
             }}
           >
-            BUILD YOUR KIT.
+            BUILD YOUR KIT
           </h2>
           <p
             style={{
@@ -98,11 +101,10 @@ export function BuildYourKitSection({ items }: BuildYourKitSectionProps) {
           </p>
         </div>
 
-        {/* Product Cards Grid matching Bestsellers card design */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
-          {displayItems.map((item, idx) => {
+        {/* 4-Column Product Cards Grid matching Bestsellers */}
+        <div className="grid grid-cols-2 lg:grid-cols-4 w-full" style={{ gap: "12px", width: "100%" }}>
+          {displayItems.map((item) => {
             const isSelected = selectedIds.includes(item.id);
-            const numLabel = String(idx + 1).padStart(2, "0");
 
             return (
               <article
@@ -120,23 +122,18 @@ export function BuildYourKitSection({ items }: BuildYourKitSectionProps) {
               >
                 {/* Rounded Image Container matching Bestsellers ProductCard */}
                 <div
-                  className={`relative aspect-[4/5] w-full overflow-hidden rounded-2xl sm:rounded-[20px] bg-white shadow-2xs transition-all duration-300 group-hover:shadow-md group-hover:-translate-y-0.5 ${
+                  className={`relative aspect-[3/4] sm:aspect-[4/5] w-full overflow-hidden rounded-2xl sm:rounded-[20px] bg-white shadow-2xs transition-all duration-300 group-hover:shadow-md group-hover:-translate-y-0.5 ${
                     isSelected
                       ? "border-2 border-black"
                       : "border border-neutral-200/80"
                   }`}
                 >
-                  {/* Top-Left Number Pill */}
-                  <span className="absolute left-3 top-3 z-10 text-[11px] font-bold tracking-wider text-neutral-500">
-                    {numLabel}
-                  </span>
-
-                  {/* Top-Right Selection Checkbox */}
+                  {/* Top-Right Selection Checkbox (visible when selected or on hover) */}
                   <span
                     className={`absolute right-3 top-3 z-10 flex h-6 w-6 items-center justify-center rounded border transition-all duration-150 ${
                       isSelected
-                        ? "border-black bg-black text-white"
-                        : "border-neutral-300 bg-white text-transparent"
+                        ? "border-black bg-black text-white opacity-100"
+                        : "border-neutral-300 bg-white/80 text-transparent opacity-0 group-hover:opacity-40"
                     }`}
                   >
                     <Check size={14} strokeWidth={3} />
@@ -146,24 +143,23 @@ export function BuildYourKitSection({ items }: BuildYourKitSectionProps) {
                     src={item.image}
                     alt={item.name}
                     fill
-                    sizes="(max-width: 768px) 100vw, 33vw"
-                    className="object-contain p-6 transition-transform duration-500 ease-out group-hover:scale-105"
+                    sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 25vw"
+                    className="object-contain p-2 sm:p-2.5 transition-transform duration-500 ease-out group-hover:scale-105"
                   />
                 </div>
 
                 {/* Content Details Below Image matching Bestsellers */}
-                <div className="mt-3 flex items-center justify-between gap-2 px-1">
+                <div className="mt-4 flex items-center justify-between gap-2 px-1" style={{ marginTop: "16px" }}>
                   <div className="min-w-0 flex-1">
-                    <h3 className="truncate text-[14px] font-bold text-neutral-900">
+                    <h3 className="truncate text-[13px] sm:text-[14px] font-bold text-neutral-900 transition-colors group-hover:text-neutral-600">
                       {item.name}
                     </h3>
-                    <p className="mt-0.5 truncate text-[12px] font-medium text-neutral-500">
-                      {item.tagline}
-                    </p>
+                    <div className="mt-0.5 flex items-center gap-2">
+                      <span className="text-[11px] sm:text-[12px] font-medium text-neutral-500">
+                        {item.price}
+                      </span>
+                    </div>
                   </div>
-                  <span className="text-[12px] font-bold text-neutral-900 shrink-0">
-                    {item.price}
-                  </span>
                 </div>
               </article>
             );
@@ -253,7 +249,7 @@ export function BuildYourKitSection({ items }: BuildYourKitSectionProps) {
             flexWrap: "wrap",
           }}
         >
-          {items.length > 3 && (
+          {items.length > 4 && (
             <button
               type="button"
               onClick={() => setShowAll((prev) => !prev)}

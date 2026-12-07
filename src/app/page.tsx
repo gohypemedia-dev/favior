@@ -331,54 +331,6 @@ async function HomeContent() {
       </section>
       )}
 
-      {/* ── Split 2: Never miss a rep (Shaker Bottle) ── */}
-      {shakerSplitBanner.isActive && (shakerSplitBanner.src || shakerImg) && (
-      <section className="split-section">
-        <div className="split-content" style={{ background: "var(--bg-cream)" }}>
-          <h2 className="serif" style={{ color: "var(--text-dark)" }}>
-            {shakerSplitBanner.title.includes(".") ? (
-              <>
-                {shakerSplitBanner.title.split(".")[0]}.{" "}
-                <em>{shakerSplitBanner.title.split(".").slice(1).join(".").trim()}</em>
-              </>
-            ) : (
-              shakerSplitBanner.title
-            )}
-          </h2>
-          {shakerSplitBanner.caption && <p>{shakerSplitBanner.caption}</p>}
-          <Link href={shakerSplitBanner.linkUrl || "/shakers"} className="btn btn-dark" style={{ alignSelf: "flex-start" }}>
-            {shakerSplitBanner.cta || "Shop Shakers"}
-          </Link>
-        </div>
-        <div
-          style={{
-            backgroundColor: "#ffffff",
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "center",
-            width: "100%",
-            height: "100%",
-            minHeight: "480px",
-            padding: "36px",
-          }}
-        >
-          <Image
-            src={shakerSplitBanner.src || shakerImg}
-            alt={shakerSplitBanner.alt || shakerSplitBanner.title}
-            width={800}
-            height={600}
-            sizes="(max-width: 767px) 100vw, 50vw"
-            style={{
-              width: "100%",
-              height: "100%",
-              maxHeight: "480px",
-              objectFit: "contain",
-            }}
-          />
-        </div>
-      </section>
-      )}
-
       {/* ── Build Your Kit: Interactive 3-Card Essentials Builder ── */}
       {kitBanner.isActive && (
         <BuildYourKitSection
