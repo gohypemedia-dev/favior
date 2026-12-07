@@ -2,6 +2,7 @@
 
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
+import { groupShakerProducts } from "@/lib/shaker-product";
 import { ProductCard, type Product } from "@/components/ProductCard";
 
 interface ProductRecommendationsProps {
@@ -44,20 +45,6 @@ const DEFAULT_RECOMMENDATIONS: Product[] = [
     href: "/products/favior-heritage-gym-duffle-bag",
   },
   {
-    id: "favior-pro-series-shaker-stealth-black",
-    slug: "favior-pro-series-shaker-stealth-black",
-    name: "Favior Phantom Shaker (700ml)",
-    desc: "Shatterproof BPA-free Tritan with cyclone turbine mixing wheel and 100% leak-proof lid.",
-    price: "RS. 899",
-    originalPrice: "RS. 1,299",
-    rating: 4.8,
-    reviews: 98,
-    badge: "ESSENTIAL",
-    img: "/favior_pro_shaker_black.jpg",
-    gallery: ["/favior_pro_shaker_black.jpg", "/favior_pro_shaker_nude.jpg"],
-    href: "/products/favior-pro-series-shaker-stealth-black",
-  },
-  {
     id: "favior-luxury-gym-towel",
     slug: "favior-luxury-gym-towel",
     name: "Favior Luxury Gym Towel",
@@ -71,20 +58,7 @@ const DEFAULT_RECOMMENDATIONS: Product[] = [
     gallery: ["/favior_luxury_towel.jpg"],
     href: "/products/favior-luxury-gym-towel",
   },
-  {
-    id: "favior-pro-steel-shaker-black",
-    slug: "favior-pro-series-shaker-stealth-black",
-    name: "Favior Phantom Shaker (700ml)",
-    desc: "Shatterproof BPA-free Tritan with cyclone turbine mixing wheel and 100% leak-proof lid.",
-    price: "RS. 899",
-    originalPrice: "RS. 1,299",
-    rating: 4.8,
-    reviews: 98,
-    badge: "ESSENTIAL",
-    img: "/favior_pro_shaker_black.jpg",
-    gallery: ["/favior_pro_shaker_black.jpg"],
-    href: "/products/favior-pro-series-shaker-stealth-black",
-  },
+
 ];
 
 export function ProductRecommendations({
@@ -119,8 +93,9 @@ export function ProductRecommendations({
             img: p.mainImage,
             gallery: [p.mainImage],
             href: `/products/${p.slug}`,
+            quantity: p.quantity,
           }));
-          setDbProducts(mapped);
+          setDbProducts(groupShakerProducts(mapped));
         }
       })
       .catch(() => {});
@@ -202,25 +177,6 @@ export function ProductRecommendations({
         result.push(fb);
       }
     }
-  }
-
-  // If still fewer than limit (e.g. when viewing shaker itself), add shaker with second image
-  if (result.length < limit) {
-    const shakerFallback: Product = {
-      id: "favior-pro-series-shaker-featured",
-      slug: "favior-pro-series-shaker-stealth-black",
-      name: "Favior Phantom Shaker (700ml)",
-      desc: "Shatterproof BPA-free Tritan with cyclone turbine mixing wheel and 100% leak-proof lid.",
-      price: "RS. 899",
-      originalPrice: "RS. 1,299",
-      rating: 4.8,
-      reviews: 98,
-      badge: "FEATURED",
-      img: "/favior_pro_shaker_black.jpg",
-      gallery: ["/favior_pro_shaker_black.jpg"],
-      href: "/products/favior-pro-series-shaker-stealth-black",
-    };
-    result.push(shakerFallback);
   }
 
   const displayProducts: Product[] = result.slice(0, limit);

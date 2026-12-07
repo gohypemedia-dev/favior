@@ -1321,6 +1321,39 @@ body {
   white-space: nowrap;
 }
 
+@media (max-width: 639px) {
+  .aesop-nav-top {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    column-gap: 4px;
+  }
+
+  .aesop-nav-top .nav-logo-centered {
+    position: static;
+    transform: none;
+  }
+
+  .aesop-nav-top .nav-logo-centered img {
+    max-width: 100%;
+  }
+
+  .aesop-nav-top .nav-right {
+    gap: 0;
+  }
+
+  .aesop-nav-top .mobile-menu-toggle,
+  .aesop-nav-top .nav-right .nav-icon-link,
+  .aesop-nav-top .nav-right .nav-cart-badge {
+    width: 40px;
+    height: 44px;
+  }
+
+  .aesop-nav-top .nav-right .cart-count {
+    top: 2px;
+    right: 0;
+  }
+}
+
 .nav-category-links {
   display: flex;
   align-items: center;
@@ -1387,6 +1420,72 @@ body {
   margin: 0;
   display: flex;
   align-items: center;
+}
+
+.nav-search-panel {
+  padding: 12px clamp(12px, 4vw, 24px);
+}
+
+.nav-search-form {
+  gap: 12px;
+  padding: 8px 14px;
+}
+
+.nav-search-field {
+  font-size: 14px;
+}
+
+.nav-search-leading {
+  display: flex;
+  align-items: center;
+  flex-shrink: 0;
+  color: #52525b;
+}
+
+.nav-search-submit {
+  padding: 8px 18px;
+}
+
+.nav-search-submit svg {
+  display: none;
+}
+
+.nav-search-close {
+  padding: 4px 6px;
+}
+
+@media (max-width: 639px) {
+  .nav-search-panel {
+    padding: 8px 12px;
+  }
+
+  .nav-search-form {
+    gap: 4px;
+    padding: 4px 5px 4px 12px;
+  }
+
+  .nav-search-field {
+    font-size: 16px;
+  }
+
+  .nav-search-leading,
+  .nav-search-clear,
+  .nav-search-submit span {
+    display: none;
+  }
+
+  .nav-search-submit,
+  .nav-search-close {
+    display: grid;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    padding: 0;
+  }
+
+  .nav-search-submit svg {
+    display: block;
+  }
 }
 
 .nav-search-input::placeholder {

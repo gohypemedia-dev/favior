@@ -7,6 +7,7 @@ import Image from "next/image";
 import { Lock, ArrowRight, ShieldCheck, Minus, Plus, Tag, Gift, Check, X } from "lucide-react";
 import Link from "next/link";
 import { authClient } from "@/lib/auth-client";
+import { createAddress } from "@/lib/server/actions/address.actions";
 
 // A custom hook to track mobile viewport
 function useIsMobile() {
@@ -36,6 +37,8 @@ export default function CheckoutPage() {
   const [couponInput, setCouponInput] = useState("");
   const [couponError, setCouponError] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [isSavingAddress, setIsSavingAddress] = useState(false);
+  const [addressFeedback, setAddressFeedback] = useState<{ saved: boolean; text: string } | null>(null);
   const [error, setError] = useState<string | null>(null);
   const isMobile = useIsMobile();
   
@@ -64,12 +67,36 @@ export default function CheckoutPage() {
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const { name, value } = e.target;
+    setAddressFeedback(null);
     if (name === "phone") {
       const digitsOnly = value.replace(/\D/g, "").slice(0, 10);
       setFormData({ ...formData, phone: digitsOnly });
       return;
     }
     setFormData({ ...formData, [name]: value });
+  };
+
+  const handleSaveAddress = async () => {
+    const address = new FormData();
+    address.set("firstName", formData.firstName);
+    address.set("lastName", formData.lastName);
+    address.set("address1", formData.address);
+    address.set("city", formData.city);
+    address.set("state", formData.state);
+    address.set("zip", formData.zipCode);
+    setIsSavingAddress(true);
+    setAddressFeedback(null);
+
+    try {
+      const result = await createAddress(address);
+      setAddressFeedback(result.error
+        ? { saved: false, text: result.error }
+        : { saved: true, text: "Address saved." });
+    } catch {
+      setAddressFeedback({ saved: false, text: "Could not save your address. Check that you are signed in and try again." });
+    } finally {
+      setIsSavingAddress(false);
+    }
   };
 
   const handlePlaceOrder = async (e: React.FormEvent) => {
@@ -265,6 +292,24 @@ export default function CheckoutPage() {
                     />
                   </div>
                 </div>
+                {sessionData?.user && (
+                  <div style={{ marginTop: "16px" }}>
+                    <button
+                      type="button"
+                      onClick={handleSaveAddress}
+                      disabled={isSavingAddress || isSubmitting}
+                      style={{ border: "1px solid #18181b", padding: "10px 16px", fontSize: "13px", fontWeight: 600 }}
+                    >
+                      {isSavingAddress ? "Saving address..." : "Save address"}
+                    </button>
+                    {addressFeedback && (
+                      <p role={addressFeedback.saved ? "status" : "alert"} style={{ marginTop: "8px", fontSize: "13px" }}>
+                        {addressFeedback.text}{" "}
+                        {addressFeedback.saved && <Link href="/profile/addresses" style={{ textDecoration: "underline" }}>View saved addresses</Link>}
+                      </p>
+                    )}
+                  </div>
+                )}
               </section>
 
               {/* Payment Section */}

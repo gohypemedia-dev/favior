@@ -1,7 +1,31 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
-import Image from "next/image";
+import Image, { getImageProps } from "next/image";
+import Link from "next/link";
+import { useStorefrontEntrance } from "./StorefrontIntro";
+import { RotatingBrandBadge } from "./RotatingBrandBadge";
+import styles from "./StorefrontIntro.module.css";
+
+const localHeroImages: Readonly<Record<string, string>> = {
+  "/IMG_5576.PNG": "/favior-hero-black",
+  "/ChatGPT Image Aug 3, 2026, 03_43_32 PM.png": "/favior-hero-beige",
+};
+
+function getHeroImageProps(src: string, alt: string, sizes: string) {
+  const base = localHeroImages[src];
+  const { props } = getImageProps({
+    src: base ? `${base}-1600.webp` : src,
+    alt,
+    sizes,
+    fill: true,
+    unoptimized: Boolean(base),
+    className: "hero-product-img",
+  });
+  return base
+    ? { ...props, srcSet: `${base}-768.webp 768w, ${base}-1600.webp 1600w`, sizes }
+    : props;
+}
 
 export type HeroBannerProps = {
   id: string;
@@ -213,6 +237,8 @@ const heroFeatures = [
 ];
 
 export default function HeroVideo({ banners = [] }: { banners?: HeroBannerProps[] }) {
+  const { revealed, reportHeroReady } = useStorefrontEntrance();
+  const [firstImageReady, setFirstImageReady] = useState(false);
   const [{ activeSlide, prevSlide }, setSlide] = useState({
     activeSlide: 0,
     prevSlide: null as number | null,
@@ -233,9 +259,16 @@ export default function HeroVideo({ banners = [] }: { banners?: HeroBannerProps[
 
   const safeIndex = activeSlide < slides.length ? activeSlide : 0;
   const activeBanner = slides[safeIndex];
+  const headingWords = activeBanner.title.trim().split(/\s+/);
+  const isFitnessHeadline = headingWords.join(" ").toUpperCase() === "PREMIUM FITNESS ESSENTIALS";
+
+  function handleInitialImageReady() {
+    setFirstImageReady(true);
+    reportHeroReady();
+  }
 
   useEffect(() => {
-    if (slides.length <= 1) return;
+    if (!revealed || !firstImageReady || slides.length <= 1) return;
 
     const timer = setInterval(() => {
       setSlide(({ activeSlide }) => {
@@ -245,7 +278,7 @@ export default function HeroVideo({ banners = [] }: { banners?: HeroBannerProps[
     }, 4000);
 
     return () => clearInterval(timer);
-  }, [slides.length]);
+  }, [revealed, firstImageReady, slides.length]);
 
   useEffect(() => {
     if (prevSlide !== null) {
@@ -257,7 +290,7 @@ export default function HeroVideo({ banners = [] }: { banners?: HeroBannerProps[
   }, [prevSlide]);
 
   return (
-    <section className="hero-main-container" aria-label="Favior Hero Showcase">
+    <section className={`hero-main-container ${styles.hero}`} data-reveal={revealed} aria-label="Favior Hero Showcase">
       {/* ── Main Stage Canvas: Full Product Composition & Left Content ── */}
       <div className="hero-main-stage">
         
@@ -265,27 +298,37 @@ export default function HeroVideo({ banners = [] }: { banners?: HeroBannerProps[
         <div className="hero-left-content">
           {/* Brand Heading & Text Intro */}
           <div className="hero-header-group">
-            <div className="hero-brand-row">
+            <div className={`hero-brand-row ${styles.heroMark}`}>
+              <RotatingBrandBadge />
               <h1 className="hero-brand-logo-wrap m-0 p-0">
-                <img
-                  src="/FAVIOR BLACK LOGO.png"
+                <Image
+                  src="/favior-intro-logo.webp"
                   alt="FAVIOR"
+                  width={640}
+                  height={163}
+                  unoptimized
                   className="hero-brand-logo-img"
                 />
               </h1>
             </div>
 
             {/* Tagline */}
-            <p className="hero-tagline">{activeBanner.title}</p>
+            <p className={`hero-tagline ${styles.heroHeadline} ${isFitnessHeadline ? styles.twoLineHeadline : ""}`}>
+              {headingWords.map((word, index) => (
+                <React.Fragment key={index}>
+                  <span>{word}</span>{isFitnessHeadline && index === 1 ? <br /> : " "}
+                </React.Fragment>
+              ))}
+            </p>
 
             {/* Subheadline */}
-            <p className="hero-subheadline">
+            <p className={`hero-subheadline ${styles.heroCaption}`}>
               {activeBanner.caption}
             </p>
           </div>
 
           {/* Mini 4-Feature Trust Badges */}
-          <div className="hero-mini-badges">
+          <div className={`hero-mini-badges ${styles.heroActions}`}>
             {leftMiniFeatures.map((item, idx) => {
               const Icon = item.icon;
               return (
@@ -307,13 +350,13 @@ export default function HeroVideo({ banners = [] }: { banners?: HeroBannerProps[
           </div>
 
           {/* CTA Action Buttons */}
-          <div className="hero-cta-group">
-            <a
+          <div className={`hero-cta-group ${styles.heroActions}`}>
+            <Link
               href={activeBanner.linkUrl || "/all-products"}
               className="hero-btn-explore"
             >
               {activeBanner.cta || "EXPLORE COLLECTION"}
-            </a>
+            </Link>
             <a
               href="#section-3d-model"
               className="hero-btn-shop"
@@ -324,49 +367,36 @@ export default function HeroVideo({ banners = [] }: { banners?: HeroBannerProps[
         </div>
 
         {/* Backdrop 3D Product Image Slides with Seamless Stacked Cross-Dissolve */}
-        <div className="hero-stage-backdrop">
+        <div className={`hero-stage-backdrop ${styles.heroVisual}`}>
           {slides.map((slide, index) => {
             const isActive = safeIndex === index;
             const isPrev = !isActive && prevSlide === index;
+            const isNext = firstImageReady && index === (safeIndex + 1) % slides.length;
+            if (!isActive && !isPrev && !isNext) return null;
+
+            const alt = slide.alt || slide.title || "Hero Slide";
+            const desktop = getHeroImageProps(slide.src, alt, "(min-width: 1440px) 70vw, 100vw");
+            const mobile = slide.mobileSrc
+              ? getHeroImageProps(slide.mobileSrc, alt, "100vw")
+              : null;
             return (
               <div
                 key={slide.id}
                 className={`hero-stage-slide ${isActive ? "active" : ""} ${isPrev ? "prev" : ""}`}
                 aria-hidden={!isActive}
               >
-                {slide.mobileSrc ? (
-                  <>
-                    <div className="hidden sm:block absolute inset-0 w-full h-full">
-                      <Image
-                        src={slide.src}
-                        alt={slide.alt || slide.title || "Hero Slide"}
-                        fill
-                        loading="eager"
-                        sizes="(max-width: 1440px) 100vw, 1440px"
-                        className="hero-product-img"
-                      />
-                    </div>
-                    <div className="block sm:hidden absolute inset-0 w-full h-full">
-                      <Image
-                        src={slide.mobileSrc}
-                        alt={slide.alt || slide.title || "Hero Slide"}
-                        fill
-                        loading="eager"
-                        sizes="100vw"
-                        className="hero-product-img"
-                      />
-                    </div>
-                  </>
-                ) : (
-                  <Image
-                    src={slide.src}
-                    alt={slide.alt || slide.title || "Hero Slide"}
-                    fill
+                <picture>
+                  {mobile && <source media="(max-width: 639px)" srcSet={mobile.srcSet || mobile.src} sizes={mobile.sizes} />}
+                  {/* getImageProps supplies optimized sources for this responsive picture. */}
+                  <img
+                    {...desktop}
+                    alt={alt}
                     loading="eager"
-                    sizes="(max-width: 1440px) 100vw, 1440px"
-                    className="hero-product-img"
+                    fetchPriority={index === 0 && !firstImageReady ? "high" : "low"}
+                    onLoad={index === 0 ? handleInitialImageReady : undefined}
+                    onError={index === 0 ? handleInitialImageReady : undefined}
                   />
-                )}
+                </picture>
               </div>
             );
           })}

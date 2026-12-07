@@ -102,83 +102,17 @@ export const DEFAULT_HERO_BANNERS = [
 
 export async function ensureDefaultBannersSeeded() {
   try {
-    const count = await (db as any).heroBanner.count({ where: excludeProductHighlights })
-    if (count === 0) {
-      for (const banner of DEFAULT_HERO_BANNERS) {
-        await (db as any).heroBanner.create({ data: banner })
-      }
-    } else {
-      // Ensure split duffle banner exists
-      const hasDuffle = await (db as any).heroBanner.findFirst({
-        where: { category: "split_duffle" },
-      })
-      if (!hasDuffle) {
-        await (db as any).heroBanner.create({
-          data: {
-            title: "Built for the gym. Crafted for travel",
-            category: "split_duffle",
-            caption:
-              "The Favior Heritage Gym Duffle Bag delivers 35L of premium capacity. Constructed with heavy-duty water-resistant ballistic canvas, full-grain leather accents, brushed antique brass hardware, and a dedicated ventilated shoe compartment.",
-            src: "/favior_heritage_duffle_bag.jpg",
-            mobileSrc: null,
-            images: [],
-            alt: "Favior Heritage Gym Duffle Bag",
-            cta: "SHOP DUFFLE BAG",
-            linkUrl: "/all-products",
-            sortOrder: 2,
-            isActive: true,
-          },
-        })
-      }
-
-      // Ensure split shaker banner exists
-      const hasShaker = await (db as any).heroBanner.findFirst({
-        where: { category: "split_shaker" },
-      })
-      if (!hasShaker) {
-        await (db as any).heroBanner.create({
-          data: {
-            title: "Never miss a rep. Never miss a sip",
-            category: "split_shaker",
-            caption:
-              "Crafted from shatterproof, BPA-free smoke Tritan with an integrated cyclone turbine mixing wheel. The Favior Pro Series Shaker delivers instantaneous, silky-smooth blending with a 100% leak-proof snap lock.",
-            src: "/favior_pro_shaker_black.jpg",
-            mobileSrc: null,
-            images: [],
-            alt: "Favior Phantom Shaker Bottle",
-            cta: "SHOP SHAKERS",
-            linkUrl: "/shakers",
-            sortOrder: 3,
-            isActive: true,
-          },
-        })
-      }
-
-      // Ensure build your kit banner exists
-      const hasKit = await (db as any).heroBanner.findFirst({
-        where: { category: "build_your_kit" },
-      })
-      if (!hasKit) {
-        await (db as any).heroBanner.create({
-          data: {
-            title: "Build Your Kit",
-            category: "build_your_kit",
-            caption: null,
-            src: "/favior_combo_pack_banner.jpg",
-            mobileSrc: null,
-            images: [
-              "/favior_heritage_duffle_bag.jpg",
-              "/favior_pro_shaker_black.jpg",
-              "/favior_luxury_towel.jpg",
-            ],
-            alt: "Build Your Kit - Duffle Bag, Shaker Bottle, and Towel",
-            cta: "Buy Now",
-            linkUrl: "/products/favior-complete-gym-kit",
-            sortOrder: 4,
-            isActive: true,
-          },
-        })
-      }
+    const banners = await db.heroBanner.findMany({
+      where: excludeProductHighlights,
+      select: { category: true },
+      distinct: ["category"],
+    })
+    const categories = new Set(banners.map((banner) => banner.category))
+    const missing = banners.length === 0
+      ? DEFAULT_HERO_BANNERS
+      : DEFAULT_HERO_BANNERS.filter((banner) => banner.category !== "hero" && !categories.has(banner.category))
+    if (missing.length) {
+      await db.heroBanner.createMany({ data: missing })
     }
   } catch (err) {
     console.error("Failed to seed default banners:", err)
@@ -203,7 +137,7 @@ export async function listBanners(category?: string) {
   })
 }
 
-export async function listActiveBanners(category?: string) {
+export async function listActiveBanners(category?: string): Promise<Omit<HeroBannerItem, "createdAt" | "updatedAt">[]> {
   try {
     await ensureDefaultBannersSeeded()
     const where: any = { ...excludeProductHighlights, isActive: true }
@@ -214,7 +148,7 @@ export async function listActiveBanners(category?: string) {
         where.category = category
       }
     } else {
-      where.NOT = { category: "3d_shaker" }
+      where.OR = [{ category: null }, { category: { not: "3d_shaker" } }]
     }
     return await (db as any).heroBanner.findMany({
       where,
@@ -222,10 +156,10 @@ export async function listActiveBanners(category?: string) {
     })
   } catch (err) {
     console.error("Error in listActiveBanners, returning default banners:", err)
-    if (category === "hero") {
-      return DEFAULT_HERO_BANNERS.filter((b) => b.category === "hero")
-    }
-    return DEFAULT_HERO_BANNERS
+    const defaults = category === "hero"
+      ? DEFAULT_HERO_BANNERS.filter((b) => b.category === "hero")
+      : DEFAULT_HERO_BANNERS
+    return defaults.map((banner) => ({ ...banner, id: `default-${banner.sortOrder}` }))
   }
 }
 

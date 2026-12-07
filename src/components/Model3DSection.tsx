@@ -1,18 +1,22 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import Link from "next/link";
-import Model3D from "@/components/Model3D";
+import Image from "next/image";
+import dynamic from "next/dynamic";
 import { Check } from "lucide-react";
 import { useCart } from "@/context/CartContext";
 import type { ThreeDShakerData } from "@/lib/server/controllers/three-d-shaker.controller";
 import { getShakerCartItem, getShakerProductHref } from "@/lib/shaker-product";
 
+const Model3D = dynamic(() => import("@/components/Model3D"), { ssr: false });
+
 export default function Model3DSection({ data }: { data: ThreeDShakerData }) {
   const { addToCart } = useCart();
   const [isDesktop, setIsDesktop] = useState(false);
   const [added, setAdded] = useState(false);
-  const [variantStock, setVariantStock] = useState<Record<string, number>>({});
+  const [showModel, setShowModel] = useState(false);
+  const modelContainer = useRef<HTMLDivElement>(null);
 
   const { variants } = data;
   const [selectedSize, setSelectedSize] = useState(variants[0].name);
@@ -26,21 +30,17 @@ export default function Model3DSection({ data }: { data: ThreeDShakerData }) {
   }, []);
 
   useEffect(() => {
-    fetch("/api/products", { cache: "no-store" })
-      .then((res) => res.json())
-      .then((json) => {
-        if (json?.success && Array.isArray(json.data)) {
-          const map: Record<string, number> = {};
-          for (const p of json.data) {
-            if (p.slug && typeof p.quantity === "number") {
-              map[String(p.slug).toLowerCase()] = p.quantity;
-            }
-          }
-          setVariantStock(map);
-        }
-      })
-      .catch(() => {});
-  }, []);
+    if (!modelContainer.current || showModel) return;
+
+    const observer = new IntersectionObserver(([entry]) => {
+      if (entry.isIntersecting) {
+        setShowModel(true);
+        observer.disconnect();
+      }
+    }, { rootMargin: "150px" });
+    observer.observe(modelContainer.current);
+    return () => observer.disconnect();
+  }, [data.isActive, showModel]);
 
   if (!data.isActive) {
     return null;
@@ -52,7 +52,7 @@ export default function Model3DSection({ data }: { data: ThreeDShakerData }) {
   const cameraOrbit = `0deg 75deg ${isDesktop ? "220%" : "170%"}`;
 
   const item = getShakerCartItem(data, localVariant);
-  const currentStock = variantStock[item.slug.toLowerCase()];
+  const currentStock = localVariant.stock;
   const isOutOfStock = typeof currentStock === "number" && currentStock <= 0;
 
   const handleAddToCart = () => {
@@ -112,12 +112,12 @@ export default function Model3DSection({ data }: { data: ThreeDShakerData }) {
               </span>
             </div>
 
-            <div className="w-full h-[250px] sm:h-[340px] lg:h-[520px] max-w-[250px] sm:max-w-[340px] lg:max-w-[520px] relative flex items-center justify-center z-10">
-              <Model3D
-                src={modelSrc}
-                alt={title}
-                cameraOrbit={cameraOrbit}
-              />
+            <div ref={modelContainer} className="w-full h-[250px] sm:h-[340px] lg:h-[520px] max-w-[250px] sm:max-w-[340px] lg:max-w-[520px] relative flex items-center justify-center z-10">
+              {showModel ? (
+                <Model3D src={modelSrc} poster={data.fallbackImage} alt={title} cameraOrbit={cameraOrbit} />
+              ) : (
+                <Image src={data.fallbackImage} alt={title} fill sizes="(min-width: 1024px) 520px, (min-width: 640px) 340px, 250px" className="object-contain" />
+              )}
             </div>
           </div>
 

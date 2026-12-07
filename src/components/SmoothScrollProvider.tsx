@@ -8,10 +8,8 @@ export default function SmoothScrollProvider({ children }: { children: React.Rea
   const pathname = usePathname();
 
   useEffect(() => {
-    // The admin uses native page scrolling and its own scrollable sidebar.
-    // Lenis intercepting wheel events there can prevent long forms from
-    // reaching their final fields.
-    if (pathname.startsWith("/dashboard")) return;
+    // These routes use native wheel and touch scrolling.
+    if (pathname.startsWith("/dashboard") || pathname === "/sustainability") return;
 
     const lenis = new Lenis({
       duration: 1.6,

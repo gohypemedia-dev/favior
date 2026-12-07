@@ -3,8 +3,10 @@ import { cache } from "react";
 import AnnouncementBar from "@/components/AnnouncementBar";
 import Navbar from "@/components/Navbar";
 import SiteFooter from "@/components/SiteFooter";
-import Model3D from "@/components/Model3D";
-import { ShakerPurchaseOptions } from "@/components/product/ShakerPurchaseOptions";
+import FaqSection from "@/components/FaqSection";
+import { ProductPage } from "@/components/product/ProductPage";
+import type { ProductDetail } from "@/components/product/productData";
+import { formatShakerPrice, SHAKER_PRODUCT_SLUG } from "@/lib/shaker-product";
 import { get3DShakerData } from "@/lib/server/controllers/three-d-shaker.controller";
 
 export const dynamic = "force-dynamic";
@@ -27,38 +29,41 @@ export default async function ShakerProductPage({
   const [shaker, { size }] = await Promise.all([loadShaker(), searchParams]);
   const selectedSize = shaker.variants.find((variant) => variant.name === size)?.name ??
     shaker.variants[0].name;
+  const product: ProductDetail = {
+    slug: SHAKER_PRODUCT_SLUG,
+    title: shaker.title,
+    editLabel: shaker.subtitle,
+    description: shaker.description,
+    detailsBody: shaker.description,
+    specifications: shaker.features,
+    price: formatShakerPrice(shaker.variants[0].price),
+    originalPrice: "",
+    sold: "",
+    rating: "0",
+    reviewsCount: "0",
+    shippingNotice: "Shipping and payment details are available at checkout.",
+    careNotes: ["Rinse the bottle, lid and mixing insert after use.", "Let all parts air-dry before storing."],
+    shippingNotes: ["Delivery charges are shown before you place your order.", "Favior currently offers Cash on Delivery."],
+    colors: [
+      { name: "Stealth Black", value: "#111111" },
+      { name: "Desert Nude", value: "#D2B48C" },
+    ],
+    colorName: "Stealth Black",
+    gallery: [{ src: shaker.fallbackImage, alt: shaker.title }],
+    sizes: shaker.variants.map((variant) => variant.name),
+    breadcrumb: [],
+    deliveryPerks: [],
+    completeLook: [],
+  };
 
   return (
     <div className="flex min-h-screen flex-col bg-white text-zinc-950">
       <AnnouncementBar />
       <Navbar />
-      <main className="mx-auto w-full max-w-6xl flex-1 px-5 pb-16 pt-24 sm:px-8 sm:pt-28">
-        <div className="grid gap-8 lg:grid-cols-2 lg:items-center lg:gap-14">
-          <div className="h-[340px] rounded-2xl border border-zinc-100 bg-zinc-50 sm:h-[460px]">
-            <Model3D
-              src={shaker.modelSrc}
-              poster={shaker.fallbackImage}
-              alt={shaker.title}
-              cameraOrbit="0deg 75deg 200%"
-            />
-          </div>
-          <div>
-            <p className="mb-2 text-xs font-semibold uppercase tracking-widest text-zinc-600">
-              {shaker.subtitle}
-            </p>
-            <h1 className="font-heading text-3xl font-bold tracking-tight sm:text-4xl">
-              {shaker.title}
-            </h1>
-            <p className="mt-4 text-sm leading-relaxed text-zinc-700">{shaker.description}</p>
-            {shaker.features.length > 0 && (
-              <ul className="mt-3 list-disc space-y-1 pl-5 text-sm text-zinc-700">
-                {shaker.features.map((feature) => <li key={feature}>{feature}</li>)}
-              </ul>
-            )}
-            <ShakerPurchaseOptions key={selectedSize} shaker={shaker} initialSize={selectedSize} />
-          </div>
-        </div>
-      </main>
+      <div className="pt-20 sm:pt-24 flex-1 flex flex-col">
+        <ProductPage key={selectedSize} product={product} shaker={{ variants: shaker.variants, initialSize: selectedSize }} />
+      </div>
+      <FaqSection />
       <SiteFooter />
     </div>
   );

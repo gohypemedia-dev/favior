@@ -43,9 +43,7 @@ export function CollectionPage({
   const searchParams = useSearchParams();
   const { addToCart } = useCart();
 
-  const [activeCategory, setActiveCategory] = useState<CollectionCategoryKey>(
-    initialCategory || initialCollection?.categoryKey || "all"
-  );
+  const activeCategory = initialCategory;
   const [filterState, setFilterState] =
     useState<FilterState>(() => ({
       ...DEFAULT_FILTER_STATE,
@@ -77,7 +75,6 @@ export function CollectionPage({
   }, [activeCategory, initialCollection]);
 
   const handleCategoryChange = (key: CollectionCategoryKey) => {
-    setActiveCategory(key);
     if (key === "all") {
       router.push("/collections");
     } else {
@@ -143,7 +140,7 @@ export function CollectionPage({
     }
 
     return result;
-  }, [activeCategory, filterState]);
+  }, [activeCategory, filterState, products]);
 
   const handleAddToCart = (product: Product) => {
     addToCart({

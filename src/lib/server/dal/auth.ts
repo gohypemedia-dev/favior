@@ -10,6 +10,7 @@ export type SessionUser = {
   id: string;
   name: string;
   email: string;
+  phone: string | null;
   role: "ADMIN" | "CUSTOMER";
 };
 
@@ -52,6 +53,7 @@ export async function verifySession(): Promise<SessionUser | null> {
     id: session.user.id,
     name: session.user.name,
     email: session.user.email,
+    phone: session.user.phone,
     role: session.user.role as "ADMIN" | "CUSTOMER",
   };
 }

@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
-import { notFound } from "next/navigation";
+import { cache } from "react";
+import { notFound, redirect } from "next/navigation";
+import { getShakerProductHref, getShakerVariantSlug, isShakerCatalogSlug, SHAKER_PRODUCT_SLUG, SHAKER_SIZES } from "@/lib/shaker-product";
 import AnnouncementBar from "@/components/AnnouncementBar";
 import Navbar from "@/components/Navbar";
 import { ProductPage } from "@/components/product/ProductPage";
@@ -15,7 +17,7 @@ interface PageProps {
   params: Promise<{ slug: string }>;
 }
 
-async function fetchDbProduct(slug: string) {
+const fetchDbProduct = cache(async (slug: string) => {
   const legacyMap: Record<string, string> = {
     "the-havane": "favior-heritage-gym-duffle-bag",
     "the-aube": "favior-pro-series-shaker-stealth-black",
@@ -115,7 +117,7 @@ async function fetchDbProduct(slug: string) {
       category: true,
     },
   });
-}
+});
 
 function mapToProductDetail(p: any): ProductDetail {
   const priceDisplay = p.price?.toString().startsWith("₹") || p.price?.toString().startsWith("RS.")
@@ -254,13 +256,22 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 
 export default async function ProductDetailPage({ params }: PageProps) {
   const { slug } = await params;
-  const dbProduct = await fetchDbProduct(slug);
+  if (isShakerCatalogSlug(slug)) {
+    const size = SHAKER_SIZES.find((option) => getShakerVariantSlug(option) === slug);
+    redirect(size ? getShakerProductHref(size) : `/products/${SHAKER_PRODUCT_SLUG}`);
+  }
+  const [dbProduct, highlights] = await Promise.all([fetchDbProduct(slug), getProductHighlights()]);
 
   if (!dbProduct) {
     notFound();
   }
 
-  const product = { ...mapToProductDetail(dbProduct), highlights: await getProductHighlights() };
+  if (isShakerCatalogSlug(dbProduct.slug)) {
+    const size = SHAKER_SIZES.find((option) => getShakerVariantSlug(option) === dbProduct.slug);
+    redirect(size ? getShakerProductHref(size) : `/products/${SHAKER_PRODUCT_SLUG}`);
+  }
+
+  const product = { ...mapToProductDetail(dbProduct), highlights };
 
   return (
     <div className="min-h-screen flex flex-col bg-white">

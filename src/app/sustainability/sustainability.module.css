@@ -1,0 +1,202 @@
+.page {
+  --gutter: clamp(1.25rem, 5vw, 5rem);
+  --section-space: clamp(3.5rem, 7vw, 7rem);
+  background: #fff;
+  color: #18181b;
+}
+
+.main {
+  padding-top: 56px;
+}
+
+.hero {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  display: grid;
+  justify-items: center;
+  padding: clamp(4.25rem, 8vw, 8rem) var(--gutter);
+  background: #18181b;
+  color: #fff;
+  text-align: center;
+}
+
+.heroImage,
+.heroShade {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+}
+
+.heroImage {
+  background-position: center;
+  background-size: cover;
+  filter: grayscale(1);
+  opacity: 0.35;
+}
+
+.heroShade {
+  background: linear-gradient(90deg, #111113 0%, rgb(17 17 19 / 55%) 50%, #111113 100%);
+}
+
+.heroCopy {
+  display: grid;
+  justify-items: center;
+  gap: clamp(1rem, 2.5vw, 1.75rem);
+  min-width: 0;
+}
+
+.eyebrow {
+  padding: 0.5rem 0.9rem;
+  border: 1px solid rgb(255 255 255 / 30%);
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+}
+
+.heroTitle {
+  margin: 0;
+  font-size: clamp(1.875rem, 8.1vw, 5.5rem);
+  font-weight: 800;
+  line-height: 0.99;
+  letter-spacing: -0.055em;
+  text-transform: uppercase;
+}
+
+.heroIntro,
+.featureBody,
+.commitmentBody {
+  margin: 0;
+  font-size: clamp(0.95rem, 1.35vw, 1.125rem);
+  line-height: 1.7;
+}
+
+.heroIntro {
+  max-width: 56ch;
+  color: #e4e4e7;
+}
+
+.details {
+  width: min(100%, 90rem);
+  margin-inline: auto;
+  padding: var(--section-space) var(--gutter);
+}
+
+.detailsGrid {
+  display: grid;
+  gap: clamp(1.75rem, 5vw, 5rem);
+  align-items: center;
+}
+
+.detailsCopy {
+  min-width: 0;
+  container-type: inline-size;
+}
+
+.sectionTitle {
+  margin: 0;
+  font-size: clamp(1.75rem, 4vw, 3rem);
+  font-weight: 750;
+  line-height: 1.08;
+  letter-spacing: -0.04em;
+  text-wrap: balance;
+  text-transform: uppercase;
+}
+
+.detailsCopy .sectionTitle {
+  font-size: min(3rem, 6.4cqi);
+  white-space: nowrap;
+}
+
+.featureList {
+  margin-top: clamp(1.25rem, 3vw, 2rem);
+}
+
+.featureList > div {
+  padding-block: 1.125rem;
+  border-top: 1px solid #e4e4e7;
+}
+
+.featureList > div:last-child {
+  padding-bottom: 0;
+}
+
+.featureTitle {
+  margin: 0 0 0.375rem;
+  font-size: clamp(0.9rem, 1.3vw, 1.0625rem);
+  font-weight: 750;
+  text-transform: uppercase;
+}
+
+.featureBody,
+.commitmentBody {
+  color: #52525b;
+}
+
+.gallery {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(0.625rem, 1.5vw, 1.25rem);
+}
+
+.photo {
+  position: relative;
+  aspect-ratio: 4 / 5;
+  overflow: hidden;
+  border: 1px solid #ececee;
+  border-radius: clamp(0.75rem, 1.5vw, 1.25rem);
+  background: #fafafa;
+}
+
+.productImage {
+  padding: clamp(0.375rem, 1.3vw, 1rem);
+  object-fit: contain;
+}
+
+.commitment {
+  border-top: 1px solid #e4e4e7;
+  padding: var(--section-space) var(--gutter);
+  background: #f5f5f5;
+}
+
+.commitmentCopy {
+  display: grid;
+  justify-items: center;
+  gap: clamp(1rem, 2.25vw, 1.5rem);
+  max-width: 56rem;
+  margin-inline: auto;
+  text-align: center;
+}
+
+.commitmentIcon {
+  display: grid;
+  width: 3.5rem;
+  aspect-ratio: 1;
+  place-items: center;
+  border: 1px solid #e4e4e7;
+  border-radius: 50%;
+  background: #fff;
+}
+
+.commitmentIcon svg {
+  width: 1.75rem;
+  height: 1.75rem;
+}
+
+.commitmentBody {
+  max-width: 65ch;
+}
+
+@media (min-width: 768px) {
+  .main {
+    padding-top: 64px;
+  }
+}
+
+@media (min-width: 960px) {
+  .detailsGrid {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+}

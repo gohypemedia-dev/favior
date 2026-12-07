@@ -1,10 +1,13 @@
 import { db } from "@/lib/db"
+import { getShakerVariantSlug, SHAKER_SIZES } from "@/lib/shaker-product"
 
 export type ThreeDShakerVariant = {
   name: string
   price: string
   desc?: string
   stock?: number
+  image?: string
+  productId?: string
 }
 
 export type ThreeDShakerData = {
@@ -70,32 +73,33 @@ function parseBannerRecord(record: any): ThreeDShakerData {
   }
 }
 
-function getVariantProductSlug(sizeName: string) {
-  return `favior-pro-shaker-${sizeName.trim().toLowerCase().replace(/\s+/g, "-")}`
-}
-
 async function attachVariantStocks(data: ThreeDShakerData): Promise<ThreeDShakerData> {
   try {
-    const slugs = data.variants.map((v) => getVariantProductSlug(v.name))
+    const slugs = SHAKER_SIZES.map(getShakerVariantSlug)
     const products = await db.product.findMany({
       where: { slug: { in: slugs } },
-      select: { slug: true, quantity: true },
+      select: { id: true, slug: true, quantity: true, price: true, mainImage: true },
     })
-    const stockBySlug = new Map(products.map((p) => [p.slug.toLowerCase(), p.quantity]))
     return {
       ...data,
-      variants: data.variants.map((v) => {
-        const slug = getVariantProductSlug(v.name).toLowerCase()
-        const dbQty = stockBySlug.get(slug)
+      variants: SHAKER_SIZES.map((name, index) => {
+        const slug = getShakerVariantSlug(name)
+        const variant = data.variants.find((option) => getShakerVariantSlug(option.name) === slug)
+          ?? DEFAULT_3D_SHAKER_DATA.variants[index]
+        const product = products.find((item) => item.slug === slug)
         return {
-          ...v,
-          stock: typeof dbQty === "number" ? dbQty : typeof v.stock === "number" ? v.stock : 100,
+          ...variant,
+          name,
+          price: product?.price ?? variant.price,
+          stock: product?.quantity ?? 0,
+          image: product?.mainImage,
+          productId: product?.id,
         }
       }),
     }
   } catch (err) {
     console.error("Failed to attach variant stocks:", err)
-    return data
+    return { ...data, variants: DEFAULT_3D_SHAKER_DATA.variants.map((variant) => ({ ...variant, stock: 0 })) }
   }
 }
 
@@ -182,7 +186,7 @@ export async function update3DShakerData(data: Partial<ThreeDShakerData>): Promi
 
     for (const variant of updatedVariants) {
       if (!variant.name) continue
-      const slug = getVariantProductSlug(variant.name)
+      const slug = getShakerVariantSlug(variant.name)
       const numericStock =
         typeof variant.stock === "number" && Number.isFinite(variant.stock)
           ? Math.max(0, Math.floor(variant.stock))

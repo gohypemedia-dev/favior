@@ -1,6 +1,7 @@
 import React from "react";
 import Image from "next/image";
 import Link from "next/link";
+import { PencilRuler } from "lucide-react";
 import Navbar from "@/components/Navbar";
 import SiteFooter from "@/components/SiteFooter";
 import { db } from "@/lib/db";
@@ -87,27 +88,13 @@ export default async function StoryPage() {
             {/* Text Box - Intrinsic Responsive Flex */}
             <div style={{ 
               flex: "1 1 400px", 
-              minWidth: 0, 
+              minWidth: 0,
+              containerType: "inline-size", 
               display: "flex", 
               flexDirection: "column", 
               gap: "1.5rem" 
             }}>
-              <div>
-                <span style={{ 
-                  display: "inline-block", 
-                  padding: "0.375rem 1rem", 
-                  borderRadius: "9999px", 
-                  backgroundColor: "#f4f4f5", 
-                  fontSize: "0.75rem", 
-                  fontWeight: 600, 
-                  letterSpacing: "0.05em", 
-                  textTransform: "uppercase", 
-                  color: "#52525b" 
-                }}>
-                  Our Genesis
-                </span>
-              </div>
-              <h2 style={{ margin: 0, fontSize: "clamp(2rem, 4vw, 3rem)", fontWeight: 700, letterSpacing: "-0.02em" }}>
+              <h2 style={{ margin: 0, fontSize: "min(3rem, 6.7cqi)", whiteSpace: "nowrap", fontWeight: 700, textTransform: "uppercase", letterSpacing: "-0.02em" }}>
                 Born From Frustration
               </h2>
               <div style={{ display: "flex", flexDirection: "column", gap: "1rem", color: "#52525b", fontSize: "clamp(1rem, 1.5vw, 1.125rem)", lineHeight: 1.6 }}>
@@ -139,7 +126,7 @@ export default async function StoryPage() {
               Our Mission
             </h2>
             <p style={{ margin: 0, fontSize: "clamp(1.125rem, 2vw, 1.5rem)", color: "#d4d4d8", lineHeight: 1.5, fontWeight: 300 }}>
-              "To engineer uncompromising, premium training equipment that empowers athletes to push beyond their limits."
+              To engineer uncompromising, premium training equipment that empowers athletes to push beyond their limits
             </p>
             
             <div style={{ 
@@ -162,10 +149,8 @@ export default async function StoryPage() {
               
               {/* Mission Item 2 */}
               <div style={{ flex: "1 1 250px", minWidth: 0, display: "flex", flexDirection: "column", gap: "1rem", alignItems: "center", textAlign: "center" }}>
-                <div style={{ width: "3rem", height: "3rem", borderRadius: "9999px", backgroundColor: "#27272a", display: "flex", alignItems: "center", justifyContent: "center" }}>
-                  <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" style={{ width: "1.5rem", height: "1.5rem" }}>
-                    <path strokeLinecap="round" strokeLinejoin="round" d="M9.813 15.904 9 18.75l-.813-2.846a4.5 4.5 0 0 0-3.09-3.09L2.25 12l2.846-.813a4.5 4.5 0 0 0 3.09-3.09L9 5.25l.813 2.846a4.5 4.5 0 0 0 3.09 3.09L15.75 12l-2.846.813a4.5 4.5 0 0 0-3.09 3.09ZM18.259 8.715 18 9.75l-.259-1.035a3.375 3.375 0 0 0-2.455-2.456L14.25 6l1.036-.259a3.375 3.375 0 0 0 2.455-2.456L18 2.25l.259 1.035a3.375 3.375 0 0 0 2.456 2.456L21.75 6l-1.035.259a3.375 3.375 0 0 0-2.456 2.456ZM16.894 20.567 16.5 21.75l-.394-1.183a2.25 2.25 0 0 0-1.423-1.423L13.5 18.75l1.183-.394a2.25 2.25 0 0 0 1.423-1.423l.394-1.183.394 1.183a2.25 2.25 0 0 0 1.423 1.423l1.183.394-1.183.394a2.25 2.25 0 0 0-1.423 1.423Z" />
-                  </svg>
+                <div aria-hidden="true" style={{ width: "3rem", height: "3rem", borderRadius: "9999px", backgroundColor: "#27272a", display: "flex", alignItems: "center", justifyContent: "center" }}>
+                  <PencilRuler strokeWidth={1.5} style={{ width: "1.5rem", height: "1.5rem" }} />
                 </div>
                 <h3 style={{ fontWeight: 700, fontSize: "1.125rem", margin: 0 }}>Design</h3>
                 <p style={{ color: "#a1a1aa", fontSize: "0.875rem", margin: 0, lineHeight: 1.5 }}>Minimalist, aesthetic, and functional. We believe your gear should look as good as it performs.</p>
@@ -197,7 +182,7 @@ export default async function StoryPage() {
           }}>
             {/* Text Box */}
             <div style={{ flex: "1 1 400px", minWidth: 0, display: "flex", flexDirection: "column", gap: "1.5rem" }}>
-              <h2 style={{ margin: 0, fontSize: "clamp(2rem, 4vw, 3rem)", fontWeight: 700, letterSpacing: "-0.02em" }}>
+              <h2 style={{ margin: 0, fontSize: "clamp(2rem, 4vw, 3rem)", fontWeight: 700, textTransform: "uppercase", letterSpacing: "-0.02em" }}>
                 Looking Ahead
               </h2>
               <p style={{ margin: 0, color: "#52525b", fontSize: "clamp(1rem, 1.5vw, 1.125rem)", lineHeight: 1.6 }}>

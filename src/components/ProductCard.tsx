@@ -3,7 +3,8 @@
 import React, { useState, useRef } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { Heart, ChevronLeft, ChevronRight, Check } from "lucide-react";
+import { Heart, ChevronLeft, ChevronRight, Check, ShoppingBag } from "lucide-react";
+import { SHAKER_PRODUCT_SLUG } from "@/lib/shaker-product";
 import { useCart } from "@/context/CartContext";
 import { useWishlist } from "@/context/WishlistContext";
 
@@ -161,7 +162,7 @@ export function ProductCard({
               src={activeImage}
               alt={product.alt || product.name}
               fill
-              sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 25vw"
+              sizes="(min-width: 1440px) 330px, (min-width: 1024px) 25vw, 50vw"
               className="object-contain p-2 sm:p-2.5 transition-transform duration-500 ease-out group-hover:scale-105"
             />
           ) : (
@@ -259,7 +260,11 @@ export function ProductCard({
         </Link>
 
         {/* Shopping Bag Add to Cart Button matching Reference Image 2 */}
-        <button
+        {product.slug === SHAKER_PRODUCT_SLUG ? (
+          <Link href={productHref} aria-label="Choose shaker size" title="Choose shaker size" className="flex h-7 w-7 shrink-0 items-center justify-center rounded border border-neutral-300 hover:bg-black hover:text-white">
+            <ShoppingBag className="h-3.5 w-3.5" />
+          </Link>
+        ) : <button
           type="button"
           aria-label={isOutOfStock ? "Out of stock" : "Add to cart"}
           onClick={handleAddToCart}
@@ -290,7 +295,7 @@ export function ProductCard({
               />
             </svg>
           )}
-        </button>
+        </button>}
       </div>
     </article>
   );

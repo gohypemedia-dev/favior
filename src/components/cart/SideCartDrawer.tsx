@@ -3,7 +3,7 @@
 import React, { useEffect, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { getShakerProductHref, isShakerVariantSlug } from "@/lib/shaker-product";
+import { getShakerProductHref, isShakerCatalogSlug, isShakerVariantSlug } from "@/lib/shaker-product";
 import { motion, AnimatePresence } from "framer-motion";
 import {
   X,
@@ -41,7 +41,7 @@ export function SideCartDrawer() {
         if (json.success && Array.isArray(json.data)) {
           setQuickAddItems(
             json.data
-              .filter((p: any) => typeof p.quantity !== "number" || p.quantity > 0)
+              .filter((p: any) => !isShakerCatalogSlug(p.slug) && (typeof p.quantity !== "number" || p.quantity > 0))
               .slice(0, 2)
               .map((p: any) => ({
                 id: p.id,

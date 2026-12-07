@@ -1,3 +1,5 @@
+import { groupShakerProducts, SHAKER_PRODUCT_SLUG } from "@/lib/shaker-product";
+import { Suspense } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import ProductCard, { Product } from "@/components/ProductCard";
@@ -9,6 +11,7 @@ import Navbar from "@/components/Navbar";
 import HeroVideo from "@/components/HeroVideo";
 import FaqSection from "@/components/FaqSection";
 import SiteFooter from "@/components/SiteFooter";
+import { StorefrontIntro } from "@/components/StorefrontIntro";
 import { db } from "@/lib/db";
 import { listActiveBanners } from "@/lib/server/controllers/banners.controller";
 import { get3DShakerData, DEFAULT_3D_SHAKER_DATA } from "@/lib/server/controllers/three-d-shaker.controller";
@@ -86,25 +89,38 @@ const ArrowRightIcon = () => (
 /* ─────────────────────────────────────
    Page Component
 ───────────────────────────────────── */
-export default async function Home() {
-  const [dbProducts, activeBanners, shakerBanner, allActiveBanners] = await Promise.all([
+export default function Home() {
+  return (
+    <StorefrontIntro>
+      <AnnouncementBar />
+      <Navbar />
+      <Suspense fallback={<div className="min-h-[70svh] bg-zinc-50" role="status"><span className="sr-only">Loading the Favior storefront</span></div>}>
+        <HomeContent />
+      </Suspense>
+    </StorefrontIntro>
+  );
+}
+
+async function HomeContent() {
+  const [dbProducts, shakerBanner, allActiveBanners] = await Promise.all([
     db.product
       .findMany({
         orderBy: { createdAt: "desc" },
+        select: { id: true, slug: true, name: true, description: true, price: true, oldPrice: true, rating: true, reviewsCount: true, mainImage: true, quantity: true },
       })
       .catch((err) => {
         console.error("Home: Failed to fetch products:", err);
         return [];
       }),
-    listActiveBanners("hero"),
     get3DShakerData().catch((err) => {
       console.error("Home: Failed to fetch 3D shaker data:", err);
       return DEFAULT_3D_SHAKER_DATA;
     }),
     listActiveBanners("all"),
   ]);
+  const activeBanners = allActiveBanners.filter((banner) => banner.category === "hero" || banner.category === null);
 
-  const allProducts: Product[] = dbProducts.map((p: any) => ({
+  const allProducts = groupShakerProducts<Product>(dbProducts.map((p: any) => ({
     id: p.id,
     slug: p.slug,
     name: p.name,
@@ -127,23 +143,20 @@ export default async function Home() {
     gallery: [p.mainImage],
     quantity: typeof p.quantity === "number" ? p.quantity : 100,
     inStock: typeof p.quantity === "number" ? p.quantity > 0 : true,
-  }));
+  })));
 
-  const duffle = allProducts.find((p) => p.slug === "favior-heritage-gym-duffle-bag");
-  const phantomShaker = allProducts.find((p) => p.slug === "favior-pro-series-shaker-stealth-black");
+  const duffle = allProducts.find((p) => p.slug === "favior-heritage-gym-duffle-bag-35l")
+    ?? allProducts.find((p) => p.slug === "favior-heritage-gym-duffle-bag");
+  const shaker = allProducts.find((p) => p.slug === SHAKER_PRODUCT_SLUG);
   const comboKit = allProducts.find((p) => p.slug === "favior-complete-gym-kit");
   const towel = allProducts.find((p) => p.slug === "favior-luxury-gym-towel");
 
-  const bestsellersList = [
+  const products = [
+    shaker,
     duffle,
-    phantomShaker,
-    comboKit,
     towel,
-  ].filter(Boolean) as Product[];
-
-  const products = bestsellersList.length === 4
-    ? bestsellersList
-    : allProducts.filter((p) => p.slug !== "favior-pro-series-shaker-700ml-desert-nude").slice(0, 4);
+    comboKit,
+  ].filter((product): product is Product => product !== undefined);
 
   const curateItems = allProducts.slice(4, 8);
 
@@ -157,6 +170,7 @@ export default async function Home() {
   // Dynamic Split Banners & Build Your Kit Banner from DB
   const duffleBanner = allActiveBanners.find((b: any) => b.category === "split_duffle") || {
     title: "Built for the gym. Crafted for travel",
+    alt: "Favior Heritage Gym Duffle Bag",
     caption:
       "The Favior Heritage Gym Duffle Bag delivers 35L of premium capacity. Constructed with heavy-duty water-resistant ballistic canvas, full-grain leather accents, brushed antique brass hardware, and a dedicated ventilated shoe compartment.",
     src: duffleImg || "/favior_heritage_duffle_bag.jpg",
@@ -167,6 +181,7 @@ export default async function Home() {
 
   const shakerSplitBanner = allActiveBanners.find((b: any) => b.category === "split_shaker") || {
     title: "Never miss a rep. Never miss a sip",
+    alt: "Favior Phantom Shaker Bottle",
     caption:
       "Crafted from shatterproof, BPA-free smoke Tritan with an integrated cyclone turbine mixing wheel. The Favior Pro Series Shaker delivers instantaneous, silky-smooth blending with a 100% leak-proof snap lock.",
     src: shakerImg || "/favior_pro_shaker_black.jpg",
@@ -177,6 +192,8 @@ export default async function Home() {
 
   const kitBanner = allActiveBanners.find((b: any) => b.category === "build_your_kit") || {
     title: "Build Your Kit",
+    alt: "Favior gym kit with a duffle bag, shaker and towel",
+    caption: null,
     src: "/favior_combo_pack_banner.jpg",
     images: [
       duffleImg || "/favior_heritage_duffle_bag.jpg",
@@ -198,12 +215,6 @@ export default async function Home() {
 
   return (
     <>
-      {/* ── Announcement Bar ── */}
-      <AnnouncementBar />
-
-      {/* ── Smart Aesop Navigation (Scroll-Up Reveal) ── */}
-      <Navbar />
-
       {/* ── Hero Video Section ── */}
       <HeroVideo banners={activeBanners} />
 
@@ -244,6 +255,7 @@ export default async function Home() {
             alt={duffleBanner.alt || duffleBanner.title}
             width={800}
             height={600}
+            sizes="(max-width: 767px) 100vw, 50vw"
             style={{
               width: "100%",
               height: "100%",
@@ -255,9 +267,9 @@ export default async function Home() {
         <div className="split-content dark">
           <h2 className="serif">{duffleBanner.title}</h2>
           {duffleBanner.caption && <p>{duffleBanner.caption}</p>}
-          <a href={duffleBanner.linkUrl || "/all-products"} className="btn btn-light" style={{ alignSelf: "flex-start" }}>
+          <Link href={duffleBanner.linkUrl || "/all-products"} className="btn btn-light" style={{ alignSelf: "flex-start" }}>
             {duffleBanner.cta || "Shop Duffle Bag"}
-          </a>
+          </Link>
         </div>
       </section>
       )}
@@ -277,9 +289,9 @@ export default async function Home() {
             )}
           </h2>
           {shakerSplitBanner.caption && <p>{shakerSplitBanner.caption}</p>}
-          <a href={shakerSplitBanner.linkUrl || "/shakers"} className="btn btn-dark" style={{ alignSelf: "flex-start" }}>
+          <Link href={shakerSplitBanner.linkUrl || "/shakers"} className="btn btn-dark" style={{ alignSelf: "flex-start" }}>
             {shakerSplitBanner.cta || "Shop Shakers"}
-          </a>
+          </Link>
         </div>
         <div
           style={{
@@ -298,6 +310,7 @@ export default async function Home() {
             alt={shakerSplitBanner.alt || shakerSplitBanner.title}
             width={800}
             height={600}
+            sizes="(max-width: 767px) 100vw, 50vw"
             style={{
               width: "100%",
               height: "100%",
@@ -392,7 +405,6 @@ export default async function Home() {
                 src={kitBanner.src || "/favior_combo_pack_banner.jpg"}
                 alt={kitBanner.alt || kitBanner.title || "Favior Complete Athlete Combo Pack Kit"}
                 fill
-                priority
                 sizes="100vw"
                 className="object-contain w-full h-full transition-transform duration-700 ease-out group-hover:scale-[1.01]"
               />

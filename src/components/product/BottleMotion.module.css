@@ -1,0 +1,102 @@
+.stage {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  overflow: hidden;
+  border: 0;
+  background: white;
+  cursor: zoom-in;
+  touch-action: pan-y;
+  perspective: 1100px;
+}
+
+.float,
+.tilt,
+.layer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.float {
+  animation: bottle-float 5.2s ease-in-out infinite;
+  animation-play-state: paused;
+}
+
+.float[data-moving="true"] {
+  animation-play-state: running;
+}
+
+.layer {
+  inset: 4% 0 12%;
+  isolation: isolate;
+}
+
+.image,
+.zoomed {
+  object-fit: contain;
+}
+
+.image {
+  -webkit-box-reflect: below -22px linear-gradient(to bottom, rgb(255 255 255 / 16%), transparent 18%);
+}
+
+.sweep {
+  position: absolute;
+  inset: 15% 30%;
+  background: linear-gradient(105deg, transparent 42%, rgb(255 255 255 / 65%) 50%, transparent 58%);
+  background-size: 320% 100%;
+  mix-blend-mode: soft-light;
+  animation: bottle-sweep 1.15s ease-out 0.42s both;
+}
+
+.hint, .touchHint {
+  position: absolute;
+  bottom: 10px;
+  right: 12px;
+  font-size: 11px;
+  color: #52525b;
+  pointer-events: none;
+  z-index: 1;
+}
+
+.touchHint { display: none; }
+
+.loupe {
+  position: absolute;
+  width: min(32%, 155px);
+  aspect-ratio: 1;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  background-color: white;
+  background-repeat: no-repeat;
+  box-shadow: 0 0 0 2px white, 0 10px 24px #0004;
+  pointer-events: none;
+}
+
+.zoomed {
+  background: white;
+  transform: scale(1.52);
+  pointer-events: none;
+}
+
+@keyframes bottle-float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-12px); }
+}
+
+@keyframes bottle-sweep {
+  from { background-position: 120% 0; }
+  to { background-position: -30% 0; }
+}
+
+@media (pointer: coarse) {
+  .hint { display: none; }
+  .touchHint { display: block; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .float, .sweep { animation: none; }
+  .sweep { display: none; }
+}

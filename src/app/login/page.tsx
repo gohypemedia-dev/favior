@@ -124,15 +124,15 @@ function AuthForm() {
       <div className="grid grid-cols-1 lg:grid-cols-2" style={{ width: "100%", minHeight: "calc(100vh - 70px)" }}>
         
         {/* Left Side: Editorial Lifestyle Photo */}
-        <div style={{ position: "relative", backgroundColor: "#f8f9fa", minHeight: "100%", overflow: "hidden", display: "flex", alignItems: "center", justifyContent: "center" }} className="hidden lg:flex">
+        <div className="relative hidden lg:block">
           {bgImage && (
             <Image
               src={bgImage}
               alt="Favior Athletic Gear"
               fill
-              priority
+              loading="eager"
               unoptimized
-              style={{ objectFit: "contain", padding: "48px" }}
+              style={{ objectFit: "contain" }}
             />
           )}
         </div>

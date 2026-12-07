@@ -1,0 +1,133 @@
+.section {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 1280px;
+  margin-inline: auto;
+  padding: 16px clamp(14px, 4vw, 20px) 40px;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: start;
+  gap: 24px;
+}
+
+.gallery,
+.summaryColumn {
+  min-width: 0;
+}
+
+.summaryColumn {
+  overflow-wrap: anywhere;
+}
+
+.couponGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.trustGrid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+  padding-top: 14px;
+  text-align: center;
+}
+
+.policyButton {
+  display: flex;
+  min-width: 0;
+  min-height: 76px;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  padding: 8px 4px;
+  border: 1px solid #e4e4e7;
+  border-radius: 8px;
+  background: #fff;
+  color: #18181b;
+  cursor: pointer;
+}
+
+.policyButton:hover,
+.policyButton[aria-expanded="true"] {
+  border-color: #71717a;
+  background: #f4f4f5;
+}
+
+.policyButton:focus-visible {
+  outline: 2px solid #18181b;
+  outline-offset: 2px;
+}
+
+.policyLabel {
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+}
+
+.policySubtitle {
+  font-size: 10px;
+  line-height: 1.35;
+  color: #52525b;
+}
+
+.policyPanel {
+  margin-top: 10px;
+  padding: 14px;
+  border: 1px solid #e4e4e7;
+  border-radius: 8px;
+  background: #fafafa;
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.policyPanel h3 {
+  margin: 0 0 4px;
+  font-weight: 700;
+}
+
+.policyPanel p {
+  margin: 0;
+  color: #3f3f46;
+}
+
+.policyPanel a {
+  display: inline-block;
+  margin-top: 8px;
+  text-decoration: underline;
+}
+
+@media (max-width: 359px) {
+  .couponGrid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (min-width: 1024px) {
+  .section {
+    padding-block: 24px 56px;
+  }
+
+  .grid {
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+    gap: 56px;
+  }
+
+  .gallery {
+    position: sticky;
+    top: 76px;
+    align-self: start;
+    z-index: 10;
+  }
+}
+
+@media (min-width: 1200px) {
+  .grid {
+    grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+    gap: 64px;
+  }
+}

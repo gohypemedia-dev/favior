@@ -41,6 +41,28 @@ export default async function ProfileOverviewPage() {
         Welcome back, <span style={{ fontWeight: "bold", color: "#18181b" }}>{user.name || "Customer"}</span>
       </p>
 
+      <section aria-labelledby="profile-contact-heading" style={{ border: "1px solid #e4e4e7", padding: "20px", marginBottom: "32px" }}>
+        <h3 id="profile-contact-heading" style={{ fontSize: "14px", fontWeight: 700, margin: "0 0 12px" }}>
+          Contact details
+        </h3>
+        <dl style={{ display: "grid", gap: "12px", margin: "0 0 16px", fontSize: "14px", overflowWrap: "anywhere" }}>
+          <div>
+            <dt style={{ color: "#52525b" }}>Email address</dt>
+            <dd style={{ margin: 0 }}>{user.email}</dd>
+          </div>
+          <div>
+            <dt style={{ color: "#52525b" }}>Phone number</dt>
+            <dd style={{ margin: 0 }}>{user.phone || "Not added"}</dd>
+          </div>
+        </dl>
+        <Link href="/profile/settings" style={{ fontSize: "14px", textDecoration: "underline" }}>
+          Edit profile details
+        </Link>
+        <Link href="/profile/settings#change-password" style={{ display: "inline-block", marginInlineStart: "16px", fontSize: "14px", textDecoration: "underline" }}>
+          Change password
+        </Link>
+      </section>
+
       {/* Action / Notification Banners */}
       <div style={{ display: "flex", flexDirection: "column", gap: "16px", marginBottom: "32px" }}>
         {pendingReviewsCount > 0 && (

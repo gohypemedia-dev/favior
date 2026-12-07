@@ -337,7 +337,7 @@ export function getCollectionBySlug(slug?: string): CollectionDetail {
   if (normalized === "wrist-wraps" || normalized === "wristwraps" || normalized === "straps") {
     return collectionsRegistry.wristbands;
   }
-  if (normalized === "kits" || normalized === "sets") {
+  if (normalized === "gym-kits" || normalized === "kits" || normalized === "sets") {
     return collectionsRegistry.bundles;
   }
   return collectionsRegistry.all;

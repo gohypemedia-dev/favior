@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect, useRef } from "react";
 import { useRouter } from "next/navigation";
+import Link from "next/link";
 import { useCart } from "@/context/CartContext";
 import { useWishlist } from "@/context/WishlistContext";
 import { authClient } from "@/lib/auth-client";
@@ -79,6 +80,7 @@ export default function Navbar() {
   const [isScrolled, setIsScrolled] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
+  const [menuSearchOpen, setMenuSearchOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
   const router = useRouter();
   const { totalItems, openCart } = useCart();
@@ -87,6 +89,7 @@ export default function Navbar() {
     e.preventDefault();
     const q = searchQuery.trim();
     setSearchOpen(false);
+    setMenuSearchOpen(false);
     setMobileMenuOpen(false);
     if (q) {
       router.push(`/collections?search=${encodeURIComponent(q)}`);
@@ -164,7 +167,11 @@ export default function Navbar() {
           <button
             type="button"
             aria-label="Toggle navigation menu"
-            onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+            onClick={() => {
+              setSearchOpen(false);
+              setMenuSearchOpen(false);
+              setMobileMenuOpen(!mobileMenuOpen);
+            }}
             className="mobile-menu-toggle flex items-center justify-center p-1 sm:p-2 text-zinc-900 lg:hidden cursor-pointer"
           >
             <svg
@@ -184,13 +191,13 @@ export default function Navbar() {
           {/* Left: Category Links (Desktop only) */}
           <div className="nav-left nav-desktop-left hidden lg:flex">
             <ul className="nav-category-links">
-              <li><a href="/#section-3d-model" onClick={handleShakersClick}>Shakers</a></li>
-              <li><a href="/collections">Collections</a></li>
+              <li><Link href="/#section-3d-model" onClick={handleShakersClick}>Shakers</Link></li>
+              <li><Link href="/collections">Collections</Link></li>
             </ul>
           </div>
 
           {/* Logo Centered */}
-          <a
+          <Link
             href="/"
             className="nav-logo-centered flex items-center justify-center"
           >
@@ -199,15 +206,17 @@ export default function Navbar() {
               alt="Favior Logo"
               className="h-4 sm:h-6 md:h-7 max-w-[95px] sm:max-w-none w-auto object-contain"
             />
-          </a>
+          </Link>
 
           {/* Right Section: Search Icon, Account Icon, Cart Icon */}
           <div className="nav-right flex items-center justify-end gap-0.5 sm:gap-1">
             {/* Search Icon */}
-            <div className="relative hidden sm:flex items-center justify-center">
+            <div className="relative flex items-center justify-center">
               <button
                 type="button"
                 aria-label="Search"
+                aria-expanded={searchOpen}
+                aria-controls="navbar-search"
                 onClick={() => setSearchOpen((prev) => !prev)}
                 className="nav-icon-link flex items-center justify-center w-6 h-6 sm:w-8 sm:h-8 cursor-pointer text-zinc-900 hover:opacity-60 transition-opacity"
                 title="Search"
@@ -217,25 +226,25 @@ export default function Navbar() {
             </div>
 
             {data?.user ? (
-              <div className="hidden sm:flex items-center">
+              <div className="flex items-center">
                 <div className="group relative flex items-center justify-center">
-                  <a
+                  <Link
                     href={data.user.role === "ADMIN" ? "/dashboard" : "/profile"}
                     className="nav-icon-link flex items-center justify-center w-6 h-6 sm:w-8 sm:h-8 text-zinc-900 hover:opacity-60 transition-opacity"
                     aria-label="Account"
                   >
                     <UserIcon />
-                  </a>
+                  </Link>
 
                   {/* Dropdown Menu on Hover (only on true hover devices so touch devices navigate in 1 tap) */}
                   <div className="hidden [@media(hover:hover)]:block absolute top-full right-0 pt-2 opacity-0 group-hover:opacity-100 invisible group-hover:visible transition-all duration-200 z-50">
                     <div className="bg-white border border-zinc-100 shadow-xl flex flex-col min-w-[160px] py-1">
-                      <a
+                      <Link
                         href={data.user.role === "ADMIN" ? "/dashboard" : "/profile"}
                         className="text-xs font-medium uppercase tracking-[0.08em] text-zinc-900 px-4 py-2.5 hover:bg-zinc-50 transition-colors truncate block"
                       >
                         {data.user.name}
-                      </a>
+                      </Link>
                       <div className="h-px w-full bg-zinc-100 my-1" />
                       <button
                         onClick={() => {
@@ -250,14 +259,14 @@ export default function Navbar() {
                 </div>
               </div>
             ) : (
-              <a
+              <Link
                 href="/login"
-                className="nav-icon-link hidden sm:flex items-center justify-center w-6 h-6 sm:w-8 sm:h-8 text-zinc-900 hover:opacity-60 transition-opacity"
+                className="nav-icon-link flex items-center justify-center w-6 h-6 sm:w-8 sm:h-8 text-zinc-900 hover:opacity-60 transition-opacity"
                 aria-label="Account"
                 title="Account"
               >
                 <UserIcon />
-              </a>
+              </Link>
             )}
 
             {/* Wishlist Icon */}
@@ -286,19 +295,20 @@ export default function Navbar() {
           </div>
         </div>
 
-        {/* Clean Desktop Search Bar Dropdown */}
+        {/* Navbar search panel */}
         {searchOpen && (
           <div
-            className="hidden sm:block"
+            id="navbar-search"
+            className="nav-search-panel"
             style={{
               width: "100%",
               borderTop: "1px solid #e5e5e5",
               backgroundColor: "#ffffff",
-              padding: "16px 24px",
               boxShadow: "0 8px 24px rgba(0, 0, 0, 0.06)",
             }}
           >
             <form
+              className="nav-search-form"
               onSubmit={handleSearchSubmit}
               style={{
                 maxWidth: "720px",
@@ -306,29 +316,28 @@ export default function Navbar() {
                 margin: "0 auto",
                 display: "flex",
                 alignItems: "center",
-                gap: "12px",
                 backgroundColor: "#fafafa",
                 border: "1.5px solid #d4d4d8",
                 borderRadius: "8px",
-                padding: "8px 14px",
                 boxSizing: "border-box",
               }}
             >
-              <span style={{ color: "#52525b", display: "flex", alignItems: "center", flexShrink: 0 }}>
+              <span className="nav-search-leading" aria-hidden="true">
                 <SearchIcon />
               </span>
               <input
-                type="text"
+                type="search"
+                aria-label="Search products"
+                className="nav-search-field"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder="Search shakers, duffle bags, towels, accessories..."
+                placeholder="Search products"
                 autoFocus
                 style={{
                   flex: 1,
                   backgroundColor: "transparent",
                   border: "none",
                   outline: "none",
-                  fontSize: "14px",
                   fontWeight: 500,
                   color: "#111111",
                   minWidth: 0,
@@ -337,6 +346,7 @@ export default function Navbar() {
               {searchQuery && (
                 <button
                   type="button"
+                  className="nav-search-clear"
                   onClick={() => setSearchQuery("")}
                   style={{
                     background: "none",
@@ -355,8 +365,9 @@ export default function Navbar() {
               )}
               <button
                 type="submit"
+                className="nav-search-submit"
+                aria-label="Submit search"
                 style={{
-                  padding: "8px 18px",
                   backgroundColor: "#111111",
                   color: "#ffffff",
                   fontSize: "11px",
@@ -369,10 +380,12 @@ export default function Navbar() {
                   flexShrink: 0,
                 }}
               >
-                Search
+                <span>Search</span>
+                <SearchIcon />
               </button>
               <button
                 type="button"
+                className="nav-search-close"
                 onClick={() => {
                   setSearchOpen(false);
                   setSearchQuery("");
@@ -385,7 +398,6 @@ export default function Navbar() {
                   cursor: "pointer",
                   fontSize: "16px",
                   lineHeight: 1,
-                  padding: "4px 6px",
                   flexShrink: 0,
                 }}
               >
@@ -433,7 +445,7 @@ export default function Navbar() {
 
               {/* Row 2: SEARCH Row */}
               <div className="border-b border-zinc-100">
-                {searchOpen ? (
+                {menuSearchOpen ? (
                   <form onSubmit={handleSearchSubmit} className="flex items-center justify-between h-[54px] gap-2">
                     <input
                       type="text"
@@ -453,7 +465,7 @@ export default function Navbar() {
                     <button
                       type="button"
                       onClick={() => {
-                        setSearchOpen(false);
+                        setMenuSearchOpen(false);
                         setSearchQuery("");
                       }}
                       className="text-zinc-400 hover:text-black text-xs font-bold p-1 cursor-pointer"
@@ -464,7 +476,7 @@ export default function Navbar() {
                 ) : (
                   <button
                     type="button"
-                    onClick={() => setSearchOpen(true)}
+                    onClick={() => setMenuSearchOpen(true)}
                     className="w-full flex items-center justify-between h-[54px] text-[13px] font-medium uppercase tracking-[0.08em] text-zinc-600 hover:text-zinc-900 transition-colors cursor-pointer"
                   >
                     <span>SEARCH</span>
@@ -477,14 +489,14 @@ export default function Navbar() {
               <div className="flex flex-col">
                 {data?.user ? (
                   <div className="flex flex-col border-b border-zinc-100 bg-zinc-50/50">
-                    <a
+                    <Link
                       href={data.user.role === "ADMIN" ? "/dashboard" : "/profile"}
                       onClick={() => setMobileMenuOpen(false)}
                       className="flex items-center justify-between h-[54px] px-2 text-[13px] font-medium uppercase tracking-[0.08em] text-zinc-900 hover:text-black transition-colors"
                     >
                       <span>HI, {data.user.name}</span>
                       <UserIcon />
-                    </a>
+                    </Link>
                     <button
                       type="button"
                       onClick={() => {
@@ -496,16 +508,16 @@ export default function Navbar() {
                     </button>
                   </div>
                 ) : (
-                  <a
+                  <Link
                     href="/login"
                     onClick={() => setMobileMenuOpen(false)}
                     className="flex items-center justify-between h-[54px] border-b border-zinc-100 text-[13px] font-medium uppercase tracking-[0.08em] text-zinc-900 hover:text-black transition-colors"
                   >
                     <span>MY ACCOUNT</span>
                     <UserIcon />
-                  </a>
+                  </Link>
                 )}
-                <a
+                <Link
                   href="/#section-3d-model"
                   onClick={(e) => {
                     setMobileMenuOpen(false);
@@ -517,8 +529,8 @@ export default function Navbar() {
                   <svg className="w-3.5 h-3.5 text-zinc-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="m19.5 8.25-7.5 7.5-7.5-7.5" />
                   </svg>
-                </a>
-                <a
+                </Link>
+                <Link
                   href="/collections"
                   onClick={() => setMobileMenuOpen(false)}
                   className="flex items-center justify-between h-[54px] border-b border-zinc-100 text-[13px] font-medium uppercase tracking-[0.08em] text-zinc-600 hover:text-zinc-900 transition-colors"
@@ -527,7 +539,7 @@ export default function Navbar() {
                   <svg className="w-3.5 h-3.5 text-zinc-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="m19.5 8.25-7.5 7.5-7.5-7.5" />
                   </svg>
-                </a>
+                </Link>
 
                 <button
                   type="button"

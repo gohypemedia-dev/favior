@@ -3,9 +3,13 @@
 import React, { useState, useRef } from "react";
 import Image from "next/image";
 import type { ProductImage } from "./productData";
+import { BottleMotion } from "./BottleMotion";
 
-export function ProductGallery({ images }: { images: ProductImage[] }) {
-  const [activeImageIndex, setActiveImageIndex] = useState(0);
+export function ProductGallery({ images, animateBottle = false }: { images: ProductImage[]; animateBottle?: boolean }) {
+  const [selection, setSelection] = useState({ primary: images[0]?.src, index: 0 });
+  const primary = images[0]?.src;
+  const activeImageIndex = selection.primary === primary ? selection.index : 0;
+  const setActiveImageIndex = (index: number) => setSelection({ primary, index });
   const scrollContainerRef = useRef<HTMLDivElement>(null);
   const touchStartX = useRef<number | null>(null);
   const touchStartY = useRef<number | null>(null);
@@ -89,25 +93,31 @@ export function ProductGallery({ images }: { images: ProductImage[] }) {
 
       {/* DESKTOP VIEW: Main Product Image Card */}
       <figure className="hidden lg:block relative w-full flex-1 aspect-[4/5] max-h-[calc(100vh-120px)] overflow-hidden rounded-2xl bg-white border border-neutral-200/80 m-0 self-start">
-        <Image
-          src={activeImage.src}
-          alt={activeImage.alt}
-          fill
-          priority
-          sizes="(max-width: 1024px) 100vw, 55vw"
-          className="object-contain p-4 transition-transform duration-500 ease-out hover:scale-[1.02]"
-        />
+        {animateBottle ? (
+          <BottleMotion image={activeImage} sizes="(min-width: 1280px) 600px, 50vw" />
+        ) : (
+          <Image
+            src={activeImage.src}
+            alt={activeImage.alt}
+            fill
+            fetchPriority="high"
+            sizes="(min-width: 1280px) 600px, 50vw"
+            className="object-contain p-4 transition-transform duration-500 ease-out hover:scale-[1.02]"
+          />
+        )}
       </figure>
 
       {/* MOBILE VIEW: Main Product Image + Gallery Thumbnails Below in Columns */}
-      <div className="block lg:hidden w-full" style={{ paddingTop: "12px", marginBottom: "28px" }}>
+      <div className="block lg:hidden w-full">
         {/* Main Product Image Card */}
         <div
           className="relative w-full aspect-[4/5] max-h-[60vh] overflow-hidden rounded-2xl bg-white border border-neutral-200/80 shadow-xs touch-pan-y"
           onTouchStart={handleTouchStart}
           onTouchEnd={handleTouchEnd}
         >
-          <div
+          {animateBottle ? (
+            <BottleMotion image={activeImage} sizes="(max-width: 1023px) calc(100vw - 32px), 1px" />
+          ) : <div
             ref={scrollContainerRef}
             onScroll={handleScroll}
             className="flex overflow-x-auto snap-x snap-mandatory w-full h-full scrollbar-none"
@@ -122,13 +132,13 @@ export function ProductGallery({ images }: { images: ProductImage[] }) {
                   src={image.src}
                   alt={image.alt}
                   fill
-                  priority={index === 0}
-                  sizes="100vw"
+                  fetchPriority={index === 0 ? "high" : "low"}
+                  sizes="(max-width: 1023px) calc(100vw - 32px), 1px"
                   className="object-contain p-2"
                 />
               </div>
             ))}
-          </div>
+          </div>}
 
           {/* Mobile Overlay Pagination Dots */}
           {images.length > 1 && (
@@ -148,12 +158,13 @@ export function ProductGallery({ images }: { images: ProductImage[] }) {
         </div>
 
         {/* Mobile Gallery Thumbnails Strip UNDER Product Image in Columns Format */}
-        <div style={{ marginTop: "24px", width: "100%" }}>
+        <div style={{ marginTop: "12px", width: "100%" }}>
           <div
             className="w-full grid"
             style={{
-              gridTemplateColumns: `repeat(${Math.min(images.length, 4)}, minmax(0, 1fr))`,
-              gap: "12px",
+              gridTemplateColumns: `repeat(${Math.min(images.length, 4)}, minmax(0, 60px))`,
+              justifyContent: "center",
+              gap: "8px",
             }}
           >
             {images.map((image, index) => {
@@ -173,7 +184,7 @@ export function ProductGallery({ images }: { images: ProductImage[] }) {
                     src={image.src}
                     alt={`Thumbnail ${index + 1}`}
                     fill
-                    sizes="120px"
+                    sizes="60px"
                     className="object-contain p-1"
                   />
                 </button>

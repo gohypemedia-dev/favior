@@ -1,16 +1,21 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useId } from "react";
+import Link from "next/link";
 import { Heart, RefreshCcw, ShieldCheck, Truck } from "lucide-react";
 import type { ProductDetail } from "./productData";
-import { useCart } from "@/context/CartContext";
+import { formatPrice, useCart } from "@/context/CartContext";
 import { useWishlist } from "@/context/WishlistContext";
+import { getShakerVariantSlug, SHAKER_PRODUCT_SLUG } from "@/lib/shaker-product";
+import styles from "./ProductPage.module.css";
 
 interface ProductSummaryProps {
   product: ProductDetail;
   selectedColor?: string;
   onColorChange?: (color: string) => void;
   activeGallery?: { src: string; alt?: string }[];
+  selectedSize?: string;
+  onSizeChange?: (size: string) => void;
 }
 
 export function ProductSummary({
@@ -18,13 +23,16 @@ export function ProductSummary({
   selectedColor: controlledSelectedColor,
   onColorChange,
   activeGallery,
+  selectedSize: controlledSize,
+  onSizeChange,
 }: ProductSummaryProps) {
-  const { addToCart, appliedCoupon, applyCoupon, removeCoupon } = useCart();
-  const { addToWishlist, removeFromWishlist, isInWishlist } = useWishlist();
+  const { addToCart, appliedCoupon, applyCoupon, removeCoupon, freeShippingThreshold } = useCart();
+  const { addToWishlist, removeFromWishlist, wishlist } = useWishlist();
 
   const isShaker =
     (product.slug && product.slug.toLowerCase().includes("shaker")) ||
     (product.title && product.title.toLowerCase().includes("shaker"));
+  const isSizeVariantShaker = product.slug === SHAKER_PRODUCT_SLUG;
 
   const isOutOfStock =
     product.inStock === false ||
@@ -47,7 +55,7 @@ export function ProductSummary({
       selectedColor.toLowerCase().includes("desert") ||
       selectedColor.toLowerCase().includes("dune"));
 
-  const displayedTitle = isShaker
+  const displayedTitle = isShaker && !isSizeVariantShaker
     ? isNude
       ? "Favior Dune Shaker (700ml)"
       : "Favior Phantom Shaker (700ml)"
@@ -61,19 +69,54 @@ export function ProductSummary({
         : "/favior_pro_shaker_black.jpg"
       : (product.gallery && product.gallery[0] ? product.gallery[0].src : ""));
 
-  const activeSlug = isShaker
-    ? "favior-pro-series-shaker-stealth-black"
-    : product.slug;
-
-  const [selectedSize, setSelectedSize] = useState(
+  const [internalSize, setInternalSize] = useState(
     product.sizes && product.sizes.length > 0 ? product.sizes[0] : "Standard"
   );
+  const selectedSize = controlledSize ?? internalSize;
+  const activeSlug = isSizeVariantShaker
+    ? getShakerVariantSlug(selectedSize)
+    : isShaker ? "favior-pro-series-shaker-stealth-black" : product.slug;
+  const selectedProductName = isSizeVariantShaker ? `${displayedTitle} (${selectedSize})` : displayedTitle;
   const [reviewsCount, setReviewsCount] = useState(Number(product.reviewsCount) || 128);
   const [averageRating, setAverageRating] = useState(Number(product.rating) || 4.9);
   const [cartState, setCartState] = useState<"idle" | "adding" | "added">("idle");
-  const isWishlisted = isInWishlist(isShaker ? activeSlug : (product.id || product.slug));
+  const wishlistKey = isShaker ? activeSlug : (product.id || product.slug);
+  const saved = wishlist.find((entry) => entry.id === wishlistKey || entry.productId === wishlistKey ||
+    (isSizeVariantShaker && (entry.slug === activeSlug || entry.productId === product.id)));
+  const isWishlisted = Boolean(saved);
   const [isDescExpanded, setIsDescExpanded] = useState(false);
   const [activeAccordion, setActiveAccordion] = useState<"care" | "shipping" | null>(null);
+  const [activePolicy, setActivePolicy] = useState<"shipping" | "exchange" | "payment" | null>(null);
+  const policyPanelId = useId();
+  const shippingThreshold = formatPrice(freeShippingThreshold);
+  const policies = [
+    {
+      id: "shipping",
+      icon: Truck,
+      label: "Free shipping",
+      sub: `Orders ${shippingThreshold} and up`,
+      text: `Favior offers free domestic shipping when your order subtotal is ${shippingThreshold} or more. For smaller orders, the delivery charge is shown before you place your order. You'll receive a tracking number once your order ships.`,
+      href: "/shipping",
+      link: "Shipping & delivery policy",
+    },
+    {
+      id: "exchange",
+      icon: RefreshCcw,
+      label: "Returns & exchange",
+      sub: "Eligibility and help",
+      text: "If your item arrives damaged or defective, email returns@favior.com with your order number and what happened. For a return, keep the item unused and unwashed, with its original tags and packaging.",
+      href: "/returns",
+      link: "Exchange & returns policy",
+    },
+    {
+      id: "payment",
+      icon: ShieldCheck,
+      label: "Payment options",
+      sub: "Cash on delivery",
+      text: "Favior currently accepts Cash on Delivery at checkout. You'll see your order total, discounts and any delivery charge before confirming. Pay the amount due when your order arrives.",
+    },
+  ] as const;
+  const selectedPolicy = policies.find((policy) => policy.id === activePolicy);
 
   useEffect(() => {
     const key = `reviews_${product.slug}`;
@@ -103,12 +146,13 @@ export function ProductSummary({
     addToCart({
       id: isShaker ? activeSlug : (product.id || product.slug),
       slug: activeSlug,
-      name: displayedTitle,
+      name: selectedProductName,
       price: product.price,
       originalPrice: product.originalPrice,
       image: currentImageSrc,
       color: selectedColor,
       size: selectedSize,
+      maxStock: isSizeVariantShaker ? product.quantity : undefined,
     });
     setCartState("added");
     setTimeout(() => {
@@ -121,12 +165,13 @@ export function ProductSummary({
     addToCart({
       id: isShaker ? activeSlug : (product.id || product.slug),
       slug: activeSlug,
-      name: displayedTitle,
+      name: selectedProductName,
       price: product.price,
       originalPrice: product.originalPrice,
       image: currentImageSrc,
       color: selectedColor,
       size: selectedSize,
+      maxStock: isSizeVariantShaker ? product.quantity : undefined,
     });
     window.location.href = "/checkout";
   };
@@ -153,6 +198,7 @@ export function ProductSummary({
       <div style={{ display: "flex", flexDirection: "column", gap: "22px" }}>
         {/* Rating Overview & Brand Label */}
         <div>
+          {(!isSizeVariantShaker || Number(product.reviewsCount) > 0) && (
           <button
             type="button"
             onClick={() =>
@@ -195,6 +241,7 @@ export function ProductSummary({
               {averageRating} ({reviewsCount} REVIEWS)
             </span>
           </button>
+          )}
 
           {/* Subtitle / Brand Tag (Theme Neutral) */}
           <p
@@ -265,6 +312,7 @@ export function ProductSummary({
             </span>
 
             {/* Sold Pill Badge */}
+            {(!isSizeVariantShaker || product.sold) && (
             <span
               style={{
                 backgroundColor: "#000000",
@@ -280,6 +328,7 @@ export function ProductSummary({
             >
               {product.sold || "1,238 SOLD TODAY"}
             </span>
+            )}
           </div>
 
           <p
@@ -408,6 +457,8 @@ export function ProductSummary({
                     key={color.name}
                     type="button"
                     title={color.name}
+                    aria-label={color.name}
+                    aria-pressed={isSelected}
                     onClick={() => handleSelectColor(color.name)}
                     style={{
                       width: "32px",
@@ -464,7 +515,11 @@ export function ProductSummary({
                   <button
                     key={size}
                     type="button"
-                    onClick={() => setSelectedSize(size)}
+                    aria-pressed={isSelected}
+                    onClick={() => {
+                      if (onSizeChange) onSizeChange(size);
+                      else setInternalSize(size);
+                    }}
                     style={{
                       minWidth: "60px",
                       height: "38px",
@@ -480,7 +535,7 @@ export function ProductSummary({
                       transition: "all 0.15s ease",
                     }}
                   >
-                    {size}
+                    {isSizeVariantShaker ? size.replace(/ml$/i, " ml") : size}
                   </button>
                 );
               })}
@@ -524,13 +579,7 @@ export function ProductSummary({
             </span>
           </div>
 
-          <div
-            style={{
-              display: "grid",
-              gridTemplateColumns: "1fr 1fr",
-              gap: "10px",
-            }}
-          >
+          <div className={styles.couponGrid}>
             {/* Coupon 1 */}
             <div
               onClick={() => handleApplyCoupon("SAVE300")}
@@ -676,6 +725,7 @@ export function ProductSummary({
               disabled={isOutOfStock || cartState !== "idle"}
               style={{
                 flex: 1,
+                minWidth: 0,
                 height: "48px",
                 border: isOutOfStock ? "1.5px solid #E4E4E7" : "1.5px solid #111111",
                 backgroundColor: isOutOfStock
@@ -729,7 +779,7 @@ export function ProductSummary({
                   addToWishlist({
                     id: isShaker ? activeSlug : (product.id || product.slug),
                     slug: activeSlug,
-                    name: displayedTitle,
+                    name: selectedProductName,
                     price: product.price,
                     originalPrice: product.originalPrice,
                     image: currentImageSrc,
@@ -737,7 +787,7 @@ export function ProductSummary({
                     size: selectedSize,
                   });
                 } else {
-                  removeFromWishlist(isShaker ? activeSlug : (product.id || product.slug));
+                  if (saved) removeFromWishlist(saved.id);
                 }
               }}
               title={isWishlisted ? "Remove from wishlist" : "Add to wishlist"}
@@ -801,6 +851,7 @@ export function ProductSummary({
         </button>
 
         {/* Social Proof Sold Today Bar */}
+        {(!isSizeVariantShaker || product.socialProofText) && (
         <div
           style={{
             display: "flex",
@@ -856,6 +907,7 @@ export function ProductSummary({
               )}
             </p>
           </div>
+        )}
         </div>
 
         {/* Product Details Section */}
@@ -1058,63 +1110,32 @@ export function ProductSummary({
           </div>
         </div>
 
-        {/* Secure Checkout Badges */}
-        <div
-          style={{
-            display: "grid",
-            gridTemplateColumns: "1fr 1fr 1fr",
-            paddingTop: "14px",
-            textAlign: "center",
-          }}
-        >
-          {[
-            { icon: Truck, label: "FREE SHIPPING", sub: "ON ORDERS ABOVE ₹1,999" },
-            { icon: RefreshCcw, label: "EASY EXCHANGE", sub: "7-DAY POLICY" },
-            { icon: ShieldCheck, label: "SECURE PAY", sub: "100% SAFE CHECKOUT" },
-          ].map((badge, idx) => {
-            const Icon = badge.icon;
-            return (
-              <div
-                key={badge.label}
-                style={{
-                  display: "flex",
-                  flexDirection: "column",
-                  alignItems: "center",
-                  gap: "4px",
-                  padding: "0 6px",
-                  borderRight: idx < 2 ? "1px solid rgba(0, 0, 0, 0.08)" : "none",
-                }}
+        <div className={styles.purchasePolicies}>
+          <div className={styles.trustGrid}>
+            {policies.map(({ id, icon: Icon, label, sub }) => (
+              <button
+                key={id}
+                type="button"
+                className={styles.policyButton}
+                aria-expanded={activePolicy === id}
+                aria-controls={policyPanelId}
+                onClick={() => setActivePolicy((current) => current === id ? null : id)}
               >
-                <Icon style={{ width: "16px", height: "16px", color: "rgba(0,0,0,0.6)" }} />
-                <div>
-                  <p
-                    style={{
-                      fontSize: "11px",
-                      fontWeight: "700",
-                      textTransform: "uppercase",
-                      letterSpacing: "0.08em",
-                      margin: 0,
-                      color: "#111111",
-                    }}
-                  >
-                    {badge.label}
-                  </p>
-                  <p
-                    style={{
-                      fontSize: "9.5px",
-                      fontWeight: "500",
-                      textTransform: "uppercase",
-                      letterSpacing: "0.06em",
-                      color: "#525252",
-                      margin: "2px 0 0 0",
-                    }}
-                  >
-                    {badge.sub}
-                  </p>
-                </div>
-              </div>
-            );
-          })}
+                <Icon size={16} aria-hidden="true" />
+                <span className={styles.policyLabel}>{label}</span>
+                <span className={styles.policySubtitle}>{sub}</span>
+              </button>
+            ))}
+          </div>
+          <div id={policyPanelId} className={styles.policyPanel} hidden={!selectedPolicy}>
+            {selectedPolicy && (
+              <>
+                <h3>{selectedPolicy.label}</h3>
+                <p>{selectedPolicy.text}</p>
+                {"href" in selectedPolicy && <Link href={selectedPolicy.href}>{selectedPolicy.link}</Link>}
+              </>
+            )}
+          </div>
         </div>
       </div>
     </aside>
