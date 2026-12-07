@@ -11,6 +11,7 @@ import Navbar from "@/components/Navbar";
 import HeroVideo from "@/components/HeroVideo";
 import FaqSection from "@/components/FaqSection";
 import SiteFooter from "@/components/SiteFooter";
+import { BuildYourKitSection } from "@/components/BuildYourKitSection";
 import { StorefrontIntro } from "@/components/StorefrontIntro";
 import { db } from "@/lib/db";
 import { listActiveBanners } from "@/lib/server/controllers/banners.controller";
@@ -235,42 +236,98 @@ async function HomeContent() {
 
 
 
-      {/* ── Split 1: Built for the gym (Duffle Bag) ── */}
-      {duffleBanner.isActive && (duffleBanner.src || duffleImg) && (
-      <section className="split-section">
-        <div
+      {/* ── Full-Width Banner 1: Built for the gym (Duffle Bag) ── */}
+      {duffleBanner.isActive && (
+      <section
+        style={{
+          position: "relative",
+          width: "100%",
+          height: "120vh",
+          overflow: "hidden",
+          backgroundColor: "#050505",
+        }}
+      >
+        <Image
+          src="/duffle-hero-banner.jpg"
+          alt={duffleBanner.alt || "Built for the gym - Favior Heritage Duffle Bag"}
+          fill
+          unoptimized
+          priority
+          sizes="100vw"
           style={{
-            backgroundColor: "#ffffff",
+            objectFit: "cover",
+            objectPosition: "center",
+          }}
+        />
+        <Link
+          href="/products/favior-heritage-gym-duffle-bag-35l"
+          aria-label="Shop Favior Heritage Gym Duffle Bag"
+          style={{
+            position: "absolute",
+            inset: 0,
+            zIndex: 2,
             display: "flex",
             alignItems: "center",
-            justifyContent: "center",
-            width: "100%",
-            height: "100%",
-            minHeight: "480px",
-            padding: "36px",
+            justifyContent: "flex-end",
+            padding: "clamp(48px, 6vw, 80px)",
+            textDecoration: "none",
+            boxSizing: "border-box",
           }}
         >
-          <Image
-            src={duffleBanner.src || duffleImg}
-            alt={duffleBanner.alt || duffleBanner.title}
-            width={800}
-            height={600}
-            sizes="(max-width: 767px) 100vw, 50vw"
+          <div
             style={{
-              width: "100%",
-              height: "100%",
-              maxHeight: "480px",
-              objectFit: "contain",
+              maxWidth: "460px",
+              textAlign: "left",
             }}
-          />
-        </div>
-        <div className="split-content dark">
-          <h2 className="serif">{duffleBanner.title}</h2>
-          {duffleBanner.caption && <p>{duffleBanner.caption}</p>}
-          <Link href={duffleBanner.linkUrl || "/all-products"} className="btn btn-light" style={{ alignSelf: "flex-start" }}>
-            {duffleBanner.cta || "Shop Duffle Bag"}
-          </Link>
-        </div>
+          >
+            <h2
+              style={{
+                fontSize: "clamp(2.25rem, 4.4vw, 3.6rem)",
+                fontWeight: 900,
+                textTransform: "uppercase",
+                letterSpacing: "-0.02em",
+                lineHeight: 1.02,
+                color: "#ffffff",
+                margin: "0 0 12px 0",
+                WebkitFontSmoothing: "antialiased",
+              }}
+            >
+              BUILT FOR
+              <br />
+              THE GYM
+            </h2>
+            <p
+              style={{
+                fontSize: "clamp(0.95rem, 1.35vw, 1.15rem)",
+                fontWeight: 400,
+                color: "rgba(255, 255, 255, 0.92)",
+                lineHeight: 1.4,
+                margin: "0 0 24px 0",
+                WebkitFontSmoothing: "antialiased",
+              }}
+            >
+              Rugged. Roomy. Travel-ready.
+            </p>
+            <span
+              style={{
+                display: "inline-flex",
+                alignItems: "center",
+                gap: "8px",
+                backgroundColor: "#ffffff",
+                color: "#111111",
+                padding: "14px 28px",
+                fontSize: "12px",
+                fontWeight: 800,
+                textTransform: "uppercase",
+                letterSpacing: "0.12em",
+                borderRadius: "4px",
+                boxShadow: "0 4px 16px rgba(0,0,0,0.3)",
+              }}
+            >
+              SHOP DUFFLE BAG →
+            </span>
+          </div>
+        </Link>
       </section>
       )}
 
@@ -322,117 +379,107 @@ async function HomeContent() {
       </section>
       )}
 
-      {/* ── Build Your Kit: Dynamic Multi-Image / Composite Banner ── */}
+      {/* ── Build Your Kit: Interactive 3-Card Essentials Builder ── */}
       {kitBanner.isActive && (
+        <BuildYourKitSection
+          items={allProducts.map((p) => ({
+            id: p.id,
+            slug: p.slug || p.id,
+            name: p.name,
+            tagline: p.desc || "Built for daily training.",
+            price: p.price,
+            image: p.img || "/favior_pro_shaker_black.jpg",
+            quantity: p.quantity,
+          }))}
+        />
+      )}
+
+      {/* ── Full-Width Banner 2: Shaker Hero Banner (120vh) ── */}
       <section
-        className="w-full overflow-hidden bg-white"
         style={{
-          paddingTop: "40px",
-          paddingBottom: "48px",
-          borderTop: "1px solid #e5e5e5",
-          borderBottom: "1px solid #e5e5e5",
+          position: "relative",
+          width: "100%",
+          height: "120vh",
+          overflow: "hidden",
+          backgroundColor: "#050505",
         }}
       >
-        {/* Section Header */}
-        <div
+        <Image
+          src="/shaker-hero-banner.jpg"
+          alt="Favior Phantom Shaker - Never Miss A Rep"
+          fill
+          unoptimized
+          sizes="100vw"
           style={{
-            maxWidth: "1320px",
-            margin: "0 auto",
-            paddingLeft: "24px",
-            paddingRight: "24px",
-            marginBottom: "28px",
+            objectFit: "cover",
+            objectPosition: "center",
+          }}
+        />
+        <Link
+          href="/products/favior-pro-series-shaker-stealth-black"
+          aria-label="Shop Favior Phantom Shaker"
+          style={{
+            position: "absolute",
+            inset: 0,
+            zIndex: 2,
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "flex-start",
+            padding: "clamp(48px, 6vw, 80px)",
+            textDecoration: "none",
+            boxSizing: "border-box",
           }}
         >
-          <h2
-            className="font-heading font-bold uppercase tracking-tight"
-            style={{ fontSize: "28px", lineHeight: "1.1", color: "#111111" }}
-          >
-            {kitBanner.title || "Build Your Kit"}
-          </h2>
-          {kitCaption && (
-            <p style={{ margin: "6px 0 0 0", fontSize: "14px", color: "#666666" }}>
-              {kitCaption}
-            </p>
-          )}
-        </div>
-
-        {/* Multi-Image Horizontal Showcase or Full-Width Combo Banner */}
-        <Link
-          href={kitBanner.linkUrl || "/products/favior-complete-gym-kit"}
-          className="group relative block w-full bg-white transition-opacity hover:opacity-95"
-          style={{ width: "100%" }}
-        >
-          {kitBanner.images && kitBanner.images.length > 1 ? (
-            <div
+          <div style={{ maxWidth: "480px", textAlign: "left" }}>
+            <h2
               style={{
-                maxWidth: "1320px",
-                margin: "0 auto",
-                paddingLeft: "24px",
-                paddingRight: "24px",
-                display: "grid",
-                gridTemplateColumns: `repeat(${Math.min(kitBanner.images.length, 4)}, minmax(0, 1fr))`,
-                gap: "28px",
-                alignItems: "center",
-                justifyContent: "center",
-                minHeight: "360px",
+                fontSize: "clamp(2.25rem, 4.4vw, 3.6rem)",
+                fontWeight: 900,
+                textTransform: "uppercase",
+                letterSpacing: "-0.02em",
+                lineHeight: 1.02,
+                color: "#ffffff",
+                margin: "0 0 12px 0",
+                WebkitFontSmoothing: "antialiased",
               }}
             >
-              {kitBanner.images.map((imgSrc: string, i: number) => (
-                <div
-                  key={i}
-                  style={{
-                    position: "relative",
-                    width: "100%",
-                    height: "360px",
-                    display: "flex",
-                    alignItems: "center",
-                    justifyContent: "center",
-                  }}
-                >
-                  <Image
-                    src={imgSrc}
-                    alt={`${kitBanner.title || "Build Your Kit"} Item ${i + 1}`}
-                    fill
-                    sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
-                    className="object-contain transition-transform duration-500 ease-out group-hover:scale-[1.03]"
-                  />
-                </div>
-              ))}
-            </div>
-          ) : (
-            <div className="relative w-full aspect-[16/7.5] sm:aspect-[2400/1100] min-h-[380px] sm:min-h-[480px] md:min-h-[560px] lg:min-h-[640px] bg-white flex items-center justify-center">
-              <Image
-                src={kitBanner.src || "/favior_combo_pack_banner.jpg"}
-                alt={kitBanner.alt || kitBanner.title || "Favior Complete Athlete Combo Pack Kit"}
-                fill
-                sizes="100vw"
-                className="object-contain w-full h-full transition-transform duration-700 ease-out group-hover:scale-[1.01]"
-              />
-            </div>
-          )}
+              NEVER MISS
+              <br />
+              A REP
+            </h2>
+            <p
+              style={{
+                fontSize: "clamp(0.95rem, 1.35vw, 1.15rem)",
+                fontWeight: 400,
+                color: "rgba(255, 255, 255, 0.92)",
+                lineHeight: 1.4,
+                margin: "0 0 24px 0",
+                WebkitFontSmoothing: "antialiased",
+              }}
+            >
+              Leak-proof. Built for daily training.
+            </p>
+            <span
+              style={{
+                display: "inline-flex",
+                alignItems: "center",
+                gap: "8px",
+                backgroundColor: "#ffffff",
+                color: "#111111",
+                padding: "14px 28px",
+                fontSize: "12px",
+                fontWeight: 800,
+                textTransform: "uppercase",
+                letterSpacing: "0.12em",
+                borderRadius: "4px",
+                boxShadow: "0 4px 16px rgba(0,0,0,0.3)",
+              }}
+            >
+              SHOP SHAKERS →
+            </span>
+          </div>
         </Link>
-
-        {/* Center Outlined CTA Button matching Bestsellers */}
-        <div
-          className="flex justify-center w-full"
-          style={{
-            marginTop: "40px",
-            marginBottom: "8px",
-          }}
-        >
-          <Link
-            href={kitBanner.linkUrl || "/products/favior-complete-gym-kit"}
-            className="inline-flex items-center justify-center bg-transparent hover:bg-[#111111] text-[#111111] hover:text-white border border-[#111111] text-[11px] font-semibold uppercase tracking-[0.18em] leading-none transition-colors duration-200 cursor-pointer"
-            style={{
-              padding: "16px 36px",
-              lineHeight: 1,
-            }}
-          >
-            {kitBanner.cta || "Buy Now"}
-          </Link>
-        </div>
       </section>
-      )}
 
 
 
