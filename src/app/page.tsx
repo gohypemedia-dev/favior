@@ -16,6 +16,7 @@ import { db } from "@/lib/db";
 import { listActiveBanners } from "@/lib/server/controllers/banners.controller";
 import { get3DShakerData, DEFAULT_3D_SHAKER_DATA } from "@/lib/server/controllers/three-d-shaker.controller";
 import intro from "./home-intro.module.css";
+import promoBanner from "./promo-banner.module.css";
 
 export const dynamic = 'force-dynamic';
 
@@ -253,41 +254,22 @@ async function HomeContent() {
 
       {/* ── Full-Width Banner 1: Built for the gym (Duffle Bag) ── */}
       {duffleBanner.isActive && (
-      <section
-        style={{
-          position: "relative",
-          width: "100%",
-          height: "120vh",
-          overflow: "hidden",
-          backgroundColor: "#050505",
-        }}
-      >
-        <Image
-          src="/duffle-hero-banner.jpg"
-          alt={duffleBanner.alt || "Built for the gym - Favior Heritage Duffle Bag"}
-          fill
-          unoptimized
-          priority
-          sizes="100vw"
-          style={{
-            objectFit: "cover",
-            objectPosition: "center",
-          }}
-        />
+      <section className={promoBanner.banner}>
+        <div className={`${promoBanner.media} ${promoBanner.duffleMedia}`}>
+          <Image
+            src="/duffle-hero-banner.jpg"
+            alt={duffleBanner.alt || "Built for the gym - Favior Heritage Duffle Bag"}
+            fill
+            unoptimized
+            priority
+            sizes="100vw"
+            className={promoBanner.image}
+          />
+        </div>
         <Link
           href="/products/favior-heritage-gym-duffle-bag-35l"
           aria-label="Shop Favior Heritage Gym Duffle Bag"
-          style={{
-            position: "absolute",
-            inset: 0,
-            zIndex: 2,
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "flex-end",
-            padding: "clamp(48px, 6vw, 80px)",
-            textDecoration: "none",
-            boxSizing: "border-box",
-          }}
+          className={`${promoBanner.link} ${promoBanner.duffleLink}`}
         >
           <div
             style={{
@@ -362,40 +344,21 @@ async function HomeContent() {
       )}
 
       {/* ── Full-Width Banner 2: Shaker Hero Banner (120vh) ── */}
-      <section
-        style={{
-          position: "relative",
-          width: "100%",
-          height: "120vh",
-          overflow: "hidden",
-          backgroundColor: "#050505",
-        }}
-      >
-        <Image
-          src="/shaker-hero-banner.jpg"
-          alt="Favior Phantom Shaker - Never Miss A Rep"
-          fill
-          unoptimized
-          sizes="100vw"
-          style={{
-            objectFit: "cover",
-            objectPosition: "center",
-          }}
-        />
+      <section className={promoBanner.banner}>
+        <div className={promoBanner.media}>
+          <Image
+            src="/shaker-hero-banner.jpg"
+            alt="Favior Phantom Shaker - Never Miss A Rep"
+            fill
+            unoptimized
+            sizes="100vw"
+            className={promoBanner.image}
+          />
+        </div>
         <Link
           href="/products/favior-pro-series-shaker-stealth-black"
           aria-label="Shop Favior Phantom Shaker"
-          style={{
-            position: "absolute",
-            inset: 0,
-            zIndex: 2,
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "flex-start",
-            padding: "clamp(48px, 6vw, 80px)",
-            textDecoration: "none",
-            boxSizing: "border-box",
-          }}
+          className={promoBanner.link}
         >
           <div style={{ maxWidth: "480px", textAlign: "left" }}>
             <h2

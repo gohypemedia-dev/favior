@@ -1,0 +1,78 @@
+.banner {
+  position: relative;
+  width: 100%;
+  height: 120vh;
+  overflow: hidden;
+  background: #050505;
+}
+
+.media {
+  position: absolute;
+  inset: 0;
+}
+
+.image {
+  object-fit: cover;
+  object-position: center;
+}
+
+.link {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  padding: clamp(48px, 6vw, 80px);
+  text-decoration: none;
+  box-sizing: border-box;
+}
+
+.duffleLink {
+  justify-content: flex-end;
+}
+
+@media (max-width: 767px) {
+  .banner {
+    height: auto;
+  }
+
+  .media {
+    position: relative;
+    aspect-ratio: 5 / 4;
+    max-height: 440px;
+  }
+
+  .media::after {
+    content: "";
+    position: absolute;
+    inset: auto 0 0;
+    height: 18%;
+    background: linear-gradient(transparent, #050505);
+    pointer-events: none;
+  }
+
+  .image {
+    object-position: 85% center;
+  }
+
+  .duffleMedia .image {
+    object-position: 34% center;
+  }
+
+  .duffleMedia::after {
+    height: 8%;
+  }
+
+  .link {
+    position: relative;
+    justify-content: flex-start;
+    padding: 8px clamp(20px, 6vw, 40px) 32px;
+  }
+
+  .link::before {
+    content: "";
+    position: absolute;
+    inset: calc(-1 * min(80vw, 440px)) 0 100%;
+  }
+}
