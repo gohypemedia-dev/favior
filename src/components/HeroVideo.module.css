@@ -1,0 +1,70 @@
+.hero {
+  background: radial-gradient(ellipse at 69% 44%, #eae5dc, transparent 62%), #f8f6f1;
+}
+
+.hero .heroMark {
+  flex-direction: column;
+  align-items: center;
+  gap: clamp(8px, 1vw, 14px);
+  max-width: 100%;
+}
+
+.heroMark > :global(.hero-brand-logo-wrap) {
+  min-width: 0;
+}
+
+.hero .heroMark :global(.hero-brand-logo-img) {
+  width: clamp(112px, 16vw, 208px);
+  max-width: 100%;
+  height: auto;
+}
+
+.hero .heroHeadline {
+  max-width: 11ch;
+  margin-top: 14px;
+  font-size: clamp(1.9rem, 3.55vw, 3.8rem);
+  font-weight: 800;
+  line-height: 1.02;
+  letter-spacing: -.055em;
+  text-wrap: balance;
+}
+
+.hero .twoLineHeadline {
+  max-width: none;
+  font-size: clamp(24px, 3.4vw, 40px);
+  white-space: nowrap;
+}
+
+.heroHeadline span {
+  display: inline-block;
+  transform-origin: 0 100%;
+  backface-visibility: hidden;
+}
+
+.heroVisual {
+  mix-blend-mode: multiply;
+  transform-origin: 55% 72%;
+}
+
+@media (max-width: 900px) {
+  .hero .heroHeadline {
+    max-width: 15ch;
+    font-size: clamp(1.65rem, 6vw, 3rem);
+  }
+
+  .hero .twoLineHeadline {
+    max-width: none;
+    font-size: clamp(22px, 7vw, 34px);
+  }
+}
+
+@media (width > 900px) {
+  .hero :global(.hero-left-content) {
+    max-width: 414px;
+    padding-inline-start: clamp(12px, 1.5vw, 24px);
+  }
+
+  .hero .heroMark {
+    align-items: flex-start;
+  }
+}

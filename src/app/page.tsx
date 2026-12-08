@@ -12,10 +12,10 @@ import HeroVideo from "@/components/HeroVideo";
 import FaqSection from "@/components/FaqSection";
 import SiteFooter from "@/components/SiteFooter";
 import { BuildYourKitSection } from "@/components/BuildYourKitSection";
-import { StorefrontIntro } from "@/components/StorefrontIntro";
 import { db } from "@/lib/db";
 import { listActiveBanners } from "@/lib/server/controllers/banners.controller";
 import { get3DShakerData, DEFAULT_3D_SHAKER_DATA } from "@/lib/server/controllers/three-d-shaker.controller";
+import intro from "./home-intro.module.css";
 
 export const dynamic = 'force-dynamic';
 
@@ -92,13 +92,28 @@ const ArrowRightIcon = () => (
 ───────────────────────────────────── */
 export default function Home() {
   return (
-    <StorefrontIntro>
+    <div className={intro.home}>
+      <div className={intro.overlay} aria-hidden="true">
+        <div className={intro.arch} />
+        <div className={intro.frame} />
+        <div className={intro.brand}>
+          <Image
+            src="/favior-intro-logo.webp"
+            alt=""
+            width={640}
+            height={163}
+            unoptimized
+            fetchPriority="high"
+          />
+          <span />
+        </div>
+      </div>
       <AnnouncementBar />
       <Navbar />
-      <Suspense fallback={<div className="min-h-[70svh] bg-zinc-50" role="status"><span className="sr-only">Loading the Favior storefront</span></div>}>
+      <Suspense fallback={null}>
         <HomeContent />
       </Suspense>
-    </StorefrontIntro>
+    </div>
   );
 }
 

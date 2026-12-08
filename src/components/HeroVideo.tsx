@@ -3,9 +3,8 @@
 import React, { useCallback, useEffect, useState } from "react";
 import Image, { getImageProps } from "next/image";
 import Link from "next/link";
-import { useStorefrontEntrance } from "./StorefrontIntro";
 import { RotatingBrandBadge } from "./RotatingBrandBadge";
-import styles from "./StorefrontIntro.module.css";
+import styles from "./HeroVideo.module.css";
 
 const localHeroImages: Readonly<Record<string, string>> = {
   "/IMG_5576.PNG": "/favior-hero-black",
@@ -237,7 +236,6 @@ const heroFeatures = [
 ];
 
 export default function HeroVideo({ banners = [] }: { banners?: HeroBannerProps[] }) {
-  const { revealed, reportHeroReady } = useStorefrontEntrance();
   const [firstImageReady, setFirstImageReady] = useState(false);
   const [{ activeSlide, prevSlide }, setSlide] = useState({
     activeSlide: 0,
@@ -264,15 +262,14 @@ export default function HeroVideo({ banners = [] }: { banners?: HeroBannerProps[
 
   const handleInitialImageReady = useCallback(() => {
     setFirstImageReady(true);
-    reportHeroReady();
-  }, [reportHeroReady]);
+  }, []);
 
   const checkInitialImage = useCallback((image: HTMLImageElement | null) => {
     if (image?.complete) handleInitialImageReady();
   }, [handleInitialImageReady]);
 
   useEffect(() => {
-    if (!revealed || !firstImageReady || slides.length <= 1) return;
+    if (!firstImageReady || slides.length <= 1) return;
 
     const timer = setInterval(() => {
       setSlide(({ activeSlide }) => {
@@ -282,7 +279,7 @@ export default function HeroVideo({ banners = [] }: { banners?: HeroBannerProps[
     }, 4000);
 
     return () => clearInterval(timer);
-  }, [revealed, firstImageReady, slides.length]);
+  }, [firstImageReady, slides.length]);
 
   useEffect(() => {
     if (prevSlide !== null) {
@@ -294,7 +291,7 @@ export default function HeroVideo({ banners = [] }: { banners?: HeroBannerProps[
   }, [prevSlide]);
 
   return (
-    <section className={`hero-main-container ${styles.hero}`} data-reveal={revealed} aria-label="Favior Hero Showcase">
+    <section className={`hero-main-container ${styles.hero}`} aria-label="Favior Hero Showcase">
       {/* ── Main Stage Canvas: Full Product Composition & Left Content ── */}
       <div className="hero-main-stage">
         
@@ -326,13 +323,13 @@ export default function HeroVideo({ banners = [] }: { banners?: HeroBannerProps[
             </p>
 
             {/* Subheadline */}
-            <p className={`hero-subheadline ${styles.heroCaption}`}>
+            <p className="hero-subheadline">
               {activeBanner.caption}
             </p>
           </div>
 
           {/* Mini 4-Feature Trust Badges */}
-          <div className={`hero-mini-badges ${styles.heroActions}`}>
+          <div className="hero-mini-badges">
             {leftMiniFeatures.map((item, idx) => {
               const Icon = item.icon;
               return (
@@ -354,7 +351,7 @@ export default function HeroVideo({ banners = [] }: { banners?: HeroBannerProps[
           </div>
 
           {/* CTA Action Buttons */}
-          <div className={`hero-cta-group ${styles.heroActions}`}>
+          <div className="hero-cta-group">
             <Link
               href={activeBanner.linkUrl || "/all-products"}
               className="hero-btn-explore"
