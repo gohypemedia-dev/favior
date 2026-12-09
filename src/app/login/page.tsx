@@ -2,7 +2,6 @@
 
 import { useEffect, useState, Suspense } from "react";
 import Image from "next/image";
-import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import Navbar from "@/components/Navbar";
 import { ArrowUpRight, Eye, EyeOff } from "lucide-react";
@@ -48,6 +47,14 @@ function AuthForm() {
   const [loading, setLoading] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [bgImage, setBgImage] = useState<string>("");
+  const googleError = searchParams.get("google");
+  const signInMessage = errorMsg ?? (mode === "login" && googleError
+    ? googleError === "unavailable"
+      ? "Google sign-in is currently unavailable."
+      : googleError === "existing-account"
+        ? "This email already has an account. Sign in with your password."
+        : "Google sign-in could not be completed. Please try again."
+    : null);
 
   useEffect(() => {
     fetch("/api/products")
@@ -151,9 +158,9 @@ function AuthForm() {
                   : "Access your saved products, track your orders, and manage your member profile."}
               </p>
 
-              {errorMsg && (
-                <div style={{ marginTop: "1rem", padding: "0.75rem", backgroundColor: "#fff1f2", border: "1px solid #fecdd3", color: "#be123c", fontSize: "0.75rem", fontWeight: 500 }}>
-                  {errorMsg}
+              {signInMessage && (
+                <div role="status" style={{ marginTop: "1rem", padding: "0.75rem", backgroundColor: "#fff1f2", border: "1px solid #fecdd3", color: "#be123c", fontSize: "0.75rem", fontWeight: 500 }}>
+                  {signInMessage}
                 </div>
               )}
             </div>
@@ -323,6 +330,15 @@ function AuthForm() {
                 </button>
               </div>
             </form>
+
+            {mode === "login" && (
+              <a
+                href={`/api/auth/google?${new URLSearchParams({ redirectTo: searchParams.get("redirectTo") ?? "" })}`}
+                className="mt-3 flex min-h-12 w-full items-center justify-center border border-slate-900 px-4 py-3 text-xs font-semibold text-slate-900 transition-colors hover:bg-slate-50 focus-visible:outline-2 focus-visible:outline-offset-2"
+              >
+                Continue with Google
+              </a>
+            )}
 
             <div style={{ marginTop: "2.5rem", textAlign: "center", paddingTop: "1.25rem", borderTop: "1px solid #f1f5f9" }}>
               {mode === "signup" ? (

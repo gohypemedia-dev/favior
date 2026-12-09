@@ -34,3 +34,14 @@ You can check out [the Next.js GitHub repository](https://github.com/vercel/next
 The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
 
 Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## Google sign-in
+
+Create a Web application OAuth client in Google Cloud. Add the exact callback URL to its authorized redirect URIs and configure these server-side environment variables:
+
+```dotenv
+GOOGLE_CLIENT_ID=your-client-id
+GOOGLE_CLIENT_SECRET=your-client-secret
+GOOGLE_REDIRECT_URI=http://localhost:3000/api/auth/google
+```
+
+For production, use the site's HTTPS origin with the same `/api/auth/google` path. Apply the updated Prisma schema with `npm run db:push` on the intended database and regenerate the Prisma client with `npm run db:generate` before deploying. Existing password accounts continue to use password sign-in.

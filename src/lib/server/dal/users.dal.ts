@@ -66,6 +66,27 @@ export async function createUser(data: CreateUserInput) {
   });
 }
 
+export async function getUserByGoogleSubject(subject: string) {
+  const account = await db.googleAccount.findUnique({
+    where: { subject },
+    select: { user: { select: { id: true, role: true } } },
+  });
+  return account?.user;
+}
+
+export async function createGoogleUser(subject: string, email: string, name: string) {
+  return db.user.create({
+    data: {
+      email,
+      name,
+      passwordHash: "",
+      role: "CUSTOMER",
+      googleAccount: { create: { subject } },
+    },
+    select: { id: true, role: true },
+  });
+}
+
 export async function updateUser(
   id: string,
   data: { name?: string; email?: string; phone?: string; passwordHash?: string }

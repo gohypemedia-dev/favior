@@ -29,8 +29,17 @@ model User {
   addresses Address[]
   reviews   Review[]
   wishlist  Wishlist[]
+  googleAccount GoogleAccount?
 
   @@map("users")
+}
+
+model GoogleAccount {
+  subject String @id
+  userId  String @unique @map("user_id")
+  user    User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("google_accounts")
 }
 
 model Session {

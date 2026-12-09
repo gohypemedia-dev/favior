@@ -19,7 +19,7 @@ const SALT_ROUNDS = 12;
  */
 export async function loginUser(email: string, password: string) {
   const user = await usersDal.getUserByEmail(email.toLowerCase().trim());
-  if (!user) {
+  if (!user?.passwordHash) {
     throw new InvalidCredentialsError();
   }
 
