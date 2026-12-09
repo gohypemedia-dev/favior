@@ -5,35 +5,33 @@ import { authClient } from "@/lib/auth-client";
 import { useState } from "react";
 
 export default function LogoutButton() {
-  const [isHovered, setIsHovered] = useState(false);
+  const [isSigningOut, setIsSigningOut] = useState(false);
+  const [error, setError] = useState("");
   
   const handleLogout = async () => {
-    await authClient.signOut();
-    window.location.href = "/";
+    setIsSigningOut(true);
+    setError("");
+    const result = await authClient.signOut();
+    if (result.success) {
+      window.location.href = "/";
+      return;
+    }
+    setIsSigningOut(false);
+    setError("Could not sign out. Please try again.");
   };
 
   return (
-    <button
-      onClick={handleLogout}
-      onMouseEnter={() => setIsHovered(true)}
-      onMouseLeave={() => setIsHovered(false)}
-      style={{
-        display: "flex",
-        alignItems: "center",
-        gap: "8px",
-        fontSize: "11px",
-        fontWeight: "bold",
-        textTransform: "uppercase",
-        letterSpacing: "0.05em",
-        color: isHovered ? "#000" : "#71717a",
-        background: "none",
-        border: "none",
-        cursor: "pointer",
-        padding: 0,
-        transition: "color 0.2s ease"
-      }}
-    >
-      <LogOut size={14} /> Log Out
-    </button>
+    <>
+      <button
+        type="button"
+        onClick={handleLogout}
+        disabled={isSigningOut}
+        className="flex min-h-10 w-full cursor-pointer items-center justify-between gap-3 text-sm font-medium text-zinc-600 hover:text-zinc-950 focus-visible:outline-2 focus-visible:outline-offset-2 disabled:cursor-wait"
+      >
+        {isSigningOut ? "Signing out…" : "Sign Out"}
+        <LogOut size={16} aria-hidden="true" />
+      </button>
+      {error && <p role="alert" className="mt-2 text-sm text-red-700">{error}</p>}
+    </>
   );
 }

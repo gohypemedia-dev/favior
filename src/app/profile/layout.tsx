@@ -16,8 +16,8 @@ export default async function ProfileLayout({
   return (
     <div style={{ minHeight: "100vh", backgroundColor: "#fff", display: "flex", flexDirection: "column", fontFamily: "sans-serif" }}>
       <Navbar />
-      <main style={{ flex: 1, maxWidth: "1024px", margin: "64px auto 0", width: "100%", padding: "48px 24px", boxSizing: "border-box" }}>
-        <h1 style={{ fontSize: "24px", fontWeight: "bold", textTransform: "uppercase", letterSpacing: "0.1em", color: "#18181b", marginBottom: "48px" }}>
+      <main className="mx-auto mt-16 w-full max-w-5xl flex-1 px-4 pt-8 pb-12 sm:px-6">
+        <h1 className="mx-auto mb-6 max-w-4xl text-xl font-bold uppercase tracking-widest text-zinc-900 sm:text-2xl">
           My Account
         </h1>
         
@@ -27,7 +27,7 @@ export default async function ProfileLayout({
           <ProfileSidebarClient userName={user.name || "Customer"} userEmail={user.email} />
 
           {/* Main Content Area */}
-          <div style={{ flex: "3 1 500px", display: "flex", flexDirection: "column", gap: "24px", minWidth: "300px" }}>
+          <div className="flex min-w-0 flex-[3_1_500px] flex-col gap-6">
             {children}
           </div>
           

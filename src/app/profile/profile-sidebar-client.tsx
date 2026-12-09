@@ -2,11 +2,12 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { User, Package, MapPin, Heart, Star, RotateCcw, Settings, LifeBuoy } from "lucide-react";
+import { User, Package, MapPin, Heart, Star, Settings, LifeBuoy } from "lucide-react";
 import LogoutButton from "./logout-button";
 
 export default function ProfileSidebarClient({ userName, userEmail }: { userName: string, userEmail: string }) {
   const pathname = usePathname();
+  if (pathname === "/profile") return null;
 
   const menuItems = [
     { href: "/profile", label: "Overview", icon: User },
@@ -39,6 +40,7 @@ export default function ProfileSidebarClient({ userName, userEmail }: { userName
             <Link
               key={item.href}
               href={item.href}
+              aria-current={isActive ? "page" : undefined}
               style={{
                 display: "flex",
                 alignItems: "center",

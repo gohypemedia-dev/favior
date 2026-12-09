@@ -51,6 +51,7 @@ const faqs = [
     a: "Our products are crafted using premium materials, including heavy-duty cotton-elastic blends for accessories and specialized performance fabrics for apparel. Specific material compositions are listed on each product page."
   },
   {
+    id: "payment-methods",
     category: "Account & Payment",
     q: "What payment methods do you accept?",
     a: "We accept all major credit and debit cards, UPI, Net Banking, and select digital wallets. All transactions are securely encrypted."
@@ -229,7 +230,7 @@ export default function FaqPage() {
             <div style={{ marginTop: '48px', padding: '24px', backgroundColor: '#f9fafb', borderRadius: '12px' }}>
               <h4 style={{ fontSize: '0.875rem', fontWeight: 'bold', marginBottom: '8px' }}>Still have questions?</h4>
               <p style={{ fontSize: '0.875rem', color: '#4b5563', marginBottom: '16px', lineHeight: 1.5 }}>
-                Can't find the answer you're looking for? Our team is here to help.
+                Can&apos;t find the answer you&apos;re looking for? Our team is here to help.
               </p>
               <a href="/contact" style={{ display: 'inline-block', fontSize: '0.875rem', fontWeight: 600, color: '#000', textDecoration: 'none', borderBottom: '1px solid #000', paddingBottom: '2px' }}>
                 Contact Support
@@ -246,7 +247,7 @@ export default function FaqPage() {
           
           {filteredFaqs.length === 0 ? (
             <div style={{ padding: '48px 0', textAlign: 'center', color: '#6b7280' }}>
-              <p>No results found for "{searchQuery}".</p>
+              <p>No results found for &quot;{searchQuery}&quot;.</p>
               <button 
                 onClick={() => setSearchQuery("")}
                 style={{ marginTop: '16px', color: '#000', fontWeight: 600, textDecoration: 'underline', background: 'none', border: 'none', cursor: 'pointer' }}
@@ -260,7 +261,9 @@ export default function FaqPage() {
                 const isOpen = openIndex === i;
                 return (
                   <div 
-                    key={i} 
+                    key={faq.q}
+                    id={faq.id}
+                    className="scroll-mt-24"
                     style={{
                       border: '1px solid #e5e7eb',
                       borderRadius: '12px',

@@ -1,5 +1,5 @@
 import "server-only";
-import { redirect } from "next/navigation";
+import { cache } from "react";
 import { db } from "@/lib/db";
 import { getSessionToken, hashToken } from "@/lib/server/auth/session-utils";
 import * as sessionsDal from "@/lib/server/dal/sessions.dal";
@@ -91,9 +91,7 @@ export async function requireAdmin(): Promise<SessionUser> {
  * Soft version: returns the current user or null.
  * Does NOT redirect or throw. Useful for client-facing endpoints like /api/auth/me.
  */
-export async function getCurrentUser(): Promise<SessionUser | null> {
-  return verifySession();
-}
+export const getCurrentUser = cache(verifySession);
 
 // ─── Utilities ───────────────────────────────────────────────────────────────
 

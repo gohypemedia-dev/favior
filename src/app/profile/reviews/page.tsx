@@ -5,14 +5,15 @@ import Link from "next/link";
 import { getPendingReviews, getUserReviews } from "@/lib/server/controllers/reviews.controller";
 
 export default async function ReviewsPage(props: { searchParams: Promise<{ tab?: string }> }) {
-  const user = await getCurrentUser();
+  const [user, searchParams] = await Promise.all([getCurrentUser(), props.searchParams]);
   if (!user) redirect("/login");
 
-  const searchParams = await props.searchParams;
   const currentTab = searchParams.tab || "to-review";
 
-  const toReview = await getPendingReviews(user.id);
-  const myReviews = await getUserReviews(user.id);
+  const [toReview, myReviews] = await Promise.all([
+    getPendingReviews(user.id),
+    getUserReviews(user.id),
+  ]);
 
   return (
     <>
@@ -84,7 +85,7 @@ export default async function ReviewsPage(props: { searchParams: Promise<{ tab?:
       {currentTab === "my-reviews" && (
         <div style={{ display: "flex", flexDirection: "column", gap: "24px" }}>
           {myReviews.length === 0 ? (
-            <p style={{ fontSize: "14px", color: "#71717a", textAlign: "center", padding: "48px 0" }}>You haven't written any reviews yet.</p>
+            <p style={{ fontSize: "14px", color: "#71717a", textAlign: "center", padding: "48px 0" }}>You haven&apos;t written any reviews yet.</p>
           ) : (
             myReviews.map((review) => (
               <div key={review.id} style={{ border: "1px solid #f4f4f5", padding: "24px" }}>
