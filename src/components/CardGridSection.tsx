@@ -1,8 +1,8 @@
 "use client";
 
-import React from "react";
 import Link from "next/link";
 import { ProductCard, type Product } from "./ProductCard";
+import { ProductCardRow } from "./ProductCardRow";
 
 interface CardGridSectionProps {
   title?: string;
@@ -16,16 +16,12 @@ interface CardGridSectionProps {
 
 export function CardGridSection({
   title = "Bestsellers",
-  subtitle = "Curated Selection",
   products,
   viewAllHref = "/all-products",
   onAddToCart,
   onWishlistToggle,
   onQuickView,
 }: CardGridSectionProps) {
-  // Ensure exactly the first 4 products remain in the grid
-  const displayProducts = products.slice(0, 4);
-
   return (
     <section
       className="w-full relative block overflow-hidden"
@@ -68,24 +64,17 @@ export function CardGridSection({
           </div>
         </div>
 
-        {/* 4-Column Grid (2-column on mobile) */}
-        <div
-          className="grid grid-cols-2 lg:grid-cols-4 w-full"
-          style={{
-            gap: "12px",
-            width: "100%",
-          }}
-        >
-          {displayProducts.map((product) => (
+        <ProductCardRow
+          items={products.slice(0, 4)}
+          renderCard={(product) => (
             <ProductCard
-              key={product.id}
               product={product}
               onAddToCart={onAddToCart}
               onWishlistToggle={onWishlistToggle}
               onQuickView={onQuickView}
             />
-          ))}
-        </div>
+          )}
+        />
 
         {/* Center Outlined CTA Button */}
         {viewAllHref && (

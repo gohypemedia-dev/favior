@@ -11,7 +11,7 @@ export default function ReturnsPage() {
         <div style={{ maxWidth: "48rem", margin: "0 auto" }}>
           
           <div className="text-center md:text-left" style={{ marginBottom: "3rem" }}>
-            <h1 style={{ fontSize: "clamp(2.5rem, 5vw, 3.5rem)", fontWeight: 800, textTransform: "uppercase", letterSpacing: "-0.02em", marginBottom: "1rem", margin: "0 0 1rem 0" }}>
+            <h1 style={{ fontSize: "clamp(2.5rem, 5vw, 3.5rem)", fontWeight: 500, textTransform: "uppercase", letterSpacing: "-0.02em", marginBottom: "1rem", margin: "0 0 1rem 0" }}>
               Exchange & Returns
             </h1>
             <p style={{ color: "#52525b", fontSize: "1.125rem", margin: 0 }}>
@@ -23,14 +23,14 @@ export default function ReturnsPage() {
             
             <section>
               <h2 style={{ fontSize: "1.25rem", fontWeight: 700, textTransform: "uppercase", letterSpacing: "0.025em", borderBottom: "1px solid #e4e4e7", paddingBottom: "0.5rem", margin: "0 0 1rem 0" }}>
-                Our 30-Day Guarantee
+                Our 7-Day Guarantee
               </h2>
               <div style={{ color: "#52525b", lineHeight: 1.6, display: "flex", flexDirection: "column", gap: "1rem" }}>
                 <p style={{ margin: 0 }}>
-                  We accept returns up to 30 days after delivery, if the item is unused, unwashed, and in its original condition with all tags attached. We will refund the full order amount minus the shipping costs for the return.
+                  We accept returns up to 7 days after delivery, if the item is unused, unwashed, and in its original condition with all tags attached. We will refund the full order amount minus the shipping costs for the return.
                 </p>
                 <p style={{ margin: 0 }}>
-                  If 30 days have gone by since your purchase, unfortunately, we can't offer you a refund or exchange.
+                  Refunds and exchanges are available only within 7 days of delivery.
                 </p>
               </div>
             </section>

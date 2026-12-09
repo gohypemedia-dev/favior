@@ -4,6 +4,7 @@ import { db } from "@/lib/db";
 import Link from "next/link";
 import { Package } from "lucide-react";
 import { OrderListClient } from "./order-list-client";
+import styles from "../account.module.css";
 
 export default async function MyOrdersPage() {
   const user = await getCurrentUser();
@@ -23,13 +24,13 @@ export default async function MyOrdersPage() {
 
   return (
     <>
-      <h2 style={{ fontSize: "18px", fontWeight: "bold", textTransform: "uppercase", letterSpacing: "0.05em", color: "#18181b", margin: "0 0 32px 0", display: "flex", alignItems: "center", gap: "8px" }}>
-        <Package size={20} /> My Orders
+      <h2 className={styles.ordersTitle}>
+        <Package size={20} aria-hidden="true" /> My Orders
       </h2>
 
       {orders.length === 0 ? (
-        <div style={{ backgroundColor: "#fafafa", border: "1px solid #f4f4f5", borderRadius: "2px", padding: "48px", textAlign: "center" }}>
-          <p style={{ fontSize: "14px", color: "#71717a", marginBottom: "24px" }}>You haven't placed any orders yet.</p>
+        <div className={styles.emptyOrders}>
+          <p className="text-sm text-zinc-600">You haven&apos;t placed any orders yet.</p>
           <Link href="/all-products" style={{ display: "inline-block", backgroundColor: "#000", color: "#fff", fontSize: "11px", fontWeight: "bold", textTransform: "uppercase", letterSpacing: "0.1em", padding: "16px 32px", textDecoration: "none" }}>
             Start Shopping
           </Link>

@@ -1,0 +1,114 @@
+.main {
+  flex: 1;
+  width: 100%;
+  max-width: 68rem;
+  margin-inline: auto;
+  padding: 7rem clamp(1rem, 4vw, 2rem) 4rem;
+}
+
+.heading,
+.content {
+  max-width: 56rem;
+  margin-inline: auto;
+}
+
+.heading {
+  margin-bottom: 1.5rem;
+  color: #18181b;
+  font-size: clamp(1.25rem, 3vw, 1.65rem);
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.content {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 1.5rem;
+}
+
+.welcome {
+  overflow-wrap: anywhere;
+}
+
+.greeting {
+  margin-top: 0.375rem;
+}
+
+.manage {
+  margin-top: 0.75rem;
+  padding-inline: 0.875rem;
+}
+
+.shortcuts {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1.25rem;
+  margin-top: clamp(1.5rem, 4vw, 2.5rem);
+}
+
+.group {
+  min-width: 0;
+}
+
+.groupHeading {
+  margin-bottom: 0.375rem;
+}
+
+.links {
+  padding-inline-start: 1.2rem;
+  list-style: disc;
+}
+
+.shortcut {
+  min-height: 2.75rem;
+  overflow-wrap: anywhere;
+}
+
+.signOut {
+  margin-top: 1.5rem;
+  padding-top: 0.625rem;
+}
+
+.ordersTitle {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  color: #18181b;
+  font-size: 1.125rem;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+.emptyOrders {
+  display: grid;
+  justify-items: center;
+  gap: 1rem;
+  padding: clamp(1.5rem, 5vw, 3rem) 0;
+  border-top: 1px solid #e4e4e7;
+  text-align: center;
+}
+
+@media (min-width: 40rem) {
+  .shortcuts {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1.5rem clamp(1.5rem, 5vw, 3rem);
+  }
+
+  .shortcut {
+    min-height: 2.25rem;
+  }
+}
+
+@media (max-width: 39.99rem) {
+  .main {
+    padding-top: 5.75rem;
+  }
+
+  .group + .group {
+    padding-top: 1.25rem;
+    border-top: 1px solid #e4e4e7;
+  }
+}

@@ -5,6 +5,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { Check, ArrowRight } from "lucide-react";
 import { useCart } from "@/context/CartContext";
+import { ProductCardRow } from "./ProductCardRow";
 
 export interface KitEssentialItem {
   id: string;
@@ -50,7 +51,6 @@ export function BuildYourKitSection({ items }: BuildYourKitSectionProps) {
   };
 
   const selectedCount = selectedIds.length;
-  const totalCount = displayItems.length;
 
   return (
     <section
@@ -80,7 +80,7 @@ export function BuildYourKitSection({ items }: BuildYourKitSectionProps) {
           <h2
             style={{
               fontSize: "clamp(1.85rem, 3.5vw, 2.75rem)",
-              fontWeight: 900,
+              fontWeight: 700,
               textTransform: "uppercase",
               letterSpacing: "-0.02em",
               lineHeight: 1.05,
@@ -101,14 +101,14 @@ export function BuildYourKitSection({ items }: BuildYourKitSectionProps) {
           </p>
         </div>
 
-        {/* 4-Column Product Cards Grid matching Bestsellers */}
-        <div className="grid grid-cols-2 lg:grid-cols-4 w-full" style={{ gap: "12px", width: "100%" }}>
-          {displayItems.map((item) => {
+        <ProductCardRow
+          items={displayItems}
+          expanded={showAll}
+          renderCard={(item) => {
             const isSelected = selectedIds.includes(item.id);
 
             return (
               <article
-                key={item.id}
                 role="button"
                 tabIndex={0}
                 onClick={() => toggleItem(item.id)}
@@ -163,8 +163,8 @@ export function BuildYourKitSection({ items }: BuildYourKitSectionProps) {
                 </div>
               </article>
             );
-          })}
-        </div>
+          }}
+        />
 
         {/* Bottom Dark Summary Bar */}
         <div
