@@ -5,14 +5,16 @@ import Link from "next/link";
 import ProductCard, { Product } from "@/components/ProductCard";
 import ProductSlider from "@/components/ProductSlider";
 import CardGridSection from "@/components/CardGridSection";
-import Model3DSection from "@/components/Model3DSection";
+import ShopByCategory from "@/components/ShopByCategory";
 import AnnouncementBar from "@/components/AnnouncementBar";
 import Navbar from "@/components/Navbar";
 import HeroVideo from "@/components/HeroVideo";
 import FaqSection from "@/components/FaqSection";
+import CustomerReviewsSection from "@/components/CustomerReviewsSection";
 import SiteFooter from "@/components/SiteFooter";
 import { BuildYourKitSection } from "@/components/BuildYourKitSection";
 import { db } from "@/lib/db";
+import { formatINR } from "@/lib/format-price";
 import { listActiveBanners } from "@/lib/server/controllers/banners.controller";
 import { get3DShakerData, DEFAULT_3D_SHAKER_DATA } from "@/lib/server/controllers/three-d-shaker.controller";
 import intro from "./home-intro.module.css";
@@ -165,15 +167,24 @@ async function HomeContent() {
   const duffle = allProducts.find((p) => p.slug === "favior-heritage-gym-duffle-bag-35l")
     ?? allProducts.find((p) => p.slug === "favior-heritage-gym-duffle-bag");
   const shaker = allProducts.find((p) => p.slug === SHAKER_PRODUCT_SLUG);
+  const shakerPreview = {
+    name: shaker?.name ?? "Favior Shaker",
+    price: formatINR(shaker?.price ?? shakerBanner.variants[0]?.price),
+    href: shaker?.href ?? `/products/${SHAKER_PRODUCT_SLUG}`,
+  };
   const comboKit = allProducts.find((p) => p.slug === "favior-complete-gym-kit");
   const towel = allProducts.find((p) => p.slug === "favior-luxury-gym-towel");
 
-  const products = [
-    shaker,
-    duffle,
-    towel,
-    comboKit,
-  ].filter((product): product is Product => product !== undefined);
+  const hoverImages: Partial<Record<string, string>> = {
+    [SHAKER_PRODUCT_SLUG]: "/favior-shaker-hover.webp",
+    "favior-heritage-gym-duffle-bag": "/favior-duffle-hover.webp",
+    "favior-heritage-gym-duffle-bag-35l": "/favior-duffle-hover.webp",
+    "favior-luxury-gym-towel": "/favior-towel-hover.webp",
+    "favior-complete-gym-kit": "/favior-complete-gym-kit-hover.webp",
+  };
+  const products = [shaker, duffle, towel, comboKit]
+    .filter((product): product is Product => product !== undefined)
+    .map((product) => ({ ...product, hoverImage: hoverImages[product.slug ?? ""] }));
 
   const curateItems = allProducts.slice(4, 8);
 
@@ -235,10 +246,10 @@ async function HomeContent() {
       {/* ── Hero Video Section ── */}
       <HeroVideo banners={activeBanners} />
 
-      {/* ── 3D Interactive Model Section ── */}
-      <div id="section-3d-model" className="scroll-mt-14 sm:scroll-mt-16">
-        <Model3DSection data={shakerBanner} />
-      </div>
+      <ShopByCategory
+        topMarquee={shakerBanner.topMarquee}
+        bottomMarquee={shakerBanner.bottomMarquee}
+      />
 
       {/* ── Featured Products Grid ── */}
       <CardGridSection
@@ -265,6 +276,16 @@ async function HomeContent() {
             sizes="100vw"
             className={promoBanner.image}
           />
+          <Link
+            href={`/products/${duffle?.slug ?? "favior-heritage-gym-duffle-bag-35l"}`}
+            className={`${promoBanner.productHotspot} ${promoBanner.duffleHotspot}`}
+          >
+            <span className={promoBanner.productPreview}>
+              <strong>{duffle?.name ?? "Favior Heritage Gym Duffle Bag (35L)"}</strong>
+              {duffle?.price && <span className={promoBanner.productPrice}>{formatINR(duffle.price)}</span>}
+              <span className={promoBanner.productDetails}>Water-resistant canvas with a ventilated shoe compartment.</span>
+            </span>
+          </Link>
         </div>
         <Link
           href="/products/favior-heritage-gym-duffle-bag-35l"
@@ -338,6 +359,7 @@ async function HomeContent() {
             tagline: p.desc || "Built for daily training.",
             price: p.price,
             image: p.img || "/favior_pro_shaker_black.jpg",
+            hoverImage: hoverImages[p.slug ?? ""],
             quantity: p.quantity,
           }))}
         />
@@ -354,6 +376,13 @@ async function HomeContent() {
             sizes="100vw"
             className={promoBanner.image}
           />
+          <Link href={shakerPreview.href} className={`${promoBanner.productHotspot} ${promoBanner.shakerHotspot}`}>
+            <span className={promoBanner.productPreview}>
+              <strong>{shakerPreview.name}</strong>
+              {shakerPreview.price && <span className={promoBanner.productPrice}>{shakerPreview.price}</span>}
+              <span className={promoBanner.productDetails}>Leak-proof lid with a mixing wheel for smooth shakes.</span>
+            </span>
+          </Link>
         </div>
         <Link
           href="/products/favior-pro-series-shaker-stealth-black"
@@ -418,9 +447,12 @@ async function HomeContent() {
 
       {/* ── FAQ Section ── */}
       <FaqSection />
+      <Suspense>
+        <CustomerReviewsSection />
+      </Suspense>
 
       {/* ── Footer ── */}
-      <SiteFooter />
+      <SiteFooter showNewsletter />
     </>
   );
 }

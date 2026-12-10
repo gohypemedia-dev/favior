@@ -291,7 +291,7 @@ export default function HeroVideo({ banners = [] }: { banners?: HeroBannerProps[
   }, [prevSlide]);
 
   return (
-    <section className={`hero-main-container ${styles.hero}`} aria-label="Favior Hero Showcase">
+    <section className={`hero-main-container home-hero-font ${styles.hero}`} aria-label="Favior Hero Showcase">
       {/* ── Main Stage Canvas: Full Product Composition & Left Content ── */}
       <div className="hero-main-stage">
         

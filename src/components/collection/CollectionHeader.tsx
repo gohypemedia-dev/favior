@@ -27,7 +27,6 @@ export function CollectionHeader({
         alignItems: "center",
         justifyContent: "center",
         textAlign: "center",
-        fontFamily: '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif',
         boxSizing: "border-box",
       }}
     >

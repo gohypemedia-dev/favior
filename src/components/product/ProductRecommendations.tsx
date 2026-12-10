@@ -194,8 +194,6 @@ export function ProductRecommendations({
         paddingRight: "16px",
         width: "100%",
         borderTop: "1px solid rgba(0, 0, 0, 0.08)",
-        fontFamily:
-          '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif',
       }}
     >
       <div

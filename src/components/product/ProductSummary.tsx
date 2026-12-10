@@ -190,8 +190,6 @@ export function ProductSummary({
         width: "100%",
         color: "#111111",
         backgroundColor: "transparent",
-        fontFamily:
-          '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif',
       }}
       className="self-start"
     >

@@ -156,8 +156,6 @@ export function ProductReviews({
         color: "#111111",
         padding: "80px 0",
         borderTop: "1px solid rgba(0, 0, 0, 0.08)",
-        fontFamily:
-          '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif',
       }}
     >
       {/* Contained Centered Wrapper with Generous Margins */}

@@ -59,12 +59,13 @@
 }
 
 @media (min-width: 1024px) {
-  .products { grid-auto-columns: calc((100% - 36px) / 4); }
+  .products { grid-auto-columns: calc((100% - 54px) / 4); }
   .expanded { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-  .arrow { top: calc((100cqw - 36px) * 0.15625); }
+  .products, .expanded { gap: 18px; }
+  .arrow { top: calc((100cqw - 54px) * 0.1875); }
 }
 
-@media (min-width: 1440px) {
+@media (min-width: 1870px) {
   .previous { left: -54px; }
   .next { right: -54px; }
 }

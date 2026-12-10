@@ -7,6 +7,7 @@ import { Heart, ChevronLeft, ChevronRight, Check, ShoppingBag } from "lucide-rea
 import { SHAKER_PRODUCT_SLUG } from "@/lib/shaker-product";
 import { useCart } from "@/context/CartContext";
 import { useWishlist } from "@/context/WishlistContext";
+import { ProductHoverImage } from "./ProductHoverImage";
 
 export interface Product {
   id: string;
@@ -15,6 +16,7 @@ export interface Product {
   price: string;
   image?: string;
   img?: string;
+  hoverImage?: string;
   alt?: string;
   badge?: string;
   gallery?: string[];
@@ -152,7 +154,7 @@ export function ProductCard({
     <article className="group relative flex w-full min-w-0 flex-col cursor-pointer select-none transition-all duration-300">
       {/* Image Container with Rounded Corners & Soft Neutral Background matching Reference Image 2 */}
       <div
-        className="relative aspect-[3/4] sm:aspect-[4/5] w-full overflow-hidden rounded-2xl sm:rounded-[20px] bg-white border border-neutral-200/80 shadow-2xs transition-all duration-300 group-hover:shadow-md group-hover:-translate-y-0.5 touch-pan-y"
+        className="relative aspect-[3/4] lg:aspect-[2/3] sm:aspect-[4/5] w-full overflow-hidden rounded-2xl sm:rounded-[20px] bg-white border border-neutral-200/80 shadow-2xs transition-all duration-300 group-hover:shadow-md group-hover:-translate-y-0.5 touch-pan-y"
         onTouchStart={handleTouchStart}
         onTouchEnd={handleTouchEnd}
       >
@@ -162,13 +164,19 @@ export function ProductCard({
               src={activeImage}
               alt={product.alt || product.name}
               fill
-              sizes="(min-width: 1440px) 330px, (min-width: 1024px) 25vw, 50vw"
+              sizes="(min-width: 1756px) 426px, (min-width: 1024px) 25vw, 50vw"
               className="object-contain p-2 sm:p-2.5 transition-transform duration-500 ease-out group-hover:scale-105"
             />
           ) : (
             <div className="w-full h-full flex items-center justify-center bg-neutral-50 text-neutral-400 text-xs uppercase font-medium">
               No Image
             </div>
+          )}
+          {activeImage && product.hoverImage && (
+            <ProductHoverImage
+              src={product.hoverImage}
+              sizes="(min-width: 1756px) 426px, (min-width: 1024px) 25vw, 50vw"
+            />
           )}
         </Link>
 

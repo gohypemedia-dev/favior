@@ -15,7 +15,7 @@ export default async function ProfileLayout({
   }
 
   return (
-    <div style={{ minHeight: "100vh", backgroundColor: "#fff", display: "flex", flexDirection: "column", fontFamily: "sans-serif" }}>
+    <div style={{ minHeight: "100vh", backgroundColor: "#fff", display: "flex", flexDirection: "column" }}>
       <Navbar />
       <main className={styles.main}>
         <h1 className={styles.heading}>

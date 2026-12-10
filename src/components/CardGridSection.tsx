@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { ProductCard, type Product } from "./ProductCard";
 import { ProductCardRow } from "./ProductCardRow";
+import headingStyles from "./ProductSectionHeading.module.css";
 
 interface CardGridSectionProps {
   title?: string;
@@ -37,7 +38,7 @@ export function CardGridSection({
     >
       <div
         style={{
-          maxWidth: "1320px",
+          maxWidth: "1756px",
           margin: "0 auto",
           width: "100%",
           paddingLeft: "0px",
@@ -51,14 +52,7 @@ export function CardGridSection({
           style={{ marginBottom: "24px" }}
         >
           <div className="flex flex-col items-center sm:items-start">
-            <h2
-              className="font-heading font-bold uppercase tracking-tight"
-              style={{
-                fontSize: "28px",
-                lineHeight: "1.1",
-                color: "#111111",
-              }}
-            >
+            <h2 className={headingStyles.heading}>
               {title}
             </h2>
           </div>

@@ -25,8 +25,6 @@ export function ProductHighlights({
         padding: "96px 0",
         borderTop: "1px solid rgba(255, 255, 255, 0.1)",
         borderBottom: "1px solid rgba(255, 255, 255, 0.1)",
-        fontFamily:
-          '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif',
       }}
     >
       {/* Contained Centered Wrapper */}

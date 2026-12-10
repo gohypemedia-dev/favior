@@ -24,7 +24,7 @@ const faqs = [
 export default function FaqSection() {
   const [openIndex, setOpenIndex] = useState<number | null>(null);
 
-  const toggle = (i: number) => setOpenIndex(openIndex === i ? null : i);
+  const toggle = (i: number) => setOpenIndex((current) => current === i ? null : i);
 
   return (
     <section className="faq-section">
@@ -47,8 +47,10 @@ export default function FaqSection() {
                 <span>{item.q}</span>
                 <span className="faq-icon-box">{openIndex === i ? "−" : "+"}</span>
               </button>
-              <div className="faq-answer-wrap">
-                <p className="faq-answer">{item.a}</p>
+              <div className="faq-answer-wrap" aria-hidden={openIndex !== i}>
+                <div className="faq-answer-inner">
+                  <p className="faq-answer">{item.a}</p>
+                </div>
               </div>
             </div>
           ))}

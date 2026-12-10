@@ -6,6 +6,8 @@ import Link from "next/link";
 import { Check, ArrowRight } from "lucide-react";
 import { useCart } from "@/context/CartContext";
 import { ProductCardRow } from "./ProductCardRow";
+import headingStyles from "./ProductSectionHeading.module.css";
+import { ProductHoverImage } from "./ProductHoverImage";
 
 export interface KitEssentialItem {
   id: string;
@@ -14,6 +16,7 @@ export interface KitEssentialItem {
   tagline: string;
   price: string;
   image: string;
+  hoverImage?: string;
   quantity?: number;
 }
 
@@ -67,7 +70,7 @@ export function BuildYourKitSection({ items }: BuildYourKitSectionProps) {
     >
       <div
         style={{
-          maxWidth: "1320px",
+          maxWidth: "1756px",
           margin: "0 auto",
           width: "100%",
           paddingLeft: "0px",
@@ -77,17 +80,7 @@ export function BuildYourKitSection({ items }: BuildYourKitSectionProps) {
       >
         {/* Header Row */}
         <div style={{ marginBottom: "28px" }}>
-          <h2
-            style={{
-              fontSize: "clamp(1.85rem, 3.5vw, 2.75rem)",
-              fontWeight: 700,
-              textTransform: "uppercase",
-              letterSpacing: "-0.02em",
-              lineHeight: 1.05,
-              color: "#111111",
-              margin: "0 0 8px 0",
-            }}
-          >
+          <h2 className={headingStyles.heading} style={{ marginBottom: "8px" }}>
             BUILD YOUR KIT
           </h2>
           <p
@@ -122,7 +115,7 @@ export function BuildYourKitSection({ items }: BuildYourKitSectionProps) {
               >
                 {/* Rounded Image Container matching Bestsellers ProductCard */}
                 <div
-                  className={`relative aspect-[3/4] sm:aspect-[4/5] w-full overflow-hidden rounded-2xl sm:rounded-[20px] bg-white shadow-2xs transition-all duration-300 group-hover:shadow-md group-hover:-translate-y-0.5 ${
+                  className={`relative aspect-[3/4] lg:aspect-[2/3] sm:aspect-[4/5] w-full overflow-hidden rounded-2xl sm:rounded-[20px] bg-white shadow-2xs transition-all duration-300 group-hover:shadow-md group-hover:-translate-y-0.5 ${
                     isSelected
                       ? "border-2 border-black"
                       : "border border-neutral-200/80"
@@ -143,9 +136,15 @@ export function BuildYourKitSection({ items }: BuildYourKitSectionProps) {
                     src={item.image}
                     alt={item.name}
                     fill
-                    sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 25vw"
+                    sizes="(min-width: 1756px) 426px, (min-width: 1024px) 25vw, 50vw"
                     className="object-contain p-2 sm:p-2.5 transition-transform duration-500 ease-out group-hover:scale-105"
                   />
+                  {item.hoverImage && (
+                    <ProductHoverImage
+                      src={item.hoverImage}
+                      sizes="(min-width: 1756px) 426px, (min-width: 1024px) 25vw, 50vw"
+                    />
+                  )}
                 </div>
 
                 {/* Content Details Below Image matching Bestsellers */}
@@ -167,77 +166,78 @@ export function BuildYourKitSection({ items }: BuildYourKitSectionProps) {
         />
 
         {/* Bottom Dark Summary Bar */}
-        <div
-          style={{
-            marginTop: "24px",
-            backgroundColor: "#111111",
-            color: "#ffffff",
-            padding: "20px 28px",
-            display: "flex",
-            flexWrap: "wrap",
-            alignItems: "center",
-            justifyContent: "space-between",
-            gap: "16px",
-          }}
-        >
-          <div>
-            <p
-              style={{
-                fontSize: "10px",
-                fontWeight: 700,
-                textTransform: "uppercase",
-                letterSpacing: "0.14em",
-                color: "#a1a1aa",
-                margin: "0 0 4px 0",
-              }}
-            >
-              YOUR KIT
-            </p>
-            <p
-              style={{
-                fontSize: "18px",
-                fontWeight: 800,
-                color: "#ffffff",
-                margin: "0 0 2px 0",
-              }}
-            >
-              {selectedCount} {selectedCount === 1 ? "essential" : "essentials"} selected
-            </p>
-            <p
-              style={{
-                fontSize: "12px",
-                color: "#a1a1aa",
-                margin: 0,
-              }}
-            >
-              Ready for your next workout.
-            </p>
-          </div>
-
-          <button
-            type="button"
-            onClick={handleShopKit}
-            disabled={selectedCount === 0}
+        {selectedCount > 0 && (
+          <div
             style={{
-              display: "inline-flex",
+              marginTop: "24px",
+              backgroundColor: "#111111",
+              color: "#ffffff",
+              padding: "20px 28px",
+              display: "flex",
+              flexWrap: "wrap",
               alignItems: "center",
+              justifyContent: "space-between",
               gap: "16px",
-              backgroundColor: selectedCount === 0 ? "#3f3f46" : "#ffffff",
-              color: selectedCount === 0 ? "#a1a1aa" : "#111111",
-              padding: "16px 28px",
-              fontSize: "12px",
-              fontWeight: 800,
-              textTransform: "uppercase",
-              letterSpacing: "0.12em",
-              border: "none",
-              cursor: selectedCount === 0 ? "not-allowed" : "pointer",
-              transition: "background-color 0.2s ease",
             }}
           >
-            <span>SHOP THE KIT</span>
-            <ArrowRight size={15} />
-          </button>
-        </div>
+            <div>
+              <p
+                style={{
+                  fontSize: "10px",
+                  fontWeight: 700,
+                  textTransform: "uppercase",
+                  letterSpacing: "0.14em",
+                  color: "#a1a1aa",
+                  margin: "0 0 4px 0",
+                }}
+              >
+                YOUR KIT
+              </p>
+              <p
+                style={{
+                  fontSize: "18px",
+                  fontWeight: 800,
+                  color: "#ffffff",
+                  margin: "0 0 2px 0",
+                }}
+              >
+                {selectedCount} {selectedCount === 1 ? "essential" : "essentials"} selected
+              </p>
+              <p
+                style={{
+                  fontSize: "12px",
+                  color: "#a1a1aa",
+                  margin: 0,
+                }}
+              >
+                Ready for your next workout.
+              </p>
+            </div>
+
+            <button
+              type="button"
+              onClick={handleShopKit}
+              style={{
+                display: "inline-flex",
+                alignItems: "center",
+                gap: "16px",
+                backgroundColor: "#ffffff",
+                color: "#111111",
+                padding: "16px 28px",
+                fontSize: "12px",
+                fontWeight: 800,
+                textTransform: "uppercase",
+                letterSpacing: "0.12em",
+                border: "none",
+                cursor: "pointer",
+                transition: "background-color 0.2s ease",
+              }}
+            >
+              <span>SHOP THE KIT</span>
+              <ArrowRight size={15} />
+            </button>
+          </div>
+        )}
 
         {/* View All Option */}
         <div

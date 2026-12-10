@@ -44,7 +44,7 @@ export function CollectionToolbar({
     Boolean(filterState.selectedColor);
 
   return (
-    <div style={{ width: "100%", backgroundColor: "#ffffff", fontFamily: "sans-serif" }}>
+    <div style={{ width: "100%", backgroundColor: "#ffffff" }}>
       {/* ========================================================================= */}
       {/* 1. MOBILE VIEW (< 768px): Clean scrollable sub-nav & padded mobile toolbar */}
       {/* ========================================================================= */}

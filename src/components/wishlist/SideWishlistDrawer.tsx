@@ -99,8 +99,6 @@ export function SideWishlistDrawer() {
               height: "100vh",
               boxShadow: "-10px 0 40px rgba(0,0,0,0.2)",
               borderLeft: "1px solid #e5e5e5",
-              fontFamily:
-                'Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif',
             }}
             role="dialog"
             aria-modal="true"

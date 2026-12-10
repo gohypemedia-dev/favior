@@ -452,8 +452,6 @@ export default function CheckoutSuccessPage() {
         backgroundColor: "#fafafa",
         display: "flex",
         flexDirection: "column",
-        fontFamily:
-          '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif',
       }}
     >
       <Navbar />

@@ -69,8 +69,6 @@ export function ProductPage({ product, shaker }: {
         width: "100%",
         backgroundColor: "transparent",
         color: "#111111",
-        fontFamily:
-          '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif',
       }}
       className="flex-1 min-w-0"
     >

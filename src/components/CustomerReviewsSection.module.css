@@ -1,0 +1,156 @@
+.section {
+  padding: clamp(56px, 6vw, 80px) 0;
+  background: #fff;
+  color: #111;
+  border-top: 1px solid #e5e5e5;
+}
+
+.section h2 {
+  max-width: 1320px;
+  margin: 0 auto clamp(28px, 4vw, 40px);
+  padding-inline: 20px;
+  font-size: clamp(1.75rem, 3vw, 2.5rem);
+  font-weight: 900;
+  text-align: center;
+  text-transform: uppercase;
+}
+
+.viewport {
+  overflow-x: auto;
+}
+
+.viewport + .viewport {
+  margin-top: 24px;
+}
+
+.track {
+  display: flex;
+  width: max-content;
+}
+
+.cards {
+  display: flex;
+  gap: 24px;
+  margin: 0;
+  padding: 0 24px 0 0;
+  list-style: none;
+}
+
+.card {
+  --card-width: min(clamp(320px, 25vw, 480px), 86vw);
+  display: flex;
+  flex: 1 0 var(--card-width);
+  flex-direction: column;
+  gap: 14px;
+  width: var(--card-width);
+  min-height: 220px;
+  padding: clamp(20px, 1.65vw, 32px);
+  border: 1px solid #e7e4e1;
+  border-radius: 20px;
+  background: #fff;
+  box-shadow: 0 1px 2px rgb(0 0 0 / 5%);
+  transition: border-color 180ms ease;
+  overflow-wrap: anywhere;
+}
+
+.card:hover {
+  border-color: #a22025;
+}
+
+.rating {
+  color: #a22025;
+  letter-spacing: 0.14em;
+}
+
+.card h3,
+.review {
+  font-family: "Times New Roman", Times, serif;
+}
+
+.card h3 {
+  font-size: clamp(1.25rem, 1.3vw, 1.5rem);
+  font-weight: 700;
+  line-height: 1.28;
+}
+
+.review {
+  color: #454545;
+  font-size: clamp(1rem, 1vw, 1.125rem);
+  line-height: 1.6;
+}
+
+.metadata {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px 12px;
+  margin-top: auto;
+  padding-top: 8px;
+}
+
+.author {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 10px;
+  font-size: 0.8125rem;
+}
+
+.product {
+  flex-basis: 100%;
+}
+
+.author span, .product {
+  color: #555;
+  font-size: 0.75rem;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .section h2 {
+    animation: reveal-heading 700ms ease-out 150ms both;
+  }
+
+  .viewport {
+    overflow: hidden;
+  }
+
+  .cards {
+    min-width: 100vw;
+  }
+
+  .track {
+    animation: scroll-reviews 55s linear infinite;
+  }
+
+  .track[data-reverse="true"] {
+    animation-direction: reverse;
+    animation-duration: 45s;
+  }
+
+  .viewport:hover .track {
+    animation-play-state: paused;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cards[aria-hidden="true"], .card[aria-hidden="true"] {
+    display: none;
+  }
+}
+
+@keyframes reveal-heading {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes scroll-reviews {
+  to { transform: translateX(-50%); }
+}

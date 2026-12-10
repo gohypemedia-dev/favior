@@ -191,7 +191,7 @@ export default function CheckoutPage() {
 
   if (cart.length === 0) {
     return (
-      <div style={{ minHeight: "100vh", backgroundColor: "#fafafa", display: "flex", flexDirection: "column", fontFamily: "sans-serif" }}>
+      <div style={{ minHeight: "100vh", backgroundColor: "#fafafa", display: "flex", flexDirection: "column" }}>
         <Navbar />
         <main style={{ flex: 1, maxWidth: "896px", margin: isMobile ? "48px auto 0" : "64px auto 0", width: "100%", padding: isMobile ? "32px 16px" : "96px 24px", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", textAlign: "center" }}>
           <h1 style={{ fontSize: "24px", fontWeight: "bold", textTransform: "uppercase", letterSpacing: "0.1em", color: "#18181b", marginBottom: "16px" }}>Checkout</h1>
@@ -225,7 +225,7 @@ export default function CheckoutPage() {
   };
 
   return (
-    <div style={{ minHeight: "100vh", backgroundColor: "#fafafa", display: "flex", flexDirection: "column", fontFamily: "sans-serif" }}>
+    <div style={{ minHeight: "100vh", backgroundColor: "#fafafa", display: "flex", flexDirection: "column" }}>
       <Navbar />
       
       <main style={{ flex: 1, maxWidth: "1152px", margin: isMobile ? "48px auto 0" : "64px auto 0", width: "100%", padding: isMobile ? "8px 16px 24px" : "48px 24px" }}>

@@ -1,0 +1,4 @@
+CREATE TABLE IF NOT EXISTS "newsletter_subscribers" (
+  "email" TEXT PRIMARY KEY,
+  "consented_at" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
