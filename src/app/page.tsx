@@ -249,6 +249,7 @@ async function HomeContent() {
       <ShopByCategory
         topMarquee={shakerBanner.topMarquee}
         bottomMarquee={shakerBanner.bottomMarquee}
+        duffleHref={`/products/${duffle?.slug ?? "favior-heritage-gym-duffle-bag-35l"}`}
       />
 
       {/* ── Featured Products Grid ── */}
@@ -268,8 +269,8 @@ async function HomeContent() {
       <section className={promoBanner.banner}>
         <div className={`${promoBanner.media} ${promoBanner.duffleMedia}`}>
           <Image
-            src="/duffle-hero-banner.jpg"
-            alt={duffleBanner.alt || "Built for the gym - Favior Heritage Duffle Bag"}
+            src="/duffle-hero-gym.webp"
+            alt={duffleBanner.alt || "Favior Heritage Duffle Bag in front of an athlete seated on a gym bench"}
             fill
             unoptimized
             priority
@@ -295,7 +296,7 @@ async function HomeContent() {
           <div
             style={{
               maxWidth: "460px",
-              textAlign: "left",
+              textAlign: "center",
             }}
           >
             <h2
@@ -369,8 +370,8 @@ async function HomeContent() {
       <section className={promoBanner.banner}>
         <div className={promoBanner.media}>
           <Image
-            src="/shaker-hero-banner.jpg"
-            alt="Favior Phantom Shaker - Never Miss A Rep"
+            src="/shaker-hero-gym.webp"
+            alt="Favior Phantom Shaker on a workout bench, with a seated athlete in the background"
             fill
             unoptimized
             sizes="100vw"
@@ -389,7 +390,7 @@ async function HomeContent() {
           aria-label="Shop Favior Phantom Shaker"
           className={promoBanner.link}
         >
-          <div style={{ maxWidth: "480px", textAlign: "left" }}>
+          <div style={{ maxWidth: "480px", textAlign: "center" }}>
             <h2
               style={{
                 fontSize: "clamp(2.25rem, 4.4vw, 3.6rem)",

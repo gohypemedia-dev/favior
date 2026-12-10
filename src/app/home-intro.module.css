@@ -3,6 +3,10 @@
   --intro-duration: 3.75s;
 }
 
+.home :global(.faq-main-heading) {
+  text-align: center;
+}
+
 .overlay {
   position: fixed;
   inset: 0;

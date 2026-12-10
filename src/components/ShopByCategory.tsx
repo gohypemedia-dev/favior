@@ -1,14 +1,8 @@
 import { ArrowUpRight } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
+import headingStyles from "./ProductSectionHeading.module.css";
 import styles from "./ShopByCategory.module.css";
-
-const categories = [
-  { name: "Shakers", href: "/shakers", image: "/favior_pro_shaker_black.jpg" },
-  { name: "Wrist Wraps", href: "/wristbands", image: "/favior_wristwrap_white.png" },
-  { name: "Accessories", href: "/accessories", image: "/favior_luxury_towel.jpg" },
-  { name: "Gym Kits", href: "/bundles", image: "/favior_complete_gym_kit.jpg" },
-];
 
 function Marquee({ text, edge }: { text: string; edge: "top" | "bottom" }) {
   const placement = edge === "top" ? `${styles.topStrip} border-b` : "relative border-t";
@@ -30,10 +24,19 @@ function Marquee({ text, edge }: { text: string; edge: "top" | "bottom" }) {
 export default function ShopByCategory({
   topMarquee,
   bottomMarquee,
+  duffleHref,
 }: {
   topMarquee: string;
   bottomMarquee: string;
+  duffleHref: string;
 }) {
+  const categories = [
+    { name: "Shaker Bottles", href: "/shakers", image: "/favior_pro_shaker_black.jpg" },
+    { name: "Duffle Bags", href: duffleHref, image: "/favior_heritage_duffle_bag.jpg" },
+    { name: "Gym Towels", href: "/products/favior-luxury-gym-towel", image: "/favior_luxury_towel.jpg" },
+    { name: "Gym Kits", href: "/bundles", image: "/favior_complete_gym_kit.jpg" },
+  ];
+
   return (
     <section
       id="section-3d-model"
@@ -43,8 +46,8 @@ export default function ShopByCategory({
       <Marquee text={topMarquee} edge="top" />
       <div>
         <div className={styles.container}>
-          <h2 id="shop-by-category-title" className={styles.heading}>
-            Shop by Category
+          <h2 id="shop-by-category-title" className={`${headingStyles.heading} ${styles.heading}`}>
+            Shop Gym Essentials
           </h2>
           <ul className={styles.grid}>
             {categories.map(({ name, href, image }) => (

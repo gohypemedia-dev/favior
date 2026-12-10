@@ -41,17 +41,17 @@
 }
 
 .shakerHotspot {
-  top: 5%;
-  bottom: 8%;
-  left: calc(50% + var(--image-width) * 0.045);
-  width: min(calc(var(--image-width) * 0.25), 48%);
+  top: 14%;
+  bottom: 16%;
+  left: calc(50% + var(--image-width) * 0.075);
+  width: min(calc(var(--image-width) * 0.2), 48%);
 }
 
 .duffleHotspot {
-  top: 26%;
-  bottom: 8%;
-  left: max(0%, calc(50% - var(--image-width) * 0.33));
-  right: calc(50% - var(--image-width) * 0.1);
+  top: 59%;
+  bottom: 4%;
+  left: max(0%, calc(50% - var(--image-width) * 0.28));
+  right: calc(50% + var(--image-width) * 0.02);
 }
 
 .productPreview {
@@ -126,13 +126,12 @@
   }
 
   .shakerHotspot {
-    left: calc(85% - var(--image-width) * 0.305);
-    width: calc(var(--image-width) * 0.25);
+    left: calc(85% - var(--image-width) * 0.275);
   }
 
   .duffleHotspot {
-    left: max(0%, calc(34% - var(--image-width) * 0.17));
-    right: max(0%, calc(66% - var(--image-width) * 0.26));
+    left: max(0%, calc(34% - var(--image-width) * 0.12));
+    right: max(0%, calc(66% - var(--image-width) * 0.14));
   }
 
   .productPreview,

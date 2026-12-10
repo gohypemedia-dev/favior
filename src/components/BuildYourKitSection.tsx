@@ -79,7 +79,7 @@ export function BuildYourKitSection({ items }: BuildYourKitSectionProps) {
         }}
       >
         {/* Header Row */}
-        <div style={{ marginBottom: "28px" }}>
+        <div className="text-center" style={{ marginBottom: "28px" }}>
           <h2 className={headingStyles.heading} style={{ marginBottom: "8px" }}>
             BUILD YOUR KIT
           </h2>
@@ -115,7 +115,7 @@ export function BuildYourKitSection({ items }: BuildYourKitSectionProps) {
               >
                 {/* Rounded Image Container matching Bestsellers ProductCard */}
                 <div
-                  className={`relative aspect-[3/4] lg:aspect-[2/3] sm:aspect-[4/5] w-full overflow-hidden rounded-2xl sm:rounded-[20px] bg-white shadow-2xs transition-all duration-300 group-hover:shadow-md group-hover:-translate-y-0.5 ${
+                  className={`relative aspect-[3/4] lg:aspect-[2/3] sm:aspect-[4/5] w-full overflow-hidden rounded-2xl sm:rounded-[20px] bg-white shadow-2xs transition-shadow duration-300 group-hover:shadow-md ${
                     isSelected
                       ? "border-2 border-black"
                       : "border border-neutral-200/80"

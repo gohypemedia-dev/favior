@@ -46,17 +46,9 @@ export function CardGridSection({
           boxSizing: "border-box",
         }}
       >
-        {/* Section Header with 20px bottom spacing matching reference */}
-        <div
-          className="flex w-full flex-col items-center gap-1 text-center sm:flex-row sm:items-end sm:justify-between sm:text-left"
-          style={{ marginBottom: "24px" }}
-        >
-          <div className="flex flex-col items-center sm:items-start">
-            <h2 className={headingStyles.heading}>
-              {title}
-            </h2>
-          </div>
-        </div>
+        <h2 className={headingStyles.heading} style={{ marginBottom: "24px" }}>
+          {title}
+        </h2>
 
         <ProductCardRow
           items={products.slice(0, 4)}
