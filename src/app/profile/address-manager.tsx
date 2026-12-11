@@ -3,11 +3,36 @@
 import { useState } from "react";
 import { createAddress, deleteAddress } from "@/lib/server/actions/address.actions";
 import { MapPin, Plus, Trash2 } from "lucide-react";
+import { indianPinCodePattern } from "@/lib/pin-code";
+import { usePinCodeLookup } from "@/lib/use-pin-code-lookup";
+
+const blankLocality = { pin: "", city: "", state: "" };
 
 export default function AddressManager({ addresses }: { addresses: any[] }) {
   const [isAdding, setIsAdding] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
   const [message, setMessage] = useState({ type: "", text: "" });
+  const [locality, setLocality] = useState(blankLocality);
+  const { lookup, message: pinCodeMessage } = usePinCodeLookup();
+
+  const handlePinChange = (value: string) => {
+    const pin = value.replace(/\D/g, "").slice(0, 6);
+    setLocality((prev) => ({ ...prev, pin }));
+    void lookup(pin, ({ city, state }) => {
+      setLocality((prev) => prev.pin === pin ? {
+        ...prev,
+        city: prev.city === locality.city ? city : prev.city,
+        state: prev.state === locality.state ? state : prev.state,
+      } : prev);
+    });
+  };
+
+  const closeAddressForm = () => {
+    void lookup("");
+    setLocality(blankLocality);
+    setMessage({ type: "", text: "" });
+    setIsAdding(false);
+  };
 
   const handleAddSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -20,7 +45,7 @@ export default function AddressManager({ addresses }: { addresses: any[] }) {
       if (res.error) {
         setMessage({ type: "error", text: res.error });
       } else {
-        setIsAdding(false);
+        closeAddressForm();
       }
     } catch (err) {
       setMessage({ type: "error", text: "Something went wrong." });
@@ -120,16 +145,17 @@ export default function AddressManager({ addresses }: { addresses: any[] }) {
 
           <div style={{ display: "flex", gap: "16px", flexWrap: "wrap" }}>
             <div style={{ flex: "1 1 150px" }}>
+              <label htmlFor="saved-address-pin-code" style={{ display: "block", fontSize: "10px", fontWeight: "bold", textTransform: "uppercase", letterSpacing: "0.1em", color: "#a1a1aa", marginBottom: "8px" }}>PIN Code</label>
+              <input id="saved-address-pin-code" name="zip" type="text" inputMode="numeric" autoComplete="postal-code" pattern={indianPinCodePattern} title="Enter a 6-digit Indian PIN Code" value={locality.pin} onChange={(event) => handlePinChange(event.target.value)} aria-describedby="saved-address-pin-status" required style={{ width: "100%", padding: "12px", border: "1px solid #e4e4e7", backgroundColor: "#fff", fontSize: "14px", color: "#18181b", outline: "none", boxSizing: "border-box" }} />
+              <p id="saved-address-pin-status" role="status" className="mt-1 text-xs text-zinc-600">{pinCodeMessage}</p>
+            </div>
+            <div style={{ flex: "1 1 150px" }}>
               <label style={{ display: "block", fontSize: "10px", fontWeight: "bold", textTransform: "uppercase", letterSpacing: "0.1em", color: "#a1a1aa", marginBottom: "8px" }}>City</label>
-              <input name="city" type="text" required style={{ width: "100%", padding: "12px", border: "1px solid #e4e4e7", backgroundColor: "#fff", fontSize: "14px", color: "#18181b", outline: "none", boxSizing: "border-box" }} />
+              <input name="city" type="text" value={locality.city} onChange={(event) => setLocality((prev) => ({ ...prev, city: event.target.value }))} required style={{ width: "100%", padding: "12px", border: "1px solid #e4e4e7", backgroundColor: "#fff", fontSize: "14px", color: "#18181b", outline: "none", boxSizing: "border-box" }} />
             </div>
             <div style={{ flex: "1 1 150px" }}>
               <label style={{ display: "block", fontSize: "10px", fontWeight: "bold", textTransform: "uppercase", letterSpacing: "0.1em", color: "#a1a1aa", marginBottom: "8px" }}>State/Province</label>
-              <input name="state" type="text" required style={{ width: "100%", padding: "12px", border: "1px solid #e4e4e7", backgroundColor: "#fff", fontSize: "14px", color: "#18181b", outline: "none", boxSizing: "border-box" }} />
-            </div>
-            <div style={{ flex: "1 1 150px" }}>
-              <label style={{ display: "block", fontSize: "10px", fontWeight: "bold", textTransform: "uppercase", letterSpacing: "0.1em", color: "#a1a1aa", marginBottom: "8px" }}>Postal / Zip Code</label>
-              <input name="zip" type="text" required style={{ width: "100%", padding: "12px", border: "1px solid #e4e4e7", backgroundColor: "#fff", fontSize: "14px", color: "#18181b", outline: "none", boxSizing: "border-box" }} />
+              <input name="state" type="text" value={locality.state} onChange={(event) => setLocality((prev) => ({ ...prev, state: event.target.value }))} required style={{ width: "100%", padding: "12px", border: "1px solid #e4e4e7", backgroundColor: "#fff", fontSize: "14px", color: "#18181b", outline: "none", boxSizing: "border-box" }} />
             </div>
           </div>
 
@@ -142,7 +168,7 @@ export default function AddressManager({ addresses }: { addresses: any[] }) {
             <button type="submit" disabled={isSaving} style={{ flex: 1, backgroundColor: "#000", color: "#fff", padding: "16px", fontSize: "11px", fontWeight: "bold", textTransform: "uppercase", letterSpacing: "0.1em", border: "none", cursor: isSaving ? "not-allowed" : "pointer", opacity: isSaving ? 0.7 : 1 }}>
               {isSaving ? "Saving..." : "Save Address"}
             </button>
-            <button type="button" onClick={() => setIsAdding(false)} style={{ flex: 1, backgroundColor: "transparent", color: "#18181b", padding: "16px", fontSize: "11px", fontWeight: "bold", textTransform: "uppercase", letterSpacing: "0.1em", border: "1px solid #e4e4e7", cursor: "pointer" }}>
+            <button type="button" onClick={closeAddressForm} style={{ flex: 1, backgroundColor: "transparent", color: "#18181b", padding: "16px", fontSize: "11px", fontWeight: "bold", textTransform: "uppercase", letterSpacing: "0.1em", border: "1px solid #e4e4e7", cursor: "pointer" }}>
               Cancel
             </button>
           </div>

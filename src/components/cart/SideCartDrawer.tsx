@@ -4,6 +4,7 @@ import React, { useEffect, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { getShakerProductHref, isShakerCatalogSlug, isShakerVariantSlug } from "@/lib/shaker-product";
+import { getFitnessProductDetails } from "@/lib/fitness-product-details";
 import { motion, AnimatePresence } from "framer-motion";
 import {
   X,
@@ -52,6 +53,7 @@ export function SideCartDrawer() {
                 color: "Standard",
                 size: "Standard",
                 maxStock: typeof p.quantity === "number" ? p.quantity : undefined,
+                ...getFitnessProductDetails(p.slug)?.card,
               }))
           );
         }

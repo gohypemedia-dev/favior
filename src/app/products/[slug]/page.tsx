@@ -9,6 +9,8 @@ import FaqSection from "@/components/FaqSection";
 import SiteFooter from "@/components/SiteFooter";
 import { db } from "@/lib/db";
 import { getProductHighlights } from "@/lib/server/controllers/product-highlights.controller";
+import { isGymBagSlug } from "@/lib/gym-bag-product";
+import { getFitnessProductDetails, GYM_TOWEL_SLUG } from "@/lib/fitness-product-details";
 import type { ProductDetail } from "@/components/product/productData";
 
 export const dynamic = "force-dynamic";
@@ -23,7 +25,7 @@ const fetchDbProduct = cache(async (slug: string) => {
     "the-aube": "favior-pro-series-shaker-stealth-black",
     "the-lumen": "favior-pro-series-shaker-stealth-black",
     "favior-pro-series-shaker-700ml-desert-nude": "favior-pro-series-shaker-stealth-black",
-    "the-brume": "favior-luxury-gym-towel",
+    "the-brume": GYM_TOWEL_SLUG,
   };
   const targetSlug = legacyMap[slug] || slug;
 
@@ -44,6 +46,23 @@ const fetchDbProduct = cache(async (slug: string) => {
   });
 
   if (product) return product;
+  if (targetSlug === GYM_TOWEL_SLUG) return null;
+
+  if (isGymBagSlug(targetSlug)) {
+    const alternateSlug = targetSlug === "favior-heritage-gym-duffle-bag-35l"
+      ? "favior-heritage-gym-duffle-bag"
+      : "favior-heritage-gym-duffle-bag-35l";
+    return db.product.findUnique({
+      where: { slug: alternateSlug },
+      include: {
+        colors: true,
+        features: true,
+        specs: true,
+        media: { orderBy: { sortOrder: "asc" } },
+        category: true,
+      },
+    });
+  }
 
   if (targetSlug === "favior-complete-gym-kit") {
     return {
@@ -120,6 +139,7 @@ const fetchDbProduct = cache(async (slug: string) => {
 });
 
 function mapToProductDetail(p: any): ProductDetail {
+  const fitnessDetails = getFitnessProductDetails(p.slug);
   const priceDisplay = p.price?.toString().startsWith("₹") || p.price?.toString().startsWith("RS.")
     ? p.price
     : `₹${p.price}`;
@@ -186,35 +206,35 @@ function mapToProductDetail(p: any): ProductDetail {
     id: p.id,
     merchandiseId: p.id,
     slug: p.slug,
-    editLabel: p.subtitle || "FAVIOR PRO ATHLETICS",
-    title: p.name,
+    editLabel: fitnessDetails ? "Everyday Fitness" : p.subtitle || "FAVIOR PRO ATHLETICS",
+    title: fitnessDetails ? fitnessDetails.card.name : p.name,
     breadcrumb: [
       { label: "Homepage", href: "/" },
       { label: "Collections", href: "/all-products" },
-      { label: p.name },
+      { label: fitnessDetails ? fitnessDetails.card.name : p.name },
     ],
-    originalPrice: oldPriceDisplay,
-    price: priceDisplay,
-    sold: p.verifiedBadge || `${p.reviewsCount || "150+"} Verified Orders`,
-    rating: (p.rating || 4.9).toString(),
-    reviewsCount: p.reviewsCount || "128",
-    socialProofText: p.socialProofText || "1,238+ SOLD TODAY • LOVED BY THE COMMUNITY",
-    shippingNotice: p.shippingNotice || "INCL. OF ALL TAXES • FREE SHIPPING ABOVE ₹1,999",
-    description: p.description,
-    detailsBody: p.detailsBody || p.description,
+    originalPrice: fitnessDetails ? "" : oldPriceDisplay,
+    price: fitnessDetails ? fitnessDetails.card.price : priceDisplay,
+    sold: fitnessDetails ? "" : p.verifiedBadge || `${p.reviewsCount || "150+"} Verified Orders`,
+    rating: fitnessDetails ? "0" : (p.rating || 4.9).toString(),
+    reviewsCount: fitnessDetails ? "0" : p.reviewsCount || "128",
+    socialProofText: fitnessDetails ? "" : p.socialProofText || "1,238+ SOLD TODAY • LOVED BY THE COMMUNITY",
+    shippingNotice: fitnessDetails ? "Shipping and payment details are available at checkout." : p.shippingNotice || "INCL. OF ALL TAXES • FREE SHIPPING ABOVE ₹1,999",
+    description: fitnessDetails ? fitnessDetails.card.desc : p.description,
+    detailsBody: fitnessDetails ? fitnessDetails.description : p.detailsBody || p.description,
     specifications:
-      p.features && p.features.length > 0
+      fitnessDetails ? fitnessDetails.features : p.features && p.features.length > 0
         ? p.features.map((f: any) => f.featureText)
         : undefined,
     careNotes:
-      p.careNotes && p.careNotes.length > 0
+      fitnessDetails ? [] : p.careNotes && p.careNotes.length > 0
         ? p.careNotes
         : [
             "Hand wash or rinse with lukewarm water after intense sessions.",
             "Store in a clean, ventilated gear compartment.",
           ],
     shippingNotes:
-      p.shippingNotes && p.shippingNotes.length > 0
+      fitnessDetails ? ["Delivery charges are shown at checkout."] : p.shippingNotes && p.shippingNotes.length > 0
         ? p.shippingNotes
         : [
             p.shippingNotice || "INCL. OF ALL TAXES • FREE SHIPPING ABOVE ₹1,999",
@@ -222,9 +242,9 @@ function mapToProductDetail(p: any): ProductDetail {
           ],
     colorName: finalColors[0].name,
     colors: finalColors,
-    sizes: p.sizes && p.sizes.length > 0 ? p.sizes : isShaker ? ["700ML"] : [],
-    gallery: finalGallery,
-    deliveryPerks: [
+    sizes: fitnessDetails ? [] : p.sizes && p.sizes.length > 0 ? p.sizes : isShaker ? ["700ML"] : [],
+    gallery: fitnessDetails ? finalGallery.map((image: ProductDetail["gallery"][number]) => ({ ...image, alt: fitnessDetails.card.name })) : finalGallery,
+    deliveryPerks: fitnessDetails ? [] : [
       { label: "Fast delivery", detail: "2-4 days", icon: "truck" },
       { label: "Easy exchange", detail: "7 days", icon: "exchange" },
       { label: "Secure checkout", detail: "UPI / COD", icon: "shield" },
@@ -271,7 +291,17 @@ export default async function ProductDetailPage({ params }: PageProps) {
     redirect(size ? getShakerProductHref(size) : `/products/${SHAKER_PRODUCT_SLUG}`);
   }
 
-  const product = { ...mapToProductDetail(dbProduct), highlights };
+  const detail = mapToProductDetail(dbProduct);
+  const fitnessDetails = getFitnessProductDetails(detail.slug);
+  const product = {
+    ...detail,
+    highlights: fitnessDetails ? [{
+      title: fitnessDetails.highlight,
+      description: fitnessDetails.description,
+      imageSrc: detail.gallery[0]?.src || fitnessDetails.image,
+      imageAlt: fitnessDetails.card.name,
+    }] : highlights,
+  };
 
   return (
     <div className="min-h-screen flex flex-col bg-white">

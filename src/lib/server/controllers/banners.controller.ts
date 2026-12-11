@@ -1,5 +1,6 @@
 import { db } from "@/lib/db"
 import { PRODUCT_HIGHLIGHT_IDS } from "@/lib/product-highlights"
+import { GYM_BAG_DESCRIPTION, GYM_BAG_TITLE } from "@/lib/gym-bag-product"
 
 const excludeProductHighlights = { id: { notIn: PRODUCT_HIGHLIGHT_IDS } }
 
@@ -57,11 +58,10 @@ export const DEFAULT_HERO_BANNERS = [
   {
     title: "Built for the gym. Crafted for travel",
     category: "split_duffle",
-    caption:
-      "The Favior Heritage Gym Duffle Bag delivers 35L of premium capacity. Constructed with heavy-duty water-resistant ballistic canvas, full-grain leather accents, brushed antique brass hardware, and a dedicated ventilated shoe compartment.",
+    caption: GYM_BAG_DESCRIPTION,
     src: "/favior_heritage_duffle_bag.jpg",
     mobileSrc: null,
-    alt: "Favior Heritage Gym Duffle Bag",
+    alt: GYM_BAG_TITLE,
     cta: "SHOP DUFFLE BAG",
     linkUrl: "/all-products",
     sortOrder: 2,

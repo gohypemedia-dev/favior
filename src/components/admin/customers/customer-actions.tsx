@@ -256,7 +256,7 @@ function AddAddressDialog({
                 )}
               </label>
               <label style={{"display":"grid","gap":"0.375rem","fontSize":"0.875rem","lineHeight":"1.25rem","fontWeight":"500"}}>
-                PIN code
+                PIN Code
                 <input className={inputClass} />
               </label>
             </div>

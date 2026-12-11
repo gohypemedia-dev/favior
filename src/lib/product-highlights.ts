@@ -1,4 +1,5 @@
 import type { HighlightBlock } from "@/types/product";
+import { GYM_BAG_DETAILS, GYM_BAG_TITLE } from "@/lib/gym-bag-product";
 
 export type ProductHighlight = HighlightBlock & { id: string };
 
@@ -13,11 +14,10 @@ export const DEFAULT_PRODUCT_HIGHLIGHTS: ProductHighlight[] = [
   },
   {
     id: "product-highlight-canvas",
-    title: "High-Density Ballistic Canvas",
-    description:
-      "Reinforced heavy-duty water-resistant construction designed for rugged daily gym use. Engineered to distribute weight evenly with reinforced stress points and antique brass hardware.",
+    title: "Practical storage, modern design",
+    description: GYM_BAG_DETAILS,
     imageSrc: "/favior_heritage_duffle_bag.jpg",
-    imageAlt: "High-density ballistic canvas and structural engineering",
+    imageAlt: GYM_BAG_TITLE,
   },
 ];
 

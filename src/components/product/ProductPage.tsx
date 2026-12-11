@@ -31,6 +31,7 @@ export function ProductPage({ product, shaker }: {
     ...product,
     id: variant.productId,
     price: formatShakerPrice(variant.price),
+    originalPrice: variant.name === "750ml" ? formatShakerPrice("999") : product.originalPrice,
     quantity: variant.stock ?? 0,
     inStock: (variant.stock ?? 0) > 0,
   } : product;

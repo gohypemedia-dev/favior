@@ -6,13 +6,14 @@ import { CollectionPage } from "@/components/collection/CollectionPage";
 import FaqSection from "@/components/FaqSection";
 import SiteFooter from "@/components/SiteFooter";
 import { collectionsRegistry } from "@/components/collection/collectionData";
+import { SHAKER_DESCRIPTION, SHAKER_TITLE } from "@/lib/shaker-product";
 
 export const dynamic = 'force-dynamic';
 
 
 export const metadata: Metadata = {
-  title: "Stainless Steel Shakers — Favior",
-  description: "Double-wall insulated stainless steel shaker bottles and thermal flasks.",
+  title: SHAKER_TITLE,
+  description: SHAKER_DESCRIPTION,
 };
 
 export default async function ShakersPage() {

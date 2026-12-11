@@ -47,6 +47,8 @@ export default function SiteFooter({ showNewsletter = false }: { showNewsletter?
           <ul>
             <li><Link href="/story">Our Story</Link></li>
             <li><Link href="/sustainability">Materials &amp; Craft</Link></li>
+            <li><Link href="/privacy-policy">Privacy Policy</Link></li>
+            <li><Link href="/terms-and-conditions">Terms &amp; Conditions</Link></li>
           </ul>
         </nav>
 

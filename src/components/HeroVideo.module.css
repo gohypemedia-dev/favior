@@ -2,6 +2,17 @@
   background: radial-gradient(ellipse at 69% 44%, #eae5dc, transparent 62%), #f8f6f1;
 }
 
+@media (prefers-reduced-motion: no-preference) {
+  .hero :global(.hero-header-group) {
+    animation: hero-content-in 360ms ease-out both;
+  }
+}
+
+@keyframes hero-content-in {
+  from { opacity: .65; }
+  to { opacity: 1; }
+}
+
 .hero .heroMark {
   flex-direction: column;
   align-items: center;

@@ -1,6 +1,7 @@
 import * as ordersDal from "@/lib/server/dal/orders.dal";
 import * as productsDal from "@/lib/server/dal/products.dal";
-import { isShakerVariantSlug } from "@/lib/shaker-product";
+import { isShakerCatalogSlug, SHAKER_PRICE, SHAKER_TITLE } from "@/lib/shaker-product";
+import { getFitnessProductDetails } from "@/lib/fitness-product-details";
 
 // ─── List ────────────────────────────────────────────────────────────────────
 
@@ -109,7 +110,11 @@ export async function createOrder(data: ordersDal.CreateOrderInput) {
         throw new Error(`Product not found: ${item.productId || item.name}`);
       }
 
-      const itemPrice = typeof item.unitPrice === "number" && item.unitPrice > 0
+      const isShaker = isShakerCatalogSlug(product.slug);
+      const details = getFitnessProductDetails(product.slug);
+      const itemPrice = details ? details.numericPrice
+        : isShaker ? Number(SHAKER_PRICE)
+        : typeof item.unitPrice === "number" && item.unitPrice > 0
         ? item.unitPrice
         : typeof product.price === "number"
         ? product.price
@@ -117,7 +122,7 @@ export async function createOrder(data: ordersDal.CreateOrderInput) {
 
       return {
         productId: product.id,
-        productName: product.name,
+        productName: details?.card.name ?? (isShaker ? SHAKER_TITLE : product.name),
         availableStock: typeof product.quantity === "number" ? product.quantity : 0,
         quantity: Math.max(1, item.quantity || 1),
         unitPrice: itemPrice,

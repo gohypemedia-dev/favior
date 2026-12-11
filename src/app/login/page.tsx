@@ -5,10 +5,12 @@ import Image from "next/image";
 import { useRouter, useSearchParams } from "next/navigation";
 import Navbar from "@/components/Navbar";
 import { ArrowUpRight, Eye, EyeOff } from "lucide-react";
+import { getLocalRedirect } from "@/lib/auth-redirect";
 
 function AuthForm() {
   const router = useRouter();
   const searchParams = useSearchParams();
+  const returnTo = getLocalRedirect(searchParams.get("redirectTo") ?? searchParams.get("redirect"));
   const initialMode = searchParams.get("mode") === "signup" ? "signup" : "login";
   const [mode, setMode] = useState<"login" | "signup">(initialMode);
 
@@ -18,9 +20,8 @@ function AuthForm() {
       .then((res) => res.json())
       .then((data) => {
         if (isMounted && data.user) {
-          const paramRedirect = searchParams.get("redirectTo");
-          if (paramRedirect) {
-            router.replace(paramRedirect);
+          if (returnTo) {
+            router.replace(returnTo);
           } else if (data.user.role === "ADMIN") {
             router.replace("/dashboard");
           } else {
@@ -32,7 +33,7 @@ function AuthForm() {
     return () => {
       isMounted = false;
     };
-  }, [router, searchParams]);
+  }, [router, returnTo]);
 
   const [formData, setFormData] = useState({
     fullName: "",
@@ -92,6 +93,10 @@ function AuthForm() {
         });
         const data = await res.json();
         if (!res.ok) throw new Error(data.error || "Signup failed");
+        if (returnTo) {
+          window.location.replace(returnTo);
+          return;
+        }
 
         setMode("login");
         setFormData((prev) => ({ ...prev, password: "", confirmPassword: "" }));
@@ -108,15 +113,12 @@ function AuthForm() {
 
         const data = await res.json();
         if (!res.ok) throw new Error(data.error || "Login failed");
-
-        let targetUrl = data.redirectTo || "/orders";
-
-        const redirectParam = searchParams.get("redirectTo");
-        if (redirectParam) {
-          targetUrl = redirectParam;
+        if (returnTo) {
+          window.location.replace(returnTo);
+          return;
         }
 
-        router.replace(targetUrl);
+        router.replace(getLocalRedirect(data.redirectTo) ?? "/orders");
         router.refresh();
       }
     } catch (err) {
@@ -292,13 +294,13 @@ function AuthForm() {
                     />
                     <span style={{ fontSize: "11px", lineHeight: 1.375, color: "#475569", fontWeight: 400 }}>
                       I agree to the{" "}
-                      <span style={{ color: "#0f172a", textDecoration: "underline", cursor: "pointer" }}>
+                      <a href="/terms-and-conditions" target="_blank" rel="noopener" style={{ color: "#0f172a", textDecoration: "underline" }}>
                         Terms & Conditions
-                      </span>{" "}
+                      </a>{" "}
                       and{" "}
-                      <span style={{ color: "#0f172a", textDecoration: "underline", cursor: "pointer" }}>
+                      <a href="/privacy-policy" target="_blank" rel="noopener" style={{ color: "#0f172a", textDecoration: "underline" }}>
                         Privacy Policy
-                      </span>
+                      </a>
                       .
                     </span>
                   </label>
@@ -333,7 +335,7 @@ function AuthForm() {
 
             {mode === "login" && (
               <a
-                href={`/api/auth/google?${new URLSearchParams({ redirectTo: searchParams.get("redirectTo") ?? "" })}`}
+                href={`/api/auth/google?${new URLSearchParams({ redirectTo: returnTo ?? "" })}`}
                 className="mt-3 flex min-h-12 w-full items-center justify-center border border-slate-900 px-4 py-3 text-xs font-semibold text-slate-900 transition-colors hover:bg-slate-50 focus-visible:outline-2 focus-visible:outline-offset-2"
               >
                 Continue with Google

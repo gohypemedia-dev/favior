@@ -7,6 +7,7 @@ import type { ProductDetail } from "./productData";
 import { formatPrice, useCart } from "@/context/CartContext";
 import { useWishlist } from "@/context/WishlistContext";
 import { getShakerVariantSlug, SHAKER_PRODUCT_SLUG } from "@/lib/shaker-product";
+import { getFitnessProductDetails } from "@/lib/fitness-product-details";
 import styles from "./ProductPage.module.css";
 
 interface ProductSummaryProps {
@@ -33,6 +34,7 @@ export function ProductSummary({
     (product.slug && product.slug.toLowerCase().includes("shaker")) ||
     (product.title && product.title.toLowerCase().includes("shaker"));
   const isSizeVariantShaker = product.slug === SHAKER_PRODUCT_SLUG;
+  const showDefaultSocialProof = !isSizeVariantShaker && !getFitnessProductDetails(product.slug);
 
   const isOutOfStock =
     product.inStock === false ||
@@ -196,7 +198,7 @@ export function ProductSummary({
       <div style={{ display: "flex", flexDirection: "column", gap: "22px" }}>
         {/* Rating Overview & Brand Label */}
         <div>
-          {(!isSizeVariantShaker || Number(product.reviewsCount) > 0) && (
+          {(showDefaultSocialProof || Number(product.reviewsCount) > 0) && (
           <button
             type="button"
             onClick={() =>
@@ -310,7 +312,7 @@ export function ProductSummary({
             </span>
 
             {/* Sold Pill Badge */}
-            {(!isSizeVariantShaker || product.sold) && (
+            {(showDefaultSocialProof || product.sold) && (
             <span
               style={{
                 backgroundColor: "#000000",
@@ -849,7 +851,7 @@ export function ProductSummary({
         </button>
 
         {/* Social Proof Sold Today Bar */}
-        {(!isSizeVariantShaker || product.socialProofText) && (
+        {(showDefaultSocialProof || product.socialProofText) && (
         <div
           style={{
             display: "flex",
@@ -984,7 +986,7 @@ export function ProductSummary({
         {/* Secondary Accordions */}
         <div style={{ borderTop: "1px solid rgba(0, 0, 0, 0.08)" }}>
           {/* Details & Care */}
-          <div style={{ borderBottom: "1px solid rgba(0, 0, 0, 0.08)" }}>
+          {product.careNotes.length > 0 && <div style={{ borderBottom: "1px solid rgba(0, 0, 0, 0.08)" }}>
             <button
               type="button"
               onClick={() => setActiveAccordion(activeAccordion === "care" ? null : "care")}
@@ -1042,7 +1044,7 @@ export function ProductSummary({
                 </ul>
               </div>
             )}
-          </div>
+          </div>}
 
           {/* Shipping & Payment */}
           <div style={{ borderBottom: "1px solid rgba(0, 0, 0, 0.08)" }}>

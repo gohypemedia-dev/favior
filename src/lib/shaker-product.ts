@@ -3,6 +3,18 @@ import type { Product } from "@/components/ProductCard";
 
 export const SHAKER_PRODUCT_SLUG = "favior-pro-shaker";
 export const SHAKER_SIZES = ["300ml", "750ml"] as const;
+export const SHAKER_PRICE = "499";
+export const SHAKER_TITLE = "FAVIOR Premium Gym Shaker";
+export const SHAKER_DESCRIPTION =
+  "A stylish, portable shaker for everyday fitness, protein mixing and hydration.";
+export const SHAKER_DETAILS =
+  "Mix and carry your favourite fitness drinks at the gym, while travelling or during outdoor workouts. The sleek, practical design makes it easy to use every day.";
+export const SHAKER_FEATURES = [
+  "Premium, stylish design",
+  "Easy to use and carry",
+  "Suitable for protein shakes and other beverages",
+  "Ideal for gym, sports, fitness and travel",
+];
 
 export function getShakerVariantSlug(size: string) {
   return `${SHAKER_PRODUCT_SLUG}-${size.trim().toLowerCase().replace(/\s+/g, "")}`;
@@ -31,8 +43,10 @@ export function groupShakerProducts<T extends Product>(products: T[]): T[] {
     return [{
       ...representative,
       slug: SHAKER_PRODUCT_SLUG,
-      name: "Favior Shaker",
-      desc: ["Available in 300ml and 750ml.", representative.desc].filter(Boolean).join(" "),
+      name: SHAKER_TITLE,
+      desc: SHAKER_DESCRIPTION,
+      price: formatShakerPrice(SHAKER_PRICE),
+      originalPrice: undefined,
       href: `/products/${SHAKER_PRODUCT_SLUG}`,
       gallery: representative.img ? [representative.img] : representative.gallery,
     }];
@@ -48,7 +62,7 @@ export function isShakerVariantSlug(slug: unknown): slug is string {
 }
 
 export function formatShakerPrice(price: string) {
-  return `₹${price.trim().replace(/^₹\s*/, "") || "599"}`;
+  return `₹${price.trim().replace(/^₹\s*/, "") || SHAKER_PRICE}`;
 }
 
 export function getShakerCartItem(data: ThreeDShakerData, variant: ThreeDShakerVariant) {

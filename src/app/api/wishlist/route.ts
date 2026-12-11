@@ -1,6 +1,8 @@
 import { NextResponse } from "next/server";
 import { getCurrentUser } from "@/lib/server/dal/auth";
 import { db } from "@/lib/db";
+import { formatShakerPrice, isShakerCatalogSlug, SHAKER_PRICE, SHAKER_TITLE } from "@/lib/shaker-product";
+import { getFitnessProductDetails } from "@/lib/fitness-product-details";
 import {
   getWishlist,
   addToWishlist as addDbWishlist,
@@ -50,11 +52,12 @@ export async function GET() {
     const items = records.map((r) => ({
       id: r.product.id,
       productId: r.product.id,
-      name: r.product.name,
-      price: `₹${r.product.price}`,
-      originalPrice: r.product.oldPrice ? `₹${r.product.oldPrice}` : undefined,
+      name: isShakerCatalogSlug(r.product.slug) ? SHAKER_TITLE : r.product.name,
+      price: isShakerCatalogSlug(r.product.slug) ? formatShakerPrice(SHAKER_PRICE) : `₹${r.product.price}`,
+      originalPrice: !isShakerCatalogSlug(r.product.slug) && r.product.oldPrice ? `₹${r.product.oldPrice}` : undefined,
       image: r.product.mainImage || "",
       slug: r.product.slug,
+      ...getFitnessProductDetails(r.product.slug)?.card,
     }));
     return NextResponse.json({ authenticated: true, items });
   } catch (error) {

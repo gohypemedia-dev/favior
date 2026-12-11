@@ -1,13 +1,11 @@
 import { db } from "@/lib/db";
+import { getFitnessProductDetails } from "@/lib/fitness-product-details";
 import styles from "./CustomerReviewsSection.module.css";
 
 const sampleReviews = [
   ["Easy to mix", "The mixing wheel breaks up clumps quickly. The lid clicks shut before I toss it in my bag.", "Favior Shaker", 5],
-  ["Room for shoes and gear", "I can pack my shoes, a change of clothes and a towel. The separate shoe pocket keeps everything tidy.", "Favior Heritage Gym Duffle Bag (35L)", 5],
-  ["Soft and absorbent", "The towel feels plush and folds down small enough to fit in my gym bag.", "Favior Luxury Gym Towel", 4],
   ["A handy starter kit", "Having the bag, shaker and towel together made it easy to get my gym kit ready.", "Favior Complete Gym Kit", 5],
   ["Good size for a quick session", "The shaker fits in my bag's bottle pocket and is easy to rinse after a workout.", "Favior Shaker", 4],
-  ["Comfortable to carry", "The padded strap sits comfortably on my shoulder, even with shoes and a change of clothes packed.", "Favior Heritage Gym Duffle Bag (35L)", 5],
 ] as const;
 
 export default async function CustomerReviewsSection() {
@@ -22,14 +20,17 @@ export default async function CustomerReviewsSection() {
       text: true,
       verifiedPurchase: true,
       user: { select: { name: true } },
-      product: { select: { name: true } },
+      product: { select: { name: true, slug: true } },
     },
   }).catch((error) => {
     console.error("Home: Failed to fetch customer reviews:", error);
     return null;
   });
 
-  const cards = [...(reviews ?? [])];
+  const cards = (reviews ?? []).map((review) => ({
+    ...review,
+    product: { name: getFitnessProductDetails(review.product.slug)?.card.name ?? review.product.name },
+  }));
   if (cards.length < sampleReviews.length) {
     cards.push(...sampleReviews.slice(0, sampleReviews.length - cards.length).map(
       ([title, text, product, rating], index) => ({

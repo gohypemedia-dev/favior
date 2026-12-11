@@ -1,6 +1,8 @@
 "use client";
 
 import React, { createContext, useContext, useState, useEffect, useCallback } from "react";
+import { formatShakerPrice, isShakerCatalogSlug, SHAKER_PRICE } from "@/lib/shaker-product";
+import { getFitnessProductDetails } from "@/lib/fitness-product-details";
 
 export interface CartItem {
   id: string; // Unique cart item ID (productId + variant)
@@ -188,6 +190,19 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
         if (Array.isArray(parsed)) {
           setCart(
             parsed.map((item: CartItem) => {
+              const details = getFitnessProductDetails(item.slug) ?? getFitnessProductDetails(item.productId);
+              if (details) {
+                const { name, price, originalPrice } = details.card;
+                return { ...item, name, price, originalPrice, numericPrice: details.numericPrice };
+              }
+              if (isShakerCatalogSlug(item.slug) || isShakerCatalogSlug(item.productId)) {
+                return {
+                  ...item,
+                  price: formatShakerPrice(SHAKER_PRICE),
+                  originalPrice: undefined,
+                  numericPrice: Number(SHAKER_PRICE),
+                };
+              }
               const repairedPrice = parseNumericPrice(item.price);
               return {
                 ...item,

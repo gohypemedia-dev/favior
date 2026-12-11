@@ -1,4 +1,6 @@
 import type { Product } from "@/components/ProductCard";
+import { GYM_BAG_PRICE, gymBagCardDetails } from "@/lib/gym-bag-product";
+import { gymTowelDetails } from "@/lib/fitness-product-details";
 import type {
   CollectionDetail,
   CollectionCategory,
@@ -16,11 +18,8 @@ export interface CatalogItem extends Product {
 export const catalogProducts: CatalogItem[] = [
   {
     id: "p1",
-    name: "Favior Heritage Gym Duffle Bag (35L)",
-    desc: "Heavy-duty ballistic canvas with ventilated shoe compartment and full-grain leather accents.",
-    price: "₹3,499",
-    originalPrice: "₹4,999",
-    numericPrice: 3499,
+    ...gymBagCardDetails,
+    numericPrice: GYM_BAG_PRICE,
     rating: 4.9,
     reviews: 142,
     badge: "BESTSELLER",
@@ -76,14 +75,8 @@ export const catalogProducts: CatalogItem[] = [
   },
   {
     id: "p4",
-    name: "Favior Luxury Gym Towel",
-    desc: "Ultra-absorbent high-density micro-cotton engineered for intense sweat and gym sessions.",
-    price: "₹1,299",
-    originalPrice: "₹1,699",
-    numericPrice: 1299,
-    rating: 4.9,
-    reviews: 84,
-    badge: "LUXURY",
+    ...gymTowelDetails.card,
+    numericPrice: gymTowelDetails.numericPrice,
     category: "accessories",
     inStock: true,
     colorName: "Deep Slate",
@@ -269,11 +262,10 @@ export const collectionsRegistry: Record<string, CollectionDetail> = {
   },
   shakers: {
     slug: "shakers",
-    title: "Precision Shakers & Flasks",
-    subtitle: "Kitchen-Grade Stainless Steel",
-    tagline: "Double-wall insulation, zero odor, acoustic leak-proof sealing.",
-    description:
-      "Engineered from surgical 18/8 stainless steel to maintain ice-cold temperatures all day with zero odor absorption and smooth, residue-free mixing.",
+    title: "Gym Shakers",
+    subtitle: "Everyday Fitness",
+    tagline: "For protein mixing and hydration.",
+    description: "Stylish, portable shakers for the gym, sports and travel.",
     categoryKey: "shakers",
     breadcrumb: [
       { label: "Home", href: "/" },

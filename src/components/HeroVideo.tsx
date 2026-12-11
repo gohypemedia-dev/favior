@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useCallback, useEffect, useState } from "react";
+import React, { useCallback, useEffect, useRef, useState } from "react";
 import Image, { getImageProps } from "next/image";
 import Link from "next/link";
 import { RotatingBrandBadge } from "./RotatingBrandBadge";
@@ -236,7 +236,9 @@ const heroFeatures = [
 ];
 
 export default function HeroVideo({ banners = [] }: { banners?: HeroBannerProps[] }) {
+  const backdrop = useRef<HTMLDivElement>(null);
   const [firstImageReady, setFirstImageReady] = useState(false);
+  const [failedSlides, setFailedSlides] = useState<ReadonlySet<number>>(() => new Set());
   const [{ activeSlide, prevSlide }, setSlide] = useState({
     activeSlide: 0,
     prevSlide: null as number | null,
@@ -256,6 +258,10 @@ export default function HeroVideo({ banners = [] }: { banners?: HeroBannerProps[
   }
 
   const safeIndex = activeSlide < slides.length ? activeSlide : 0;
+  const nextAfterActive = slides.findIndex((_, index) => index > safeIndex && !failedSlides.has(index));
+  const nextIndex = nextAfterActive >= 0
+    ? nextAfterActive
+    : slides.findIndex((_, index) => index < safeIndex && !failedSlides.has(index));
   const activeBanner = slides[safeIndex];
   const headingWords = activeBanner.title.trim().split(/\s+/);
   const isFitnessHeadline = headingWords.join(" ").toUpperCase() === "PREMIUM FITNESS ESSENTIALS";
@@ -264,22 +270,56 @@ export default function HeroVideo({ banners = [] }: { banners?: HeroBannerProps[
     setFirstImageReady(true);
   }, []);
 
-  const checkInitialImage = useCallback((image: HTMLImageElement | null) => {
-    if (image?.complete) handleInitialImageReady();
+  const handleInitialImageError = useCallback(() => {
+    setFailedSlides((current) => current.has(0) ? current : new Set(current).add(0));
+    handleInitialImageReady();
   }, [handleInitialImageReady]);
 
+  const checkInitialImage = useCallback((image: HTMLImageElement | null) => {
+    if (!image?.complete) return;
+    if (image.naturalWidth) handleInitialImageReady();
+    else handleInitialImageError();
+  }, [handleInitialImageReady, handleInitialImageError]);
+
   useEffect(() => {
-    if (!firstImageReady || slides.length <= 1) return;
+    if (!firstImageReady || nextIndex < 0) return;
 
-    const timer = setInterval(() => {
-      setSlide(({ activeSlide }) => {
-        const current = activeSlide < slides.length ? activeSlide : 0;
-        return { activeSlide: (current + 1) % slides.length, prevSlide: current };
-      });
-    }, 4000);
+    const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
+    let timer: ReturnType<typeof setTimeout>;
+    let disposed = false;
 
-    return () => clearInterval(timer);
-  }, [firstImageReady, slides.length]);
+    function schedule() {
+      clearTimeout(timer);
+      if (motion.matches) return;
+
+      timer = setTimeout(async () => {
+        const image = backdrop.current?.querySelector<HTMLImageElement>(`img[data-hero-slide="${nextIndex}"]`);
+        if (!image) return;
+        try {
+          await image.decode();
+        } catch {
+          if (disposed || motion.matches) return;
+          if (image.complete && image.naturalWidth === 0) {
+            setFailedSlides((previous) => new Set(previous).add(nextIndex));
+          } else {
+            schedule();
+          }
+          return;
+        }
+        if (!disposed && !motion.matches) {
+          setSlide({ activeSlide: nextIndex, prevSlide: safeIndex });
+        }
+      }, 4000);
+    }
+
+    schedule();
+    motion.addEventListener("change", schedule);
+    return () => {
+      disposed = true;
+      clearTimeout(timer);
+      motion.removeEventListener("change", schedule);
+    };
+  }, [firstImageReady, nextIndex, safeIndex]);
 
   useEffect(() => {
     if (prevSlide !== null) {
@@ -291,7 +331,7 @@ export default function HeroVideo({ banners = [] }: { banners?: HeroBannerProps[
   }, [prevSlide]);
 
   return (
-    <section className={`hero-main-container home-hero-font ${styles.hero}`} aria-label="Favior Hero Showcase">
+    <section className={`hero-main-container ${styles.hero}`} aria-label="Favior Hero Showcase">
       {/* ── Main Stage Canvas: Full Product Composition & Left Content ── */}
       <div className="hero-main-stage">
         
@@ -368,11 +408,11 @@ export default function HeroVideo({ banners = [] }: { banners?: HeroBannerProps[
         </div>
 
         {/* Backdrop 3D Product Image Slides with Seamless Stacked Cross-Dissolve */}
-        <div className={`hero-stage-backdrop ${styles.heroVisual}`}>
+        <div ref={backdrop} className={`hero-stage-backdrop ${styles.heroVisual}`}>
           {slides.map((slide, index) => {
             const isActive = safeIndex === index;
             const isPrev = !isActive && prevSlide === index;
-            const isNext = firstImageReady && index === (safeIndex + 1) % slides.length;
+            const isNext = firstImageReady && index === nextIndex;
             if (!isActive && !isPrev && !isNext) return null;
 
             const alt = slide.alt || slide.title || "Hero Slide";
@@ -391,12 +431,13 @@ export default function HeroVideo({ banners = [] }: { banners?: HeroBannerProps[
                   {/* getImageProps supplies optimized sources for this responsive picture. */}
                   <img
                     {...desktop}
+                    data-hero-slide={index}
                     alt={alt}
                     loading="eager"
                     fetchPriority={index === 0 && !firstImageReady ? "high" : "low"}
                     ref={index === 0 ? checkInitialImage : undefined}
                     onLoad={index === 0 ? handleInitialImageReady : undefined}
-                    onError={index === 0 ? handleInitialImageReady : undefined}
+                    onError={index === 0 ? handleInitialImageError : undefined}
                   />
                 </picture>
               </div>

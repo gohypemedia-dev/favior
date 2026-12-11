@@ -9,7 +9,7 @@ import { SideWishlistDrawer } from "@/components/wishlist/SideWishlistDrawer";
 import ScrollToTop from "@/components/ScrollToTop";
 
 const montserrat = Montserrat({
-  variable: "--font-home-hero",
+  variable: "--font-sans",
   subsets: ["latin"],
   weight: ["300", "400", "500", "600", "700", "800", "900"],
 });

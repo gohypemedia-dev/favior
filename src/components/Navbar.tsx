@@ -75,7 +75,10 @@ const UserIcon = () => (
   </svg>
 );
 
-export default function Navbar() {
+export default function Navbar({ loginHref = "/login", onLoginClick }: {
+  loginHref?: string;
+  onLoginClick?: () => void;
+} = {}) {
   const [isVisible, setIsVisible] = useState(true);
   const [isScrolled, setIsScrolled] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
@@ -260,7 +263,8 @@ export default function Navbar() {
               </div>
             ) : (
               <Link
-                href="/login"
+                href={loginHref}
+                onClick={onLoginClick}
                 className="nav-icon-link flex items-center justify-center w-6 h-6 sm:w-8 sm:h-8 text-zinc-900 hover:opacity-60 transition-opacity"
                 aria-label="Account"
                 title="Account"
@@ -509,8 +513,11 @@ export default function Navbar() {
                   </div>
                 ) : (
                   <Link
-                    href="/login"
-                    onClick={() => setMobileMenuOpen(false)}
+                    href={loginHref}
+                    onClick={() => {
+                      setMobileMenuOpen(false);
+                      onLoginClick?.();
+                    }}
                     className="flex items-center justify-between h-[54px] border-b border-zinc-100 text-[13px] font-medium uppercase tracking-[0.08em] text-zinc-900 hover:text-black transition-colors"
                   >
                     <span>MY ACCOUNT</span>

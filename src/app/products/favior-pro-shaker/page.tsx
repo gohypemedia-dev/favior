@@ -6,20 +6,25 @@ import SiteFooter from "@/components/SiteFooter";
 import FaqSection from "@/components/FaqSection";
 import { ProductPage } from "@/components/product/ProductPage";
 import type { ProductDetail } from "@/components/product/productData";
-import { formatShakerPrice, SHAKER_PRODUCT_SLUG } from "@/lib/shaker-product";
+import {
+  formatShakerPrice,
+  SHAKER_DESCRIPTION,
+  SHAKER_DETAILS,
+  SHAKER_FEATURES,
+  SHAKER_PRICE,
+  SHAKER_PRODUCT_SLUG,
+  SHAKER_TITLE,
+} from "@/lib/shaker-product";
 import { get3DShakerData } from "@/lib/server/controllers/three-d-shaker.controller";
 
 export const dynamic = "force-dynamic";
 
 const loadShaker = cache(get3DShakerData);
 
-export async function generateMetadata(): Promise<Metadata> {
-  const shaker = await loadShaker();
-  return {
-    title: `${shaker.title} | Favior`,
-    description: shaker.description,
-  };
-}
+export const metadata: Metadata = {
+  title: SHAKER_TITLE,
+  description: SHAKER_DESCRIPTION,
+};
 
 export default async function ShakerProductPage({
   searchParams,
@@ -27,30 +32,41 @@ export default async function ShakerProductPage({
   searchParams: Promise<{ size?: string | string[] }>;
 }) {
   const [shaker, { size }] = await Promise.all([loadShaker(), searchParams]);
-  const selectedSize = shaker.variants.find((variant) => variant.name === size)?.name ??
-    shaker.variants[0].name;
+  const variants = shaker.variants.map((variant) => ({
+    ...variant,
+    price: SHAKER_PRICE,
+    desc: undefined,
+  }));
+  const selectedSize = variants.find((variant) => variant.name === size)?.name ??
+    variants[0].name;
   const product: ProductDetail = {
     slug: SHAKER_PRODUCT_SLUG,
-    title: shaker.title,
-    editLabel: shaker.subtitle,
-    description: shaker.description,
-    detailsBody: shaker.description,
-    specifications: shaker.features,
-    price: formatShakerPrice(shaker.variants[0].price),
+    title: SHAKER_TITLE,
+    editLabel: "Everyday Fitness",
+    description: SHAKER_DESCRIPTION,
+    detailsBody: SHAKER_DETAILS,
+    specifications: SHAKER_FEATURES,
+    price: formatShakerPrice(SHAKER_PRICE),
     originalPrice: "",
     sold: "",
     rating: "0",
     reviewsCount: "0",
     shippingNotice: "Shipping and payment details are available at checkout.",
-    careNotes: ["Rinse the bottle, lid and mixing insert after use.", "Let all parts air-dry before storing."],
+    careNotes: [],
     shippingNotes: ["Delivery charges are shown before you place your order.", "Favior currently offers Cash on Delivery."],
     colors: [
       { name: "Stealth Black", value: "#111111" },
       { name: "Desert Nude", value: "#D2B48C" },
     ],
     colorName: "Stealth Black",
-    gallery: [{ src: shaker.fallbackImage, alt: shaker.title }],
-    sizes: shaker.variants.map((variant) => variant.name),
+    gallery: [{ src: shaker.fallbackImage, alt: SHAKER_TITLE }],
+    highlights: [{
+      title: "Designed for everyday fitness",
+      description: SHAKER_DETAILS,
+      imageSrc: shaker.fallbackImage,
+      imageAlt: SHAKER_TITLE,
+    }],
+    sizes: variants.map((variant) => variant.name),
     breadcrumb: [],
     deliveryPerks: [],
     completeLook: [],
@@ -61,7 +77,7 @@ export default async function ShakerProductPage({
       <AnnouncementBar />
       <Navbar />
       <div className="pt-20 sm:pt-24 flex-1 flex flex-col">
-        <ProductPage key={selectedSize} product={product} shaker={{ variants: shaker.variants, initialSize: selectedSize }} />
+        <ProductPage key={selectedSize} product={product} shaker={{ variants, initialSize: selectedSize }} />
       </div>
       <FaqSection />
       <SiteFooter />

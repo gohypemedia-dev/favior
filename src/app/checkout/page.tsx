@@ -4,10 +4,17 @@ import React, { useState, useEffect } from "react";
 import Navbar from "@/components/Navbar";
 import { useCart, formatPrice } from "@/context/CartContext";
 import Image from "next/image";
-import { Lock, ArrowRight, ShieldCheck, Minus, Plus, Tag, Gift, Check, X } from "lucide-react";
+import { Lock, ArrowRight, ShieldCheck, Minus, Plus, Tag, Gift, Check, X, LocateFixed } from "lucide-react";
 import Link from "next/link";
 import { authClient } from "@/lib/auth-client";
+import { getLoginHref } from "@/lib/auth-redirect";
+import { getDeliveryLocality } from "@/lib/delivery-location";
+import { indianPinCodePattern } from "@/lib/pin-code";
+import { usePinCodeLookup } from "@/lib/use-pin-code-lookup";
 import { createAddress } from "@/lib/server/actions/address.actions";
+
+const checkoutDraftKey = "favior_checkout_sign_in_draft";
+const shippingLoginHref = getLoginHref("/checkout#shipping-information");
 
 // A custom hook to track mobile viewport
 function useIsMobile() {
@@ -39,6 +46,9 @@ export default function CheckoutPage() {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isSavingAddress, setIsSavingAddress] = useState(false);
   const [addressFeedback, setAddressFeedback] = useState<{ saved: boolean; text: string } | null>(null);
+  const [locating, setLocating] = useState(false);
+  const [locationMessage, setLocationMessage] = useState("");
+  const { lookup: lookupPinCode, message: pinCodeMessage } = usePinCodeLookup();
   const [error, setError] = useState<string | null>(null);
   const isMobile = useIsMobile();
   
@@ -53,27 +63,106 @@ export default function CheckoutPage() {
   });
 
   const { data: sessionData, isPending } = authClient.useSession();
+  const hasCartItems = cart.length > 0;
+
+  useEffect(() => {
+    try {
+      const draft = sessionStorage.getItem(checkoutDraftKey);
+      if (!draft) return;
+      sessionStorage.removeItem(checkoutDraftKey);
+      setFormData(JSON.parse(draft));
+    } catch {
+      // Checkout also works when browser storage is unavailable.
+    }
+  }, []);
+
+  useEffect(() => {
+    if (!hasCartItems || isPending) return;
+    const section = window.location.hash.slice(1);
+    if (section === "shipping-information" || section === "place-order") {
+      document.getElementById(section)?.scrollIntoView();
+    }
+  }, [hasCartItems, isPending]);
 
   useEffect(() => {
     if (sessionData?.user?.name) {
       const parts = sessionData.user.name.split(" ");
       setFormData((prev) => ({
         ...prev,
-        firstName: parts[0] || "",
-        lastName: parts.slice(1).join(" ") || "",
+        firstName: prev.firstName || parts[0] || "",
+        lastName: prev.lastName || parts.slice(1).join(" "),
       }));
     }
   }, [sessionData]);
 
+  const saveSignInDraft = () => {
+    try {
+      sessionStorage.setItem(checkoutDraftKey, JSON.stringify(formData));
+    } catch {
+      // Sign-in can continue even when browser storage is unavailable.
+    }
+  };
+
+  const signInToPlaceOrder = () => {
+    saveSignInDraft();
+    const { pathname, search } = window.location;
+    window.location.assign(getLoginHref(`${pathname}${search}#place-order`));
+  };
+
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const { name, value } = e.target;
     setAddressFeedback(null);
-    if (name === "phone") {
-      const digitsOnly = value.replace(/\D/g, "").slice(0, 10);
-      setFormData({ ...formData, phone: digitsOnly });
+    if (name === "zipCode") {
+      const pin = value.replace(/\D/g, "").slice(0, 6);
+      setFormData((prev) => ({ ...prev, zipCode: pin }));
+      void lookupPinCode(pin, ({ city, state }) => {
+        setFormData((prev) => prev.zipCode === pin ? {
+          ...prev,
+          city: prev.city === formData.city ? city : prev.city,
+          state: prev.state === formData.state ? state : prev.state,
+        } : prev);
+      });
       return;
     }
-    setFormData({ ...formData, [name]: value });
+    if (name === "phone") {
+      const digitsOnly = value.replace(/\D/g, "").slice(0, 10);
+      setFormData((prev) => ({ ...prev, phone: digitsOnly }));
+      return;
+    }
+    setFormData((prev) => ({ ...prev, [name]: value }));
+  };
+
+  const handleUseCurrentLocation = () => {
+    if (!navigator.geolocation) {
+      setLocationMessage("Location is unavailable in this browser. Enter your delivery address manually.");
+      return;
+    }
+
+    setLocating(true);
+    setLocationMessage("");
+    void lookupPinCode("");
+    navigator.geolocation.getCurrentPosition(async ({ coords }) => {
+      try {
+        const locality = await getDeliveryLocality(coords);
+        setFormData((prev) => prev.zipCode === formData.zipCode ? {
+          ...prev,
+          city: prev.city === formData.city ? locality.city || prev.city : prev.city,
+          state: prev.state === formData.state ? locality.state || prev.state : prev.state,
+          zipCode: locality.zipCode || prev.zipCode,
+        } : prev);
+        setAddressFeedback(null);
+        setLocationMessage("Review the detected details and enter or confirm your street address.");
+      } catch {
+        setLocationMessage("We couldn't look up your address. Try again or enter it manually.");
+      } finally {
+        setLocating(false);
+      }
+    }, (locationError) => {
+      setLocationMessage(locationError.code === 1
+        ? "Location permission was denied. Allow access in your browser or enter your address manually."
+        : "We couldn't detect your location. Try again or enter your address manually.");
+      setLocating(false);
+    }, { enableHighAccuracy: true, timeout: 10000 });
   };
 
   const handleSaveAddress = async () => {
@@ -101,11 +190,9 @@ export default function CheckoutPage() {
 
   const handlePlaceOrder = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (isPending) return;
     if (!sessionData?.user) {
-      setError("Please log in to complete your purchase.");
-      setTimeout(() => {
-        window.location.href = `/login?redirect=/checkout`;
-      }, 1500);
+      signInToPlaceOrder();
       return;
     }
 
@@ -158,10 +245,7 @@ export default function CheckoutPage() {
         window.location.href = `/checkout/success?orderId=${data.order.id}`;
       } else {
         if (response.status === 401) {
-          setError("Session expired. Please log in again.");
-          setTimeout(() => {
-            window.location.href = `/login?redirect=/checkout`;
-          }, 1500);
+          signInToPlaceOrder();
         } else {
           setError(data.error || "Failed to place order.");
         }
@@ -192,7 +276,7 @@ export default function CheckoutPage() {
   if (cart.length === 0) {
     return (
       <div style={{ minHeight: "100vh", backgroundColor: "#fafafa", display: "flex", flexDirection: "column" }}>
-        <Navbar />
+        <Navbar loginHref={shippingLoginHref} />
         <main style={{ flex: 1, maxWidth: "896px", margin: isMobile ? "48px auto 0" : "64px auto 0", width: "100%", padding: isMobile ? "32px 16px" : "96px 24px", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", textAlign: "center" }}>
           <h1 style={{ fontSize: "24px", fontWeight: "bold", textTransform: "uppercase", letterSpacing: "0.1em", color: "#18181b", marginBottom: "16px" }}>Checkout</h1>
           <p style={{ color: "#71717a", marginBottom: "32px" }}>Your shopping bag is empty.</p>
@@ -226,7 +310,7 @@ export default function CheckoutPage() {
 
   return (
     <div style={{ minHeight: "100vh", backgroundColor: "#fafafa", display: "flex", flexDirection: "column" }}>
-      <Navbar />
+      <Navbar loginHref={shippingLoginHref} onLoginClick={saveSignInDraft} />
       
       <main style={{ flex: 1, maxWidth: "1152px", margin: isMobile ? "48px auto 0" : "64px auto 0", width: "100%", padding: isMobile ? "8px 16px 24px" : "48px 24px" }}>
         <div style={{ display: "flex", flexDirection: isMobile ? "column" : "row", gap: "32px" }}>
@@ -236,6 +320,11 @@ export default function CheckoutPage() {
             <div style={{ marginBottom: "32px" }}>
               <h1 style={{ fontSize: isMobile ? "24px" : "30px", fontWeight: "800", textTransform: "uppercase", letterSpacing: "-0.025em", color: "#18181b", marginBottom: "8px", marginTop: "0" }}>Secure Checkout</h1>
               <p style={{ fontSize: "14px", color: "#71717a", margin: 0 }}>Please fill out your shipping and payment details below.</p>
+              {!isPending && !sessionData?.user && (
+                <Link href={shippingLoginHref} onClick={saveSignInDraft} className="mt-3 inline-block text-sm font-medium underline">
+                  Sign in to continue checkout
+                </Link>
+              )}
             </div>
 
             {error && (
@@ -246,8 +335,24 @@ export default function CheckoutPage() {
 
             <form onSubmit={handlePlaceOrder} style={{ display: "flex", flexDirection: "column", gap: "40px" }}>
               {/* Shipping Section */}
-              <section>
+              <section id="shipping-information" className="scroll-mt-24">
                 <h2 style={{ fontSize: "12px", fontWeight: "bold", textTransform: "uppercase", letterSpacing: "0.1em", color: "#18181b", marginBottom: "24px", paddingBottom: "8px", borderBottom: "1px solid #e4e4e7" }}>1. Shipping Information</h2>
+                <div className="mb-4">
+                  <button
+                    type="button"
+                    onClick={handleUseCurrentLocation}
+                    disabled={locating || isSubmitting || isSavingAddress}
+                    aria-describedby="delivery-location-hint"
+                    className="inline-flex items-center gap-2 border border-zinc-900 px-4 py-2.5 text-sm font-semibold disabled:opacity-60"
+                  >
+                    <LocateFixed size={16} aria-hidden="true" />
+                    {locating ? "Detecting your location…" : "Use My Current Location"}
+                  </button>
+                  <p id="delivery-location-hint" className="mt-2 text-xs text-zinc-600">
+                    Uses your device location to look up your city, state and PIN Code via BigDataCloud.
+                  </p>
+                  <p role="status" className="mt-1 text-sm text-zinc-700">{locationMessage}</p>
+                </div>
                 <div style={{ display: "grid", gridTemplateColumns: isMobile ? "1fr" : "1fr 1fr", gap: "16px" }}>
                   <div>
                     <label style={labelStyle}>First Name</label>
@@ -262,18 +367,17 @@ export default function CheckoutPage() {
                     <input required type="text" name="address" value={formData.address} onChange={handleChange} style={inputStyle} placeholder="Street address, apartment, suite, etc." />
                   </div>
                   <div>
+                    <label htmlFor="checkout-pin-code" style={labelStyle}>PIN Code</label>
+                    <input id="checkout-pin-code" required type="text" inputMode="numeric" autoComplete="postal-code" pattern={indianPinCodePattern} title="Enter a 6-digit Indian PIN Code" name="zipCode" value={formData.zipCode} onChange={handleChange} aria-describedby="checkout-pin-status" style={inputStyle} />
+                    <p id="checkout-pin-status" role="status" className="mt-1 text-xs text-zinc-600">{pinCodeMessage}</p>
+                  </div>
+                  <div>
                     <label style={labelStyle}>City</label>
                     <input required type="text" name="city" value={formData.city} onChange={handleChange} style={inputStyle} />
                   </div>
-                  <div style={{ display: "grid", gridTemplateColumns: isMobile ? "1fr" : "1fr 1fr", gap: "16px", gridColumn: isMobile ? "auto" : "2 / 3" }}>
-                    <div>
-                      <label style={labelStyle}>State</label>
-                      <input required type="text" name="state" value={formData.state} onChange={handleChange} style={inputStyle} />
-                    </div>
-                    <div>
-                      <label style={labelStyle}>ZIP Code</label>
-                      <input required type="text" name="zipCode" value={formData.zipCode} onChange={handleChange} style={inputStyle} />
-                    </div>
+                  <div>
+                    <label style={labelStyle}>State</label>
+                    <input required type="text" name="state" value={formData.state} onChange={handleChange} style={inputStyle} />
                   </div>
                   <div style={{ gridColumn: "1 / -1", marginTop: isMobile ? "0" : "8px" }}>
                     <label style={labelStyle}>Phone Number</label>
@@ -332,10 +436,10 @@ export default function CheckoutPage() {
               </section>
 
               {/* Submit Button */}
-              <div>
+              <div id="place-order" className="scroll-mt-24">
                 <button
                   type="submit"
-                  disabled={isSubmitting}
+                  disabled={isSubmitting || isPending}
                   style={{
                     width: "100%",
                     backgroundColor: "#000",

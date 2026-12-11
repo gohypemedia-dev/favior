@@ -47,7 +47,7 @@ export default function ShopByCategory({
       <div>
         <div className={styles.container}>
           <h2 id="shop-by-category-title" className={`${headingStyles.heading} ${styles.heading}`}>
-            Shop Gym Essentials
+            Shop by Category
           </h2>
           <ul className={styles.grid}>
             {categories.map(({ name, href, image }) => (

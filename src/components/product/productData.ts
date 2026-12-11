@@ -1,3 +1,6 @@
+import { GYM_BAG_DESCRIPTION, GYM_BAG_DETAILS, GYM_BAG_FEATURES, GYM_BAG_TITLE, gymBagCardDetails } from "@/lib/gym-bag-product";
+import { gymTowelDetails } from "@/lib/fitness-product-details";
+
 export type ProductImage = {
   src: string
   alt: string
@@ -103,8 +106,7 @@ export const trendingProducts: ProductCard[] = [
   {
     id: "product-4",
     image: "/favior_luxury_towel.jpg",
-    alt: "Favior Luxury Gym Towel",
-    badge: "LUXURY",
+    alt: gymTowelDetails.card.name,
     swatches: ["#1a1a1a"],
     gallery: [
       "/favior_luxury_towel.jpg",
@@ -122,27 +124,22 @@ export const featuredProduct: ProductDetail = {
   merchandiseId: "favior-heritage-gym-duffle-bag",
   slug: "favior-heritage-gym-duffle-bag",
   editLabel: "FAVIOR PRO ATHLETICS",
-  title: "Favior Heritage Gym Duffle Bag (35L)",
+  title: GYM_BAG_TITLE,
   breadcrumb: [
     { label: "Homepage", href: "/" },
     { label: "Collections", href: "/all-products" },
-    { label: "Heritage Duffle Bag" },
+    { label: GYM_BAG_TITLE },
   ],
-  originalPrice: "₹4,999",
-  price: "₹3,499",
-  sold: "320 Sold",
-  rating: "4.9",
-  description:
-    "The Favior Heritage Gym Duffle Bag delivers 35L of premium capacity. Constructed with heavy-duty water-resistant ballistic canvas, full-grain leather accents, brushed antique brass hardware, and a dedicated ventilated shoe compartment.",
-  detailsBody:
-    "Engineered for high-performance athletes with durable YKK zippers, reinforced bottom base, and ergonomic padded shoulder strap.",
-  careNotes: [
-    "Wipe clean with a damp microfiber cloth.",
-    "Air dry in a shaded, well-ventilated area.",
-  ],
+  originalPrice: "",
+  price: gymBagCardDetails.price,
+  sold: "",
+  rating: "0",
+  description: GYM_BAG_DESCRIPTION,
+  detailsBody: GYM_BAG_DETAILS,
+  specifications: GYM_BAG_FEATURES,
+  careNotes: [],
   shippingNotes: [
-    "Standard delivery in 2-4 business days across India.",
-    "Free replacement warranty for transit damage.",
+    "Delivery charges are shown at checkout.",
   ],
   colorName: "Midnight Black",
   colors: [
@@ -150,10 +147,10 @@ export const featuredProduct: ProductDetail = {
   ],
   sizes: [],
   gallery: [
-    { src: "/favior_heritage_duffle_bag.jpg", alt: "Favior Heritage Gym Duffle Bag", objectPosition: "center" },
+    { src: "/favior_heritage_duffle_bag.jpg", alt: GYM_BAG_TITLE, objectPosition: "center" },
     { src: "/favior_pro_shaker_black.jpg", alt: "Favior Phantom Shaker", objectPosition: "center" },
     { src: "/favior_complete_gym_kit.jpg", alt: "Favior Complete Gym Kit", objectPosition: "center" },
-    { src: "/favior_luxury_towel.jpg", alt: "Favior Luxury Gym Towel", objectPosition: "center" },
+    { src: "/favior_luxury_towel.jpg", alt: gymTowelDetails.card.name, objectPosition: "center" },
   ],
   deliveryPerks: [
     {

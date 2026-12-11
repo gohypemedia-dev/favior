@@ -3,6 +3,8 @@
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { groupShakerProducts } from "@/lib/shaker-product";
+import { gymBagCardDetails, isGymBagSlug } from "@/lib/gym-bag-product";
+import { getFitnessProductDetails, gymTowelDetails } from "@/lib/fitness-product-details";
 import { ProductCard, type Product } from "@/components/ProductCard";
 
 interface ProductRecommendationsProps {
@@ -33,10 +35,7 @@ const DEFAULT_RECOMMENDATIONS: Product[] = [
   {
     id: "favior-heritage-gym-duffle-bag",
     slug: "favior-heritage-gym-duffle-bag",
-    name: "Favior Heritage Gym Duffle Bag (35L)",
-    desc: "Heavy-duty ballistic canvas with ventilated shoe compartment and full-grain leather accents.",
-    price: "RS. 3,499",
-    originalPrice: "RS. 4,999",
+    ...gymBagCardDetails,
     rating: 4.9,
     reviews: 142,
     badge: "BESTSELLER",
@@ -47,13 +46,7 @@ const DEFAULT_RECOMMENDATIONS: Product[] = [
   {
     id: "favior-luxury-gym-towel",
     slug: "favior-luxury-gym-towel",
-    name: "Favior Luxury Gym Towel",
-    desc: "Ultra-absorbent high-density micro-cotton engineered for intense sweat and gym sessions.",
-    price: "RS. 1,299",
-    originalPrice: "RS. 1,699",
-    rating: 4.9,
-    reviews: 84,
-    badge: "LUXURY",
+    ...gymTowelDetails.card,
     img: "/favior_luxury_towel.jpg",
     gallery: ["/favior_luxury_towel.jpg"],
     href: "/products/favior-luxury-gym-towel",
@@ -94,6 +87,7 @@ export function ProductRecommendations({
             gallery: [p.mainImage],
             href: `/products/${p.slug}`,
             quantity: p.quantity,
+            ...getFitnessProductDetails(p.slug)?.card,
           }));
           setDbProducts(groupShakerProducts(mapped));
         }
@@ -110,6 +104,7 @@ export function ProductRecommendations({
     const itemId = p.id.toLowerCase().trim();
     return (
       (normalizedSlug !== "" && itemSlug === normalizedSlug) ||
+      (isGymBagSlug(normalizedSlug) && isGymBagSlug(itemSlug)) ||
       (normalizedId !== "" && itemId === normalizedId) ||
       (normalizedSlug !== "" && itemId === normalizedSlug)
     );

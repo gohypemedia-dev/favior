@@ -1,6 +1,7 @@
 "use client";
 
 import React, { createContext, useContext, useState, useEffect, useCallback } from "react";
+import { getFitnessProductDetails } from "@/lib/fitness-product-details";
 
 export interface WishlistItem {
   id: string; // Unique item ID
@@ -75,6 +76,11 @@ export function WishlistProvider({ children }: { children: React.ReactNode }) {
         if (Array.isArray(parsed)) {
           setWishlist(
             parsed.map((item: WishlistItem) => {
+              const details = getFitnessProductDetails(item.slug) ?? getFitnessProductDetails(item.productId);
+              if (details) {
+                const { name, price, originalPrice } = details.card;
+                return { ...item, name, price, originalPrice, numericPrice: details.numericPrice };
+              }
               const repairedPrice = parseNumericPrice(item.price);
               return {
                 ...item,
