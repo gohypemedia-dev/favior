@@ -11,6 +11,7 @@
   display: grid;
   flex: 1;
   grid-template-columns: 1.3fr 0.85fr 1.05fr 0.9fr 1.15fr;
+  align-content: center;
   align-items: center;
   padding-block: clamp(20px, 4vh, 48px);
 }
@@ -29,19 +30,18 @@
   font-size: clamp(0.8rem, 0.94vw, 1.1rem);
   line-height: 1.65;
   letter-spacing: 0.19em;
-  text-transform: uppercase;
 }
 
 .column {
+  align-self: stretch;
   box-sizing: border-box;
   min-height: clamp(190px, 26vh, 265px);
   padding-inline: clamp(14px, 2.6vw, 50px) clamp(10px, 1.3vw, 24px);
   border-left: 1px solid #a9a4a0;
-  text-transform: uppercase;
 }
 
 .column h2 {
-  margin-bottom: clamp(20px, 3.2vh, 38px);
+  margin: 0 0 clamp(20px, 3.2vh, 38px);
   font-size: clamp(0.95rem, 1.16vw, 1.35rem);
   font-weight: 800;
   letter-spacing: 0.13em;
@@ -73,31 +73,10 @@
   gap: clamp(9px, 1.6vw, 30px);
 }
 
-.social a > svg,
-.facebook,
-.youtube {
+.social a > svg {
   width: 1.45em;
   height: 1.45em;
   flex: none;
-}
-
-.facebook,
-.youtube {
-  display: inline-grid;
-  place-items: center;
-}
-
-.facebook {
-  font: 800 1.65em/1 Arial, sans-serif;
-  width: 0.88em;
-  height: 0.88em;
-}
-
-.youtube {
-  height: 1.05em;
-  border-radius: 0.3em;
-  background: #0b0b0b;
-  color: #fff;
 }
 
 .bag {
@@ -128,11 +107,6 @@
   font-size: clamp(0.72rem, 0.82vw, 0.96rem);
   font-weight: 500;
   letter-spacing: 0.16em;
-  text-transform: uppercase;
-}
-
-.credit {
-  text-transform: none;
 }
 
 .credit strong {
