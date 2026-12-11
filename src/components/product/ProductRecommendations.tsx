@@ -4,7 +4,7 @@ import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { groupShakerProducts } from "@/lib/shaker-product";
 import { gymBagCardDetails, isGymBagSlug } from "@/lib/gym-bag-product";
-import { getFitnessProductDetails, gymTowelDetails } from "@/lib/fitness-product-details";
+import { getFitnessProductDetails, GYM_KIT_SLUG, gymKitDetails, gymTowelDetails } from "@/lib/fitness-product-details";
 import { ProductCard, type Product } from "@/components/ProductCard";
 
 interface ProductRecommendationsProps {
@@ -16,12 +16,9 @@ interface ProductRecommendationsProps {
 }
 
 const COMBO_PACK_PRODUCT: Product = {
-  id: "favior-complete-gym-kit",
-  slug: "favior-complete-gym-kit",
-  name: "Favior Complete Gym Kit",
-  desc: "The complete athlete suite: Insulated shaker, heavy-duty wrist wraps, and latex resistance bands.",
-  price: "RS. 1,999",
-  originalPrice: "RS. 2,999",
+  id: GYM_KIT_SLUG,
+  slug: GYM_KIT_SLUG,
+  ...gymKitDetails.card,
   rating: 5.0,
   reviews: 215,
   badge: "COMBO PACK",

@@ -10,7 +10,7 @@ import SiteFooter from "@/components/SiteFooter";
 import { db } from "@/lib/db";
 import { getProductHighlights } from "@/lib/server/controllers/product-highlights.controller";
 import { isGymBagSlug } from "@/lib/gym-bag-product";
-import { getFitnessProductDetails, GYM_TOWEL_SLUG } from "@/lib/fitness-product-details";
+import { getFitnessProductDetails, GYM_KIT_SLUG, GYM_TOWEL_SLUG, gymKitDetails } from "@/lib/fitness-product-details";
 import type { ProductDetail } from "@/components/product/productData";
 
 export const dynamic = "force-dynamic";
@@ -64,36 +64,20 @@ const fetchDbProduct = cache(async (slug: string) => {
     });
   }
 
-  if (targetSlug === "favior-complete-gym-kit") {
+  if (targetSlug === GYM_KIT_SLUG) {
     return {
-      id: "favior-complete-gym-kit",
-      name: "Favior Complete Gym Kit",
-      slug: "favior-complete-gym-kit",
-      price: "1999",
-      oldPrice: "2999",
-      rating: 5.0,
-      reviewsCount: "215",
-      description:
-        "The Favior Complete Gym Kit is the ultimate all-in-one suite for dedicated athletes. Includes our high-grade 700ml insulated shaker bottle, heavy-duty elasticized wrist wraps for heavy lifts, and natural Malaysian latex resistance loops.",
-      mainImage: "/favior_complete_gym_kit.jpg",
-      shippingNotice: "Free express delivery across India. Ships within 24 hours.",
+      id: GYM_KIT_SLUG,
+      name: gymKitDetails.card.name,
+      slug: GYM_KIT_SLUG,
+      price: gymKitDetails.card.price,
+      description: gymKitDetails.card.desc,
+      mainImage: gymKitDetails.image,
       colors: [{ name: "Midnight Black", bgHex: "#111111" }],
       category: { title: "Bundles & Kits", slug: "bundles" },
       media: [
-        { url: "/favior_complete_gym_kit.jpg", sortOrder: 0 },
-        { url: "/favior_pro_shaker_black.jpg", sortOrder: 1 },
-        { url: "/favior_heritage_duffle_bag.jpg", sortOrder: 2 },
-      ],
-      features: [
-        { featureText: "Complete Athlete Suite: Shaker + Wrist Wraps + Resistance Loops" },
-        { featureText: "100% Leak-Proof Insulated Shaker Bottle" },
-        { featureText: "Reinforced Heavy-Gauge Wrist Wraps for Maximum Joint Support" },
-        { featureText: "Premium Box Packaging — Ideal For Gifting" },
-      ],
-      specs: [
-        { label: "Bundle Includes", value: "Shaker (700ml), Wrist Wraps (Pair), Loop Bands" },
-        { label: "Material", value: "Kitchen-Grade Stainless Steel & Heavy-Duty Elastic" },
-        { label: "Warranty", value: "1 Year Replacement Warranty" },
+        { url: "/favior_pro_shaker_black.jpg", sortOrder: 0 },
+        { url: "/favior_heritage_duffle_bag.jpg", sortOrder: 1 },
+        { url: "/favior_luxury_towel.jpg", sortOrder: 2 },
       ],
     };
   }

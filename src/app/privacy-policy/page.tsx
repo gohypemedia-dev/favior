@@ -20,7 +20,7 @@ export default function PrivacyPolicyPage() {
       </section>
       <section>
         <h2>Location and PIN Code lookup</h2>
-        <p>If you select Use My Current Location and grant permission, your browser sends coordinates to BigDataCloud to suggest your city, state and PIN Code. You can enter those fields manually. If you type a PIN Code, the store sends the code to a postal lookup service to suggest the city and state.</p>
+        <p>If you select Use My Current Location and grant permission, the store sends your coordinates to the Photon address lookup service to suggest a nearby street address. Your browser may also send coordinates to BigDataCloud to fill in missing city, state or PIN Code details. You can enter those fields manually. If you type a PIN Code, the store sends the code to a postal lookup service to suggest the city and state.</p>
       </section>
       <section>
         <h2>Cookies and browser storage</h2>

@@ -8,7 +8,7 @@ import { Lock, ArrowRight, ShieldCheck, Minus, Plus, Tag, Gift, Check, X, Locate
 import Link from "next/link";
 import { authClient } from "@/lib/auth-client";
 import { getLoginHref } from "@/lib/auth-redirect";
-import { getDeliveryLocality } from "@/lib/delivery-location";
+import { getDeliveryLocation } from "@/lib/delivery-location";
 import { indianPinCodePattern } from "@/lib/pin-code";
 import { usePinCodeLookup } from "@/lib/use-pin-code-lookup";
 import { createAddress } from "@/lib/server/actions/address.actions";
@@ -143,15 +143,18 @@ export default function CheckoutPage() {
     void lookupPinCode("");
     navigator.geolocation.getCurrentPosition(async ({ coords }) => {
       try {
-        const locality = await getDeliveryLocality(coords);
+        const locality = await getDeliveryLocation(coords);
         setFormData((prev) => prev.zipCode === formData.zipCode ? {
           ...prev,
+          address: prev.address === formData.address ? locality.address || prev.address : prev.address,
           city: prev.city === formData.city ? locality.city || prev.city : prev.city,
           state: prev.state === formData.state ? locality.state || prev.state : prev.state,
           zipCode: locality.zipCode || prev.zipCode,
         } : prev);
         setAddressFeedback(null);
-        setLocationMessage("Review the detected details and enter or confirm your street address.");
+        setLocationMessage(locality.address
+          ? "Review the detected address and add your flat or house number if needed."
+          : "Review the detected details and enter your street address.");
       } catch {
         setLocationMessage("We couldn't look up your address. Try again or enter it manually.");
       } finally {
@@ -349,7 +352,7 @@ export default function CheckoutPage() {
                     {locating ? "Detecting your location…" : "Use My Current Location"}
                   </button>
                   <p id="delivery-location-hint" className="mt-2 text-xs text-zinc-600">
-                    Uses your device location to look up your city, state and PIN Code via BigDataCloud.
+                    Uses your device location to look up your delivery address. Address data © <a href="https://www.openstreetmap.org/copyright" className="underline">OpenStreetMap contributors</a>.
                   </p>
                   <p role="status" className="mt-1 text-sm text-zinc-700">{locationMessage}</p>
                 </div>

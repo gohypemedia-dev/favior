@@ -1,6 +1,6 @@
 import type { Product } from "@/components/ProductCard";
 import { GYM_BAG_PRICE, gymBagCardDetails } from "@/lib/gym-bag-product";
-import { gymTowelDetails } from "@/lib/fitness-product-details";
+import { GYM_KIT_SLUG, gymKitDetails, gymTowelDetails } from "@/lib/fitness-product-details";
 import type {
   CollectionDetail,
   CollectionCategory,
@@ -55,12 +55,9 @@ export const catalogProducts: CatalogItem[] = [
   },
   {
     id: "p3",
-    slug: "favior-complete-gym-kit",
-    name: "Favior Complete Gym Kit",
-    desc: "The complete athlete suite: Insulated shaker, heavy-duty wrist wraps, and latex resistance bands.",
-    price: "₹1,999",
-    originalPrice: "₹2,999",
-    numericPrice: 1999,
+    slug: GYM_KIT_SLUG,
+    ...gymKitDetails.card,
+    numericPrice: gymKitDetails.numericPrice,
     rating: 5.0,
     reviews: 215,
     badge: "COMBO PACK",

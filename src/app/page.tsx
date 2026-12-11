@@ -1,6 +1,6 @@
 import { groupShakerProducts, SHAKER_PRICE, SHAKER_PRODUCT_SLUG, SHAKER_TITLE } from "@/lib/shaker-product";
 import { GYM_BAG_DESCRIPTION, GYM_BAG_TITLE, gymBagCardDetails } from "@/lib/gym-bag-product";
-import { GYM_TOWEL_SLUG, gymTowelDetails } from "@/lib/fitness-product-details";
+import { GYM_KIT_SLUG, GYM_TOWEL_SLUG, gymKitDetails, gymTowelDetails } from "@/lib/fitness-product-details";
 import { Suspense } from "react";
 import Image from "next/image";
 import Link from "next/link";
@@ -154,7 +154,7 @@ async function HomeContent({ banners }: { banners: HomeBanners }) {
     gallery: [p.mainImage],
     quantity: typeof p.quantity === "number" ? p.quantity : 100,
     inStock: typeof p.quantity === "number" ? p.quantity > 0 : true,
-  })));
+  }))).map((product) => product.slug === GYM_KIT_SLUG ? { ...product, ...gymKitDetails.card } : product);
 
   const duffleProductCard = allProducts.find((p) => p.slug === "favior-heritage-gym-duffle-bag-35l")
     ?? allProducts.find((p) => p.slug === "favior-heritage-gym-duffle-bag");
@@ -165,7 +165,7 @@ async function HomeContent({ banners }: { banners: HomeBanners }) {
     price: formatINR(SHAKER_PRICE),
     href: shaker?.href ?? `/products/${SHAKER_PRODUCT_SLUG}`,
   };
-  const comboKit = allProducts.find((p) => p.slug === "favior-complete-gym-kit");
+  const comboKit = allProducts.find((p) => p.slug === GYM_KIT_SLUG);
   const towelProductCard = allProducts.find((p) => p.slug === GYM_TOWEL_SLUG);
   const towel = towelProductCard && { ...towelProductCard, ...gymTowelDetails.card };
 
@@ -281,7 +281,7 @@ async function HomeContent({ banners }: { banners: HomeBanners }) {
             <h2
               style={{
                 fontSize: "clamp(2.25rem, 4.4vw, 3.6rem)",
-                fontWeight: 900,
+                fontWeight: 700,
                 textTransform: "uppercase",
                 letterSpacing: "-0.02em",
                 lineHeight: 1.02,
@@ -373,7 +373,7 @@ async function HomeContent({ banners }: { banners: HomeBanners }) {
             <h2
               style={{
                 fontSize: "clamp(2.25rem, 4.4vw, 3.6rem)",
-                fontWeight: 900,
+                fontWeight: 700,
                 textTransform: "uppercase",
                 letterSpacing: "-0.02em",
                 lineHeight: 1.02,
