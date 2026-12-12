@@ -51,7 +51,7 @@ export default async function ShakerProductPage({
     sold: "",
     rating: "0",
     reviewsCount: "0",
-    shippingNotice: "Shipping and payment details are available at checkout.",
+    shippingNotice: "",
     careNotes: [],
     shippingNotes: ["Delivery charges are shown before you place your order.", "Favior currently offers Cash on Delivery."],
     colors: [

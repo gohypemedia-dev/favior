@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState, useEffect, useId } from "react";
+import Image from "next/image";
 import Link from "next/link";
 import { Heart, RefreshCcw, ShieldCheck, Truck } from "lucide-react";
 import type { ProductDetail } from "./productData";
@@ -8,6 +9,7 @@ import { formatPrice, useCart } from "@/context/CartContext";
 import { useWishlist } from "@/context/WishlistContext";
 import { getShakerVariantSlug, SHAKER_PRODUCT_SLUG } from "@/lib/shaker-product";
 import { getFitnessProductDetails } from "@/lib/fitness-product-details";
+import { parsePriceNumber } from "@/lib/format-price";
 import styles from "./ProductPage.module.css";
 
 interface ProductSummaryProps {
@@ -15,8 +17,10 @@ interface ProductSummaryProps {
   selectedColor?: string;
   onColorChange?: (color: string) => void;
   activeGallery?: { src: string; alt?: string }[];
+  colorPreviews?: Record<string, string>;
   selectedSize?: string;
   onSizeChange?: (size: string) => void;
+  hasSwitchedSize?: boolean;
 }
 
 export function ProductSummary({
@@ -24,8 +28,10 @@ export function ProductSummary({
   selectedColor: controlledSelectedColor,
   onColorChange,
   activeGallery,
+  colorPreviews,
   selectedSize: controlledSize,
   onSizeChange,
+  hasSwitchedSize = false,
 }: ProductSummaryProps) {
   const { addToCart, appliedCoupon, applyCoupon, removeCoupon, freeShippingThreshold } = useCart();
   const { addToWishlist, removeFromWishlist, wishlist } = useWishlist();
@@ -35,6 +41,12 @@ export function ProductSummary({
     (product.title && product.title.toLowerCase().includes("shaker"));
   const isSizeVariantShaker = product.slug === SHAKER_PRODUCT_SLUG;
   const showDefaultSocialProof = !isSizeVariantShaker && !getFitnessProductDetails(product.slug);
+  const currentPrice = parsePriceNumber(product.price);
+  const mrp = parsePriceNumber(product.originalPrice);
+  const hasDiscount = currentPrice > 0 && mrp > currentPrice;
+  const discountPercent = hasDiscount ? Math.round(((mrp - currentPrice) / mrp) * 100) : 0;
+  const displayedPrice = product.price.trim();
+  const shippingNotice = product.shippingNotice ?? "INCL. OF ALL TAXES • FREE SHIPPING ABOVE ₹1,999";
 
   const isOutOfStock =
     product.inStock === false ||
@@ -288,28 +300,21 @@ export function ProductSummary({
               flexWrap: "wrap",
             }}
           >
-            {product.originalPrice && (
-              <span
-                style={{
-                  fontSize: "15px",
-                  color: "rgba(0, 0, 0, 0.35)",
-                  textDecoration: "line-through",
-                  fontWeight: "400",
-                }}
-              >
-                {product.originalPrice}
-              </span>
-            )}
-            <span
-              style={{
-                fontSize: "20px",
-                fontWeight: "700",
-                color: "#111111",
-                letterSpacing: "-0.01em",
-              }}
+            <div
+              key={hasSwitchedSize ? selectedSize : undefined}
+              className={`flex items-baseline gap-2 whitespace-nowrap ${hasSwitchedSize ? styles.variantPriceReveal : ""}`}
             >
-              {product.price}
-            </span>
+              {discountPercent > 0 && (
+                <span className="text-[28px] leading-none font-normal text-[#c60030]">
+                  −{discountPercent}%
+                </span>
+              )}
+              <span className="text-[34px] leading-none font-medium tracking-tight text-[#111111]">
+                {displayedPrice.startsWith("₹") ? (
+                  <><span className="align-super text-base">₹</span>{displayedPrice.slice(1).trimStart()}</>
+                ) : displayedPrice}
+              </span>
+            </div>
 
             {/* Sold Pill Badge */}
             {(showDefaultSocialProof || product.sold) && (
@@ -331,18 +336,26 @@ export function ProductSummary({
             )}
           </div>
 
-          <p
-            style={{
-              fontSize: "10px",
-              fontWeight: "500",
-              color: "#888888",
-              letterSpacing: "0.08em",
-              textTransform: "uppercase",
-              margin: "6px 0 0 0",
-            }}
-          >
-            {product.shippingNotice || "INCL. OF ALL TAXES • FREE SHIPPING ABOVE ₹1,999"}
-          </p>
+          {hasDiscount && (
+            <p className="mt-2 text-sm text-[#565959]">
+              M.R.P. <del>{product.originalPrice}</del>
+            </p>
+          )}
+
+          {shippingNotice && (
+            <p
+              style={{
+                fontSize: "10px",
+                fontWeight: "500",
+                color: "#888888",
+                letterSpacing: "0.08em",
+                textTransform: "uppercase",
+                margin: "6px 0 0 0",
+              }}
+            >
+              {shippingNotice}
+            </p>
+          )}
 
           {/* Out of Stock Notice */}
           {isOutOfStock && (
@@ -432,7 +445,7 @@ export function ProductSummary({
           </p>
         </div>
 
-        {/* Colors Swatches (If provided) */}
+        {/* Colour options */}
         {product.colors && product.colors.length > 0 && (
           <div>
             <div style={{ marginBottom: "8px" }}>
@@ -449,9 +462,36 @@ export function ProductSummary({
                 <span style={{ fontWeight: "500", color: "#111111" }}>{selectedColor}</span>
               </span>
             </div>
-            <div style={{ display: "flex", alignItems: "center", gap: "10px" }}>
+            <div role="group" aria-label="Product colour" className="flex flex-wrap items-stretch gap-2.5">
               {product.colors.map((color) => {
                 const isSelected = selectedColor.toLowerCase() === color.name.toLowerCase();
+                const preview = colorPreviews?.[color.name];
+                if (preview) {
+                  return (
+                    <button
+                      key={color.name}
+                      type="button"
+                      title={color.name}
+                      aria-pressed={isSelected}
+                      onClick={() => handleSelectColor(color.name)}
+                      className="w-24 cursor-pointer overflow-hidden rounded-lg border border-neutral-300 bg-white text-left transition-colors hover:border-neutral-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-black aria-pressed:border-black aria-pressed:ring-1 aria-pressed:ring-black"
+                    >
+                      <span className="relative block aspect-square border-b border-neutral-100">
+                        <Image src={preview} alt="" fill sizes="96px" className="object-contain p-1.5" />
+                      </span>
+                      <span className="block px-2 py-1.5 tabular-nums">
+                        <span className="sr-only">{color.name} </span>
+                        <span className="block text-sm font-semibold text-neutral-900">{product.price}</span>
+                        {hasDiscount && (
+                          <span className="block text-xs text-neutral-600">
+                            <span className="sr-only">M.R.P. </span>
+                            <del>{product.originalPrice}</del>
+                          </span>
+                        )}
+                      </span>
+                    </button>
+                  );
+                }
                 return (
                   <button
                     key={color.name}
@@ -521,6 +561,7 @@ export function ProductSummary({
                       else setInternalSize(size);
                     }}
                     style={{
+                      position: "relative",
                       minWidth: "60px",
                       height: "38px",
                       padding: "0 14px",
@@ -536,6 +577,9 @@ export function ProductSummary({
                     }}
                   >
                     {isSizeVariantShaker ? size.replace(/ml$/i, " ml") : size}
+                    {isSelected && hasSwitchedSize && (
+                      <span aria-hidden="true" className={styles.variantSwitchLine} />
+                    )}
                   </button>
                 );
               })}

@@ -203,7 +203,7 @@ function mapToProductDetail(p: any): ProductDetail {
     rating: fitnessDetails ? "0" : (p.rating || 4.9).toString(),
     reviewsCount: fitnessDetails ? "0" : p.reviewsCount || "128",
     socialProofText: fitnessDetails ? "" : p.socialProofText || "1,238+ SOLD TODAY • LOVED BY THE COMMUNITY",
-    shippingNotice: fitnessDetails ? "Shipping and payment details are available at checkout." : p.shippingNotice || "INCL. OF ALL TAXES • FREE SHIPPING ABOVE ₹1,999",
+    shippingNotice: fitnessDetails ? "" : p.shippingNotice || "INCL. OF ALL TAXES • FREE SHIPPING ABOVE ₹1,999",
     description: fitnessDetails ? fitnessDetails.card.desc : p.description,
     detailsBody: fitnessDetails ? fitnessDetails.description : p.detailsBody || p.description,
     specifications:

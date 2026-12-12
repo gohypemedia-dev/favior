@@ -12,8 +12,7 @@ export const dynamic = 'force-dynamic';
 
 export const metadata: Metadata = {
   title: "Collections — Favior Atelier",
-  description:
-    "Explore our complete range of precision stainless steel shakers, heavy-duty wrist wraps, and curated fitness training essentials.",
+  description: collectionsRegistry.all.description,
 };
 
 export default async function CollectionsIndexPage() {

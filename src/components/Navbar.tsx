@@ -6,6 +6,7 @@ import Link from "next/link";
 import { useCart } from "@/context/CartContext";
 import { useWishlist } from "@/context/WishlistContext";
 import { authClient } from "@/lib/auth-client";
+import NavbarDeliveryLocation from "./NavbarDeliveryLocation";
 
 const SearchIcon = () => (
   <svg
@@ -166,37 +167,39 @@ export default function Navbar({ loginHref = "/login", onLoginClick }: {
           } ${isVisible ? "nav-visible" : "nav-hidden"}`}
       >
         <div className="aesop-nav-top">
-          {/* Mobile Hamburger Button */}
-          <button
-            type="button"
-            aria-label="Toggle navigation menu"
-            onClick={() => {
-              setSearchOpen(false);
-              setMenuSearchOpen(false);
-              setMobileMenuOpen(!mobileMenuOpen);
-            }}
-            className="mobile-menu-toggle flex items-center justify-center p-1 sm:p-2 text-zinc-900 lg:hidden cursor-pointer"
-          >
-            <svg
-              className="w-5 h-5"
-              fill="none"
-              stroke="currentColor"
-              viewBox="0 0 24 24"
+          <div className="flex h-full min-w-0 items-center lg:gap-2 xl:gap-4">
+            <button
+              type="button"
+              aria-label="Toggle navigation menu"
+              onClick={() => {
+                setSearchOpen(false);
+                setMenuSearchOpen(false);
+                setMobileMenuOpen(!mobileMenuOpen);
+              }}
+              className="mobile-menu-toggle flex items-center justify-center p-1 sm:p-2 text-zinc-900 lg:hidden cursor-pointer"
             >
-              {mobileMenuOpen ? (
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M6 18L18 6M6 6l12 12" />
-              ) : (
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M3.75 6.75h16.5M3.75 12h16.5m-16.5 5.25h16.5" />
-              )}
-            </svg>
-          </button>
+              <svg
+                className="w-5 h-5"
+                fill="none"
+                stroke="currentColor"
+                viewBox="0 0 24 24"
+              >
+                {mobileMenuOpen ? (
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M6 18L18 6M6 6l12 12" />
+                ) : (
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M3.75 6.75h16.5M3.75 12h16.5m-16.5 5.25h16.5" />
+                )}
+              </svg>
+            </button>
 
-          {/* Left: Category Links (Desktop only) */}
-          <div className="nav-left nav-desktop-left hidden lg:flex">
-            <ul className="nav-category-links">
-              <li><Link href="/#section-3d-model" onClick={handleShakersClick}>SHOP BY CATEGORY</Link></li>
-              <li><Link href="/collections">Collections</Link></li>
-            </ul>
+            <NavbarDeliveryLocation />
+
+            <div className="nav-left nav-desktop-left hidden lg:flex">
+              <ul className="nav-category-links">
+                <li><Link href="/#section-3d-model" onClick={handleShakersClick}>SHOP BY CATEGORY</Link></li>
+                <li><Link href="/collections">Collections</Link></li>
+              </ul>
+            </div>
           </div>
 
           {/* Logo Centered */}

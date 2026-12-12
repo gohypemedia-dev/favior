@@ -2,8 +2,9 @@ import "server-only";
 
 import { getCollectionBySlug, type CatalogItem } from "@/components/collection/collectionData";
 import { db } from "@/lib/db";
-import { getFitnessProductDetails } from "@/lib/fitness-product-details";
-import { groupShakerProducts, SHAKER_PRICE, SHAKER_PRODUCT_SLUG } from "@/lib/shaker-product";
+import { getFitnessProductDetails, gymKitDetails, gymTowelDetails } from "@/lib/fitness-product-details";
+import { isGymBagSlug } from "@/lib/gym-bag-product";
+import { groupShakerProducts, isShakerCatalogSlug, SHAKER_PRICE, SHAKER_PRODUCT_SLUG } from "@/lib/shaker-product";
 
 export async function loadCatalogProducts(): Promise<CatalogItem[]> {
   const products = await db.product.findMany({
@@ -13,7 +14,11 @@ export async function loadCatalogProducts(): Promise<CatalogItem[]> {
 
   return groupShakerProducts(products.map((product): CatalogItem => {
     const details = getFitnessProductDetails(product.slug);
-    const category = getCollectionBySlug(product.category.slug).categoryKey;
+    let category = getCollectionBySlug(product.category.slug).categoryKey;
+    if (isGymBagSlug(product.slug)) category = "duffle-bags";
+    if (details === gymTowelDetails) category = "gym-towels";
+    if (details === gymKitDetails) category = "bundles";
+    if (isShakerCatalogSlug(product.slug)) category = "shakers";
     const isShaker = category === "shakers";
     const isNude = product.slug.includes("nude") || /nude|dune/i.test(product.name);
     const shakerGallery = ["/favior_pro_shaker_black.jpg", "/favior_pro_shaker_nude.jpg"];

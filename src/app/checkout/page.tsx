@@ -9,9 +9,10 @@ import Link from "next/link";
 import { authClient } from "@/lib/auth-client";
 import { getLoginHref } from "@/lib/auth-redirect";
 import { getDeliveryLocation } from "@/lib/delivery-location";
+import { readDeliveryPreference } from "@/lib/delivery-preference";
 import { indianPinCodePattern } from "@/lib/pin-code";
 import { usePinCodeLookup } from "@/lib/use-pin-code-lookup";
-import { createAddress } from "@/lib/server/actions/address.actions";
+import { createAddress, listDeliveryAddresses } from "@/lib/server/actions/address.actions";
 
 const checkoutDraftKey = "favior_checkout_sign_in_draft";
 const shippingLoginHref = getLoginHref("/checkout#shipping-information");
@@ -66,14 +67,32 @@ export default function CheckoutPage() {
   const hasCartItems = cart.length > 0;
 
   useEffect(() => {
+    let active = true;
     try {
       const draft = sessionStorage.getItem(checkoutDraftKey);
-      if (!draft) return;
-      sessionStorage.removeItem(checkoutDraftKey);
-      setFormData(JSON.parse(draft));
+      if (draft) {
+        sessionStorage.removeItem(checkoutDraftKey);
+        setFormData(JSON.parse(draft));
+        return;
+      }
+      const delivery = readDeliveryPreference();
+      if (delivery) {
+        setFormData((prev) => ({ ...prev, zipCode: delivery.pin, city: delivery.city, state: delivery.state }));
+        if (delivery.addressId) {
+          void listDeliveryAddresses().then((addresses) => {
+            const address = addresses?.find(({ id }) => id === delivery.addressId);
+            if (!active || !address) return;
+            setFormData((prev) => prev.address || prev.zipCode !== delivery.pin || prev.city !== delivery.city || prev.state !== delivery.state ? prev : {
+              ...prev,
+              address: [address.address1, address.address2].filter(Boolean).join(", "),
+            });
+          }).catch(() => {});
+        }
+      }
     } catch {
       // Checkout also works when browser storage is unavailable.
     }
+    return () => { active = false; };
   }, []);
 
   useEffect(() => {

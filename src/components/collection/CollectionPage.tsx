@@ -9,6 +9,7 @@ import { CollectionToolbar } from "./CollectionToolbar";
 import { QuickViewModal } from "./QuickViewModal";
 import { useCart } from "@/context/CartContext";
 import {
+  collectionCategories,
   collectionsRegistry,
   type CatalogItem,
 } from "./collectionData";
@@ -44,6 +45,8 @@ export function CollectionPage({
   const { addToCart } = useCart();
 
   const activeCategory = initialCategory;
+  const availableCategories = new Set(products.map((product) => product.category));
+  const categoryTabs = collectionCategories.filter(({ key }) => key === "all" || availableCategories.has(key));
   const [filterState, setFilterState] =
     useState<FilterState>(() => ({
       ...DEFAULT_FILTER_STATE,
@@ -187,6 +190,7 @@ export function CollectionPage({
 
       {/* Floating Filter, Search & Category Switcher Toolbar */}
       <CollectionToolbar
+        categories={categoryTabs}
         totalCount={products.length}
         filteredCount={filteredAndSortedProducts.length}
         activeCategory={activeCategory}

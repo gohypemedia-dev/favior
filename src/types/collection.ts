@@ -3,6 +3,8 @@ import { Product } from "@/components/ProductCard";
 export type CollectionCategoryKey =
   | "all"
   | "shakers"
+  | "duffle-bags"
+  | "gym-towels"
   | "wristbands"
   | "accessories"
   | "bundles";

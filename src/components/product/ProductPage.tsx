@@ -11,6 +11,8 @@ import type { ThreeDShakerVariant } from "@/lib/server/controllers/three-d-shake
 import { formatShakerPrice } from "@/lib/shaker-product";
 import styles from "./ProductPage.module.css";
 
+const isNudeColor = (color: string) => /nude|desert|dune/i.test(color);
+
 export function ProductPage({ product, shaker }: {
   product: ProductDetail;
   shaker?: { variants: ThreeDShakerVariant[]; initialSize: string };
@@ -26,43 +28,39 @@ export function ProductPage({ product, shaker }: {
 
   const [selectedColor, setSelectedColor] = useState(initialColor);
   const [selectedSize, setSelectedSize] = useState(shaker?.initialSize);
+  const [hasSwitchedSize, setHasSwitchedSize] = useState(false);
+  const handleSizeChange = (size: string) => {
+    if (size === selectedSize) return;
+    setSelectedSize(size);
+    setHasSwitchedSize(true);
+  };
   const variant = shaker?.variants.find((option) => option.name === selectedSize);
   const displayedProduct = variant ? {
     ...product,
     id: variant.productId,
     price: formatShakerPrice(variant.price),
-    originalPrice: variant.name === "750ml" ? formatShakerPrice("999") : product.originalPrice,
+    originalPrice: formatShakerPrice(variant.name === "300ml" ? "699" : "999"),
     quantity: variant.stock ?? 0,
     inStock: (variant.stock ?? 0) > 0,
   } : product;
 
-  // Dynamic gallery switching based on selected color for shaker
-  const currentGallery = useMemo(() => {
-    if (!isShaker) return product.gallery;
+  const shakerImages = useMemo(() => {
+    if (!isShaker) return undefined;
+    return {
+      black: {
+        src: (shaker && (variant?.image || product.gallery[0]?.src)) || "/favior_pro_shaker_black.jpg",
+        alt: `${product.title} · Stealth Black`,
+      },
+      nude: { src: "/favior_pro_shaker_nude.jpg", alt: `${product.title} · Desert Nude` },
+    };
+  }, [isShaker, product.gallery, product.title, shaker, variant?.image]);
 
-    const isNude =
-      selectedColor.toLowerCase().includes("nude") ||
-      selectedColor.toLowerCase().includes("desert") ||
-      selectedColor.toLowerCase().includes("dune");
-
-    if (shaker) {
-      const black = { src: variant?.image || product.gallery[0].src, alt: product.title + " · Stealth Black" };
-      const nude = { src: "/favior_pro_shaker_nude.jpg", alt: product.title + " · Desert Nude" };
-      return isNude ? [nude, black] : [black, nude];
-    }
-
-    if (isNude) {
-      return [
-        { src: "/favior_pro_shaker_nude.jpg", alt: "Favior Dune Shaker (700ml) - Desert Nude" },
-        { src: "/favior_pro_shaker_black.jpg", alt: "Favior Phantom Shaker (700ml) - Stealth Black" },
-      ];
-    } else {
-      return [
-        { src: "/favior_pro_shaker_black.jpg", alt: "Favior Phantom Shaker (700ml) - Stealth Black" },
-        { src: "/favior_pro_shaker_nude.jpg", alt: "Favior Dune Shaker (700ml) - Desert Nude" },
-      ];
-    }
-  }, [isShaker, selectedColor, product.gallery, product.title, shaker, variant?.image]);
+  const currentGallery = shakerImages
+    ? isNudeColor(selectedColor) ? [shakerImages.nude, shakerImages.black] : [shakerImages.black, shakerImages.nude]
+    : product.gallery;
+  const colorPreviews = shakerImages && Object.fromEntries(product.colors.map(({ name }) => [
+    name, (isNudeColor(name) ? shakerImages.nude : shakerImages.black).src,
+  ]));
 
   return (
     <main
@@ -73,6 +71,7 @@ export function ProductPage({ product, shaker }: {
       }}
       className="flex-1 min-w-0"
     >
+      {hasSwitchedSize && <div key={selectedSize} className={styles.variantPageTransition} aria-hidden="true" />}
       <section className={styles.section}>
 
         {/* Grid Layout: Sticky Gallery (Left) & Summary (Right) */}
@@ -87,10 +86,12 @@ export function ProductPage({ product, shaker }: {
             <ProductSummary
               product={displayedProduct}
               selectedSize={selectedSize}
-              onSizeChange={shaker ? setSelectedSize : undefined}
+              onSizeChange={shaker ? handleSizeChange : undefined}
+              hasSwitchedSize={hasSwitchedSize}
               selectedColor={selectedColor}
               onColorChange={setSelectedColor}
               activeGallery={currentGallery}
+              colorPreviews={colorPreviews}
             />
           </div>
         </div>

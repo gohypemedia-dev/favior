@@ -2,11 +2,11 @@
 
 import React, { useState } from "react";
 import { ChevronDown, Search, X } from "lucide-react";
-import type { SortOption, FilterState, CollectionCategoryKey } from "@/types/collection";
-import { collectionCategories } from "./collectionData";
+import type { SortOption, FilterState, CollectionCategory, CollectionCategoryKey } from "@/types/collection";
 import { cn } from "@/lib/utils";
 
 interface CollectionToolbarProps {
+  categories: CollectionCategory[];
   totalCount: number;
   filteredCount: number;
   activeCategory: CollectionCategoryKey;
@@ -18,15 +18,8 @@ interface CollectionToolbarProps {
   onGridColsChange?: (cols: 2 | 3 | 4) => void;
 }
 
-const CATEGORY_SHORT_NAMES: Record<CollectionCategoryKey, string> = {
-  all: "ALL PRODUCTS",
-  shakers: "SHAKERS",
-  wristbands: "WRIST WRAPS",
-  accessories: "ACCESSORIES",
-  bundles: "BUNDLES",
-};
-
 export function CollectionToolbar({
+  categories,
   filteredCount,
   activeCategory,
   onSelectCategory,
@@ -77,13 +70,13 @@ export function CollectionToolbar({
               paddingBottom: "2px",
             }}
           >
-            {collectionCategories.map((cat) => {
+            {categories.map((cat) => {
               const isActive = activeCategory === cat.key;
-              const displayName = CATEGORY_SHORT_NAMES[cat.key] || cat.name;
               return (
                 <button
                   key={cat.key}
                   type="button"
+                  aria-current={isActive ? "page" : undefined}
                   onClick={() => onSelectCategory(cat.key)}
                   style={{
                     fontSize: "11px",
@@ -103,7 +96,7 @@ export function CollectionToolbar({
                     transition: "all 0.15s ease",
                   }}
                 >
-                  {displayName}
+                  {cat.name}
                 </button>
               );
             })}
@@ -221,16 +214,17 @@ export function CollectionToolbar({
               display: "flex",
               alignItems: "center",
               justifyContent: "center",
-              gap: "36px",
+              flexWrap: "wrap",
+              gap: "12px 28px",
             }}
           >
-            {collectionCategories.map((cat) => {
+            {categories.map((cat) => {
               const isActive = activeCategory === cat.key;
-              const displayName = CATEGORY_SHORT_NAMES[cat.key] || cat.name;
               return (
                 <button
                   key={cat.key}
                   type="button"
+                  aria-current={isActive ? "page" : undefined}
                   onClick={() => onSelectCategory(cat.key)}
                   className={cn(
                     "text-[12px] uppercase tracking-[0.18em] transition-all cursor-pointer whitespace-nowrap pb-1 border-b-2",
@@ -239,7 +233,7 @@ export function CollectionToolbar({
                       : "border-transparent text-neutral-500 hover:text-black font-medium"
                   )}
                 >
-                  {displayName}
+                  {cat.name}
                 </button>
               );
             })}

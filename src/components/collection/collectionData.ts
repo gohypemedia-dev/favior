@@ -219,26 +219,28 @@ export const collectionCategories: CollectionCategory[] = [
   {
     key: "shakers",
     slug: "shakers",
-    name: "Shakers & Flasks",
+    name: "Shaker Bottles",
     count: catalogProducts.filter((p) => p.category === "shakers").length,
+  },
+  { key: "duffle-bags", slug: "duffle-bags", name: "Duffle Bags", count: 0 },
+  { key: "gym-towels", slug: "gym-towels", name: "Gym Towels", count: 0 },
+  {
+    key: "bundles",
+    slug: "bundles",
+    name: "Gym Kits",
+    count: catalogProducts.filter((p) => p.category === "bundles").length,
   },
   {
     key: "wristbands",
     slug: "wristbands",
-    name: "Wrist Wraps & Straps",
+    name: "Wrist Wraps",
     count: catalogProducts.filter((p) => p.category === "wristbands").length,
   },
   {
     key: "accessories",
     slug: "accessories",
-    name: "Accessories & Bands",
+    name: "Accessories",
     count: catalogProducts.filter((p) => p.category === "accessories").length,
-  },
-  {
-    key: "bundles",
-    slug: "bundles",
-    name: "Bundles & Kits",
-    count: catalogProducts.filter((p) => p.category === "bundles").length,
   },
 ];
 
@@ -249,7 +251,7 @@ export const collectionsRegistry: Record<string, CollectionDetail> = {
     subtitle: "Complete Atelier Series",
     tagline: "Uncompromising engineering meets minimalist luxury aesthetics.",
     description:
-      "Explore our complete range of precision stainless steel shakers, heavy-duty wrist wraps, and training essentials designed for the discerning athlete.",
+      "Shop shaker bottles, duffle bags, gym towels and complete gym kits.",
     categoryKey: "all",
     breadcrumb: [
       { label: "Home", href: "/" },
@@ -268,6 +270,32 @@ export const collectionsRegistry: Record<string, CollectionDetail> = {
       { label: "Home", href: "/" },
       { label: "Collections", href: "/collections" },
       { label: "Shakers" },
+    ],
+  },
+  "duffle-bags": {
+    slug: "duffle-bags",
+    title: "Duffle Bags",
+    subtitle: "Everyday Fitness",
+    tagline: "Carry your workout essentials.",
+    description: "Shop gym duffle bags for workouts, sports and short trips.",
+    categoryKey: "duffle-bags",
+    breadcrumb: [
+      { label: "Home", href: "/" },
+      { label: "Collections", href: "/collections" },
+      { label: "Duffle Bags" },
+    ],
+  },
+  "gym-towels": {
+    slug: "gym-towels",
+    title: "Gym Towels",
+    subtitle: "Everyday Fitness",
+    tagline: "For workouts and everyday use.",
+    description: "Shop towels for the gym, sports and everyday training.",
+    categoryKey: "gym-towels",
+    breadcrumb: [
+      { label: "Home", href: "/" },
+      { label: "Collections", href: "/collections" },
+      { label: "Gym Towels" },
     ],
   },
   wristbands: {
@@ -300,16 +328,16 @@ export const collectionsRegistry: Record<string, CollectionDetail> = {
   },
   bundles: {
     slug: "bundles",
-    title: "Bundles & Performance Kits",
+    title: "Gym Kits",
     subtitle: "Curated Athlete Suites",
     tagline: "Complete gear combinations with built-in bundle savings.",
     description:
-      "Curated sets of our finest shakers, wraps, and bands bundled together to elevate every aspect of your training regimen.",
+      "Shop complete gym kits with a duffle bag, shaker bottle and gym towel.",
     categoryKey: "bundles",
     breadcrumb: [
       { label: "Home", href: "/" },
       { label: "Collections", href: "/collections" },
-      { label: "Bundles" },
+      { label: "Gym Kits" },
     ],
   },
 };
@@ -328,6 +356,9 @@ export function getCollectionBySlug(slug?: string): CollectionDetail {
   }
   if (normalized === "gym-kits" || normalized === "kits" || normalized === "sets") {
     return collectionsRegistry.bundles;
+  }
+  if (normalized === "gym-accessories") {
+    return collectionsRegistry.accessories;
   }
   return collectionsRegistry.all;
 }

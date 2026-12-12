@@ -5,6 +5,20 @@ import { getCurrentUser } from "@/lib/server/dal/auth";
 import { revalidatePath } from "next/cache";
 import { Prisma } from "@prisma/client";
 
+export async function listDeliveryAddresses() {
+  const user = await getCurrentUser();
+  if (!user) return null;
+
+  return db.address.findMany({
+    where: { userId: user.id, country: "India" },
+    orderBy: [{ isDefault: "desc" }, { id: "asc" }],
+    select: {
+      id: true, firstName: true, lastName: true, address1: true, address2: true,
+      city: true, state: true, zip: true, isDefault: true,
+    },
+  });
+}
+
 export async function createAddress(formData: FormData) {
   const user = await getCurrentUser();
   if (!user) {
