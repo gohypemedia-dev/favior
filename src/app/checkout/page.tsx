@@ -4,7 +4,7 @@ import React, { useState, useEffect } from "react";
 import Navbar from "@/components/Navbar";
 import { useCart, formatPrice } from "@/context/CartContext";
 import Image from "next/image";
-import { Lock, ArrowRight, ShieldCheck, Minus, Plus, Tag, Gift, Check, X, LocateFixed } from "lucide-react";
+import { Lock, ArrowRight, ShieldCheck, Minus, Plus, Tag, Gift, Check, X, LocateFixed, LoaderCircle } from "lucide-react";
 import Link from "next/link";
 import { authClient } from "@/lib/auth-client";
 import { getLoginHref } from "@/lib/auth-redirect";
@@ -13,6 +13,7 @@ import { readDeliveryPreference } from "@/lib/delivery-preference";
 import { indianPinCodePattern } from "@/lib/pin-code";
 import { usePinCodeLookup } from "@/lib/use-pin-code-lookup";
 import { createAddress, listDeliveryAddresses } from "@/lib/server/actions/address.actions";
+import styles from "./checkout.module.css";
 
 const checkoutDraftKey = "favior_checkout_sign_in_draft";
 const shippingLoginHref = getLoginHref("/checkout#shipping-information");
@@ -359,21 +360,20 @@ export default function CheckoutPage() {
               {/* Shipping Section */}
               <section id="shipping-information" className="scroll-mt-24">
                 <h2 style={{ fontSize: "12px", fontWeight: "bold", textTransform: "uppercase", letterSpacing: "0.1em", color: "#18181b", marginBottom: "24px", paddingBottom: "8px", borderBottom: "1px solid #e4e4e7" }}>1. Shipping Information</h2>
-                <div className="mb-4">
+                <div className={styles.locationControl}>
                   <button
                     type="button"
                     onClick={handleUseCurrentLocation}
                     disabled={locating || isSubmitting || isSavingAddress}
-                    aria-describedby="delivery-location-hint"
-                    className="inline-flex items-center gap-2 border border-zinc-900 px-4 py-2.5 text-sm font-semibold disabled:opacity-60"
+                    aria-busy={locating}
+                    className={styles.locationButton}
                   >
-                    <LocateFixed size={16} aria-hidden="true" />
+                    <span className={styles.locationIcon} aria-hidden="true">
+                      {locating ? <LoaderCircle size={18} className="motion-safe:animate-spin" /> : <LocateFixed size={18} />}
+                    </span>
                     {locating ? "Detecting your location…" : "Use My Current Location"}
                   </button>
-                  <p id="delivery-location-hint" className="mt-2 text-xs text-zinc-600">
-                    Uses your device location to look up your delivery address. Address data © <a href="https://www.openstreetmap.org/copyright" className="underline">OpenStreetMap contributors</a>.
-                  </p>
-                  <p role="status" className="mt-1 text-sm text-zinc-700">{locationMessage}</p>
+                  <p role="status" className={styles.locationStatus}>{locationMessage}</p>
                 </div>
                 <div style={{ display: "grid", gridTemplateColumns: isMobile ? "1fr" : "1fr 1fr", gap: "16px" }}>
                   <div>

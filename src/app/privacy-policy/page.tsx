@@ -20,6 +20,7 @@ export default function PrivacyPolicyPage() {
       </section>
       <section>
         <h2>Location and PIN Code lookup</h2>
+        <p>Address data © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>.</p>
         <p>If you select Use My Current Location and grant permission, the store sends your coordinates to the Photon address lookup service to suggest a nearby street address. Your browser may also send coordinates to BigDataCloud to fill in missing city, state or PIN Code details. You can enter those fields manually. If you type a PIN Code, the store sends the code to a postal lookup service to suggest the city and state.</p>
       </section>
       <section>

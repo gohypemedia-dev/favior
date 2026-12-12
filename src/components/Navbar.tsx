@@ -3,10 +3,14 @@
 import React, { useState, useEffect, useRef } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
+import { ChevronDown } from "lucide-react";
 import { useCart } from "@/context/CartContext";
 import { useWishlist } from "@/context/WishlistContext";
 import { authClient } from "@/lib/auth-client";
+import { accountSections } from "@/lib/account-sections";
+import { getLoginHref } from "@/lib/auth-redirect";
 import NavbarDeliveryLocation from "./NavbarDeliveryLocation";
+import accountMenu from "./NavbarAccountMenu.module.css";
 
 const SearchIcon = () => (
   <svg
@@ -103,7 +107,10 @@ export default function Navbar({ loginHref = "/login", onLoginClick }: {
     }
   };
   const { totalItems: wishlistTotalItems, openWishlist } = useWishlist();
-  const { data, isPending } = authClient.useSession();
+  const { data } = authClient.useSession();
+  const user = data?.user;
+  const firstName = user?.name?.trim().split(/\s+/)[0];
+  const accountHref = user ? (user.role === "ADMIN" ? "/dashboard" : "/profile") : loginHref;
   const lastScrollY = useRef(0);
   const ticking = useRef(false);
 
@@ -232,50 +239,61 @@ export default function Navbar({ loginHref = "/login", onLoginClick }: {
               </button>
             </div>
 
-            {data?.user ? (
-              <div className="flex items-center">
-                <div className="group relative flex items-center justify-center">
-                  <Link
-                    href={data.user.role === "ADMIN" ? "/dashboard" : "/profile"}
-                    className="nav-icon-link flex items-center justify-center w-6 h-6 sm:w-8 sm:h-8 text-zinc-900 hover:opacity-60 transition-opacity"
-                    aria-label="Account"
-                  >
-                    <UserIcon />
-                  </Link>
-
-                  {/* Dropdown Menu on Hover (only on true hover devices so touch devices navigate in 1 tap) */}
-                  <div className="hidden [@media(hover:hover)]:block absolute top-full right-0 pt-2 opacity-0 group-hover:opacity-100 invisible group-hover:visible transition-all duration-200 z-50">
-                    <div className="bg-white border border-zinc-100 shadow-xl flex flex-col min-w-[160px] py-1">
-                      <Link
-                        href={data.user.role === "ADMIN" ? "/dashboard" : "/profile"}
-                        className="text-xs font-medium uppercase tracking-[0.08em] text-zinc-900 px-4 py-2.5 hover:bg-zinc-50 transition-colors truncate block"
-                      >
-                        {data.user.name}
-                      </Link>
-                      <div className="h-px w-full bg-zinc-100 my-1" />
-                      <button
-                        onClick={() => {
-                          authClient.signOut().then(() => window.location.reload());
-                        }}
-                        className="text-xs font-medium uppercase tracking-[0.08em] text-zinc-500 hover:text-zinc-900 px-4 py-2.5 text-left w-full hover:bg-zinc-50 transition-colors"
-                      >
-                        LOGOUT
-                      </button>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            ) : (
+            <div className="group relative flex items-center justify-center">
               <Link
-                href={loginHref}
-                onClick={onLoginClick}
-                className="nav-icon-link flex items-center justify-center w-6 h-6 sm:w-8 sm:h-8 text-zinc-900 hover:opacity-60 transition-opacity"
-                aria-label="Account"
-                title="Account"
+                href={accountHref}
+                onClick={user ? undefined : onLoginClick}
+                className="nav-icon-link flex h-6 w-6 items-center justify-center sm:h-8 sm:w-8 lg:h-11 lg:w-auto lg:gap-2 lg:rounded-lg lg:px-2.5 lg:hover:bg-zinc-100"
+                aria-label="Account & Wishlist"
               >
                 <UserIcon />
+                <span className="hidden min-w-0 text-left lg:block">
+                  <span className="block max-w-32 truncate text-[11px] leading-tight text-zinc-600">
+                    {firstName ? `Hello, ${firstName}` : user ? "Welcome back" : "Hello, sign in"}
+                  </span>
+                  <span className="flex items-center gap-1 text-[13px] leading-tight font-semibold whitespace-nowrap">
+                    Account &amp; Wishlist <ChevronDown size={13} aria-hidden="true" />
+                  </span>
+                </span>
               </Link>
-            )}
+              <div className={`invisible absolute top-full right-0 z-50 hidden pt-1 opacity-0 transition-opacity group-focus-within:visible group-focus-within:opacity-100 group-hover:visible group-hover:opacity-100 lg:block ${user ? "" : accountMenu.hoverOffset}`}>
+                {user ? (
+                  <div className="flex w-48 flex-col rounded-xl border border-zinc-200 bg-white p-1.5 shadow-lg">
+                      <Link href={accountHref} className="rounded-md px-3 py-2 hover:bg-zinc-100 focus-visible:bg-zinc-100">My account</Link>
+                      <Link href="/profile/orders" className="rounded-md px-3 py-2 hover:bg-zinc-100 focus-visible:bg-zinc-100">My orders</Link>
+                      <Link href="/profile/wishlist" className="rounded-md px-3 py-2 hover:bg-zinc-100 focus-visible:bg-zinc-100">Wishlist</Link>
+                      <div className="my-1 border-t border-zinc-100" />
+                      <button type="button" onClick={() => authClient.signOut().then(() => window.location.reload())} className="cursor-pointer rounded-md px-3 py-2 text-left text-[13px] hover:bg-zinc-100 focus-visible:bg-zinc-100">Sign out</button>
+                  </div>
+                ) : (
+                  <div className={accountMenu.panel}>
+                    <div className={accountMenu.header}>
+                      <Link href={accountHref} onClick={onLoginClick} className={accountMenu.signIn}>Sign in</Link>
+                      <Link href="/signup" className={accountMenu.signUp}>Create account</Link>
+                    </div>
+                    <nav aria-label="Account shortcuts" className={accountMenu.shortcuts} data-lenis-prevent>
+                      {accountSections.map(({ title, links }) => (
+                        <section key={title} className={accountMenu.section}>
+                          <h2>{title}</h2>
+                          <ul>
+                            {links.map(({ label, href }) => (
+                              <li key={label}>
+                                <Link
+                                  href={href.startsWith("/profile/") ? getLoginHref(href) : href}
+                                  className={accountMenu.shortcut}
+                                >
+                                  {label}
+                                </Link>
+                              </li>
+                            ))}
+                          </ul>
+                        </section>
+                      ))}
+                    </nav>
+                  </div>
+                )}
+              </div>
+            </div>
 
             {/* Wishlist Icon */}
             <button
