@@ -1289,6 +1289,18 @@ body {
   height: 100%;
 }
 
+.aesop-nav-top .nav-right :is(.nav-icon-link, .nav-cart-badge) > svg {
+  width: 19px;
+  height: 19px;
+}
+
+@media (min-width: 1024px) {
+  .aesop-nav-top .nav-right :is(.nav-icon-link, .nav-cart-badge) > svg {
+    width: 21px;
+    height: 21px;
+  }
+}
+
 .aesop-nav-top a {
   color: #252525;
   text-decoration: none;
