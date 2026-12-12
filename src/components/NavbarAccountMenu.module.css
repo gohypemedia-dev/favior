@@ -20,31 +20,36 @@
   background: #f6f4ef;
 }
 
-.panel :is(.signIn, .signUp) {
+.panel :is(.primaryAction, .secondaryAction) {
+  display: flex;
   min-height: 40px;
+  align-items: center;
   justify-content: center;
+  gap: 7px;
   padding: 8px 12px;
   border: 1px solid #282624;
   border-radius: 8px;
+  font-size: 13px;
   font-weight: 650;
+  cursor: pointer;
 }
 
-.panel .signIn {
+.panel .primaryAction {
   background: #22201e;
   color: #fff;
 }
 
-.panel .signUp {
+.panel .secondaryAction {
   border-color: #cec8be;
   background: #fff;
 }
 
-.panel .signIn:hover {
+.panel .primaryAction:hover {
   background: #423d38;
   opacity: 1;
 }
 
-.panel .signUp:hover {
+.panel .secondaryAction:hover {
   border-color: #81776a;
   opacity: 1;
 }
@@ -87,70 +92,24 @@
   opacity: 1;
 }
 
-.panel.memberPanel {
-  width: 252px;
-}
-
-.memberHeader {
-  display: flex;
-  align-items: center;
-  gap: 11px;
-  padding: 14px 16px;
-  border-bottom: 1px solid #ebe7e1;
-  background: #f6f4ef;
-}
-
-.memberAvatar {
-  display: grid;
-  width: 36px;
-  height: 36px;
+.mobileFooter {
   flex-shrink: 0;
-  place-items: center;
-  border-radius: 50%;
-  background: #eae5db;
-  color: #302b25;
+  margin-top: auto;
+  padding-top: 10px;
+  border-top: 1px solid #f0f0f0;
 }
 
-.memberName {
-  min-width: 0;
-  overflow: hidden;
-  font-size: 14px;
-  font-weight: 700;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.memberLinks,
-.memberFooter {
-  padding: 7px 9px;
-}
-
-.memberFooter {
-  border-top: 1px solid #ebe7e1;
-}
-
-.memberPanel .memberAction {
+.mobileLogout {
   display: flex;
   width: 100%;
-  min-height: 36px;
+  min-height: 44px;
   align-items: center;
-  gap: 10px;
-  padding: 7px 9px;
-  border-radius: 7px;
-  color: #36322e;
-  font-size: 13px;
-  font-weight: 550;
-  line-height: 1.3;
-  text-align: left;
-}
-
-.memberPanel .memberAction:hover,
-.memberPanel .memberAction:focus-visible {
-  background: #f6f4ef;
-  opacity: 1;
-}
-
-.memberPanel .signOut {
+  justify-content: space-between;
+  margin-bottom: 8px;
   color: #9d2929;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
   cursor: pointer;
 }

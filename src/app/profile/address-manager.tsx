@@ -3,7 +3,8 @@
 import { useRef, useState } from "react";
 import type { Address } from "@prisma/client";
 import { createAddress, deleteAddress } from "@/lib/server/actions/address.actions";
-import { LocateFixed, MapPin, Plus, Trash2 } from "lucide-react";
+import { MapPin, Plus, Trash2 } from "lucide-react";
+import { CurrentLocationButton } from "@/components/CurrentLocationButton";
 import { getDeliveryLocation } from "@/lib/delivery-location";
 import { indianPinCodePattern, isIndianPinCode } from "@/lib/pin-code";
 import { usePinCodeLookup } from "@/lib/use-pin-code-lookup";
@@ -165,14 +166,12 @@ export default function AddressManager({ addresses }: { addresses: Address[] }) 
         <form onSubmit={handleAddSubmit} style={{ border: "1px solid #f4f4f5", padding: "32px", display: "flex", flexDirection: "column", gap: "24px", backgroundColor: "#fafafa" }}>
           <h3 style={{ fontSize: "14px", fontWeight: "bold", textTransform: "uppercase", letterSpacing: "0.05em", color: "#18181b", margin: 0 }}>Add New Address</h3>
 
-          <div>
-            <button type="button" onClick={handleUseCurrentLocation} disabled={locating || isSaving}
-              className="inline-flex items-center gap-2 border border-zinc-300 bg-white px-4 py-3 text-xs font-bold uppercase tracking-wide text-zinc-900 hover:border-zinc-900 disabled:opacity-60">
-              <LocateFixed size={16} aria-hidden="true" />
-              {locating ? "Detecting your address…" : "Use My Current Location"}
-            </button>
-            <p role="status" className="text-xs text-zinc-600 not-empty:mt-2">{locationMessage}</p>
-          </div>
+          <CurrentLocationButton
+            onLocate={handleUseCurrentLocation}
+            locating={locating}
+            disabled={isSaving}
+            status={locationMessage}
+          />
 
           {message.text && (
             <div style={{ padding: "12px", backgroundColor: message.type === "success" ? "#ecfdf5" : "#fef2f2", color: message.type === "success" ? "#065f46" : "#991b1b", fontSize: "12px", borderRadius: "2px" }}>

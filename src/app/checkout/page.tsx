@@ -2,9 +2,10 @@
 
 import React, { useState, useEffect } from "react";
 import Navbar from "@/components/Navbar";
+import { CurrentLocationButton } from "@/components/CurrentLocationButton";
 import { useCart, formatPrice } from "@/context/CartContext";
 import Image from "next/image";
-import { Lock, ArrowRight, ShieldCheck, Minus, Plus, Tag, Gift, Check, X, LocateFixed, LoaderCircle } from "lucide-react";
+import { Lock, ArrowRight, ShieldCheck, Minus, Plus, Tag, Gift, Check, X } from "lucide-react";
 import Link from "next/link";
 import { authClient } from "@/lib/auth-client";
 import { getLoginHref } from "@/lib/auth-redirect";
@@ -13,7 +14,6 @@ import { readDeliveryPreference } from "@/lib/delivery-preference";
 import { indianPinCodePattern } from "@/lib/pin-code";
 import { usePinCodeLookup } from "@/lib/use-pin-code-lookup";
 import { createAddress, listDeliveryAddresses } from "@/lib/server/actions/address.actions";
-import styles from "./checkout.module.css";
 
 const checkoutDraftKey = "favior_checkout_sign_in_draft";
 const shippingLoginHref = getLoginHref("/checkout#shipping-information");
@@ -360,20 +360,13 @@ export default function CheckoutPage() {
               {/* Shipping Section */}
               <section id="shipping-information" className="scroll-mt-24">
                 <h2 style={{ fontSize: "12px", fontWeight: "bold", textTransform: "uppercase", letterSpacing: "0.1em", color: "#18181b", marginBottom: "24px", paddingBottom: "8px", borderBottom: "1px solid #e4e4e7" }}>1. Shipping Information</h2>
-                <div className={styles.locationControl}>
-                  <button
-                    type="button"
-                    onClick={handleUseCurrentLocation}
-                    disabled={locating || isSubmitting || isSavingAddress}
-                    aria-busy={locating}
-                    className={styles.locationButton}
-                  >
-                    <span className={styles.locationIcon} aria-hidden="true">
-                      {locating ? <LoaderCircle size={18} className="motion-safe:animate-spin" /> : <LocateFixed size={18} />}
-                    </span>
-                    {locating ? "Detecting your location…" : "Use My Current Location"}
-                  </button>
-                  <p role="status" className={styles.locationStatus}>{locationMessage}</p>
+                <div style={{ marginBottom: "20px" }}>
+                  <CurrentLocationButton
+                    onLocate={handleUseCurrentLocation}
+                    locating={locating}
+                    disabled={isSubmitting || isSavingAddress}
+                    status={locationMessage}
+                  />
                 </div>
                 <div style={{ display: "grid", gridTemplateColumns: isMobile ? "1fr" : "1fr 1fr", gap: "16px" }}>
                   <div>

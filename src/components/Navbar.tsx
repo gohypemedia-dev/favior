@@ -3,7 +3,7 @@
 import React, { useState, useEffect, useRef } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
-import { ChevronDown, Heart, LogOut, Package, UserRound } from "lucide-react";
+import { ChevronDown, LogOut } from "lucide-react";
 import { useCart } from "@/context/CartContext";
 import { useWishlist } from "@/context/WishlistContext";
 import { authClient } from "@/lib/auth-client";
@@ -257,50 +257,39 @@ export default function Navbar({ loginHref = "/login", onLoginClick }: {
                 </span>
               </Link>
               <div className={`invisible absolute top-full right-0 z-50 hidden opacity-0 transition-opacity group-focus-within:visible group-focus-within:opacity-100 group-hover:visible group-hover:opacity-100 lg:block ${accountMenu.hoverOffset}`}>
-                {user ? (
-                  <div className={`${accountMenu.panel} ${accountMenu.memberPanel}`}>
-                    <div className={accountMenu.memberHeader}>
-                      <span className={accountMenu.memberAvatar} aria-hidden="true"><UserRound size={18} /></span>
-                      <p className={accountMenu.memberName}>{user.name?.trim() || "My account"}</p>
-                    </div>
-                    <nav className={accountMenu.memberLinks} aria-label="My account shortcuts">
-                      <Link href={accountHref} className={accountMenu.memberAction}><UserRound size={17} aria-hidden="true" /> My account</Link>
-                      <Link href="/profile/orders" className={accountMenu.memberAction}><Package size={17} aria-hidden="true" /> My orders</Link>
-                      <Link href="/profile/wishlist" className={accountMenu.memberAction}><Heart size={17} aria-hidden="true" /> Wishlist</Link>
-                    </nav>
-                    <div className={accountMenu.memberFooter}>
-                      <button type="button" onClick={() => authClient.signOut().then(() => window.location.reload())} className={`${accountMenu.memberAction} ${accountMenu.signOut}`}>
-                        <LogOut size={17} aria-hidden="true" /> Sign out
+                <div className={accountMenu.panel}>
+                  <div className={accountMenu.header}>
+                    <Link href={accountHref} onClick={user ? undefined : onLoginClick} className={accountMenu.primaryAction}>
+                      {user ? "My account" : "Sign in"}
+                    </Link>
+                    {user ? (
+                      <button type="button" onClick={() => authClient.signOut().then(() => window.location.reload())} className={accountMenu.secondaryAction}>
+                        <LogOut size={15} aria-hidden="true" /> Sign out
                       </button>
-                    </div>
+                    ) : (
+                      <Link href="/signup" className={accountMenu.secondaryAction}>Create account</Link>
+                    )}
                   </div>
-                ) : (
-                  <div className={accountMenu.panel}>
-                    <div className={accountMenu.header}>
-                      <Link href={accountHref} onClick={onLoginClick} className={accountMenu.signIn}>Sign in</Link>
-                      <Link href="/signup" className={accountMenu.signUp}>Create account</Link>
-                    </div>
-                    <nav aria-label="Account shortcuts" className={accountMenu.shortcuts} data-lenis-prevent>
-                      {accountSections.map(({ title, links }) => (
-                        <section key={title} className={accountMenu.section}>
-                          <h2>{title}</h2>
-                          <ul>
-                            {links.map(({ label, href }) => (
-                              <li key={label}>
-                                <Link
-                                  href={href.startsWith("/profile/") ? getLoginHref(href) : href}
-                                  className={accountMenu.shortcut}
-                                >
-                                  {label}
-                                </Link>
-                              </li>
-                            ))}
-                          </ul>
-                        </section>
-                      ))}
-                    </nav>
-                  </div>
-                )}
+                  <nav aria-label="Account shortcuts" className={accountMenu.shortcuts} data-lenis-prevent>
+                    {accountSections.map(({ title, links }) => (
+                      <section key={title} className={accountMenu.section}>
+                        <h2>{title}</h2>
+                        <ul>
+                          {links.map(({ label, href }) => (
+                            <li key={label}>
+                              <Link
+                                href={!user && href.startsWith("/profile/") ? getLoginHref(href) : href}
+                                className={accountMenu.shortcut}
+                              >
+                                {label}
+                              </Link>
+                            </li>
+                          ))}
+                        </ul>
+                      </section>
+                    ))}
+                  </nav>
+                </div>
               </div>
             </div>
 
@@ -478,7 +467,19 @@ export default function Navbar({ loginHref = "/login", onLoginClick }: {
                 </button>
               </div>
 
-              {/* Row 2: SEARCH Row */}
+              <Link
+                href={accountHref}
+                onClick={() => {
+                  setMobileMenuOpen(false);
+                  if (!user) onLoginClick?.();
+                }}
+                className="flex min-h-[54px] items-center justify-between gap-2 border-b border-zinc-100 text-[13px] font-medium uppercase tracking-[0.08em] text-zinc-900 hover:text-black"
+              >
+                <span className="truncate">{user?.name ? `Hi, ${user.name}` : "My account"}</span>
+                <span className="shrink-0"><UserIcon /></span>
+              </Link>
+
+              {/* Search row */}
               <div className="border-b border-zinc-100">
                 {menuSearchOpen ? (
                   <form onSubmit={handleSearchSubmit} className="flex items-center justify-between h-[54px] gap-2">
@@ -522,39 +523,6 @@ export default function Navbar({ loginHref = "/login", onLoginClick }: {
 
               {/* Category Rows matching evrydae.com layout */}
               <div className="flex flex-col">
-                {data?.user ? (
-                  <div className="flex flex-col border-b border-zinc-100 bg-zinc-50/50">
-                    <Link
-                      href={data.user.role === "ADMIN" ? "/dashboard" : "/profile"}
-                      onClick={() => setMobileMenuOpen(false)}
-                      className="flex items-center justify-between h-[54px] px-2 text-[13px] font-medium uppercase tracking-[0.08em] text-zinc-900 hover:text-black transition-colors"
-                    >
-                      <span>HI, {data.user.name}</span>
-                      <UserIcon />
-                    </Link>
-                    <button
-                      type="button"
-                      onClick={() => {
-                        authClient.signOut().then(() => window.location.reload());
-                      }}
-                      className="flex items-center justify-between h-[54px] px-2 border-t border-zinc-100 text-[13px] font-medium uppercase tracking-[0.08em] text-zinc-500 hover:text-zinc-900 transition-colors w-full text-left"
-                    >
-                      <span>LOGOUT</span>
-                    </button>
-                  </div>
-                ) : (
-                  <Link
-                    href={loginHref}
-                    onClick={() => {
-                      setMobileMenuOpen(false);
-                      onLoginClick?.();
-                    }}
-                    className="flex items-center justify-between h-[54px] border-b border-zinc-100 text-[13px] font-medium uppercase tracking-[0.08em] text-zinc-900 hover:text-black transition-colors"
-                  >
-                    <span>MY ACCOUNT</span>
-                    <UserIcon />
-                  </Link>
-                )}
                 <Link
                   href="/#section-3d-model"
                   onClick={(e) => {
@@ -604,8 +572,13 @@ export default function Navbar({ loginHref = "/login", onLoginClick }: {
               </div>
             </div>
 
-            {/* Footer Brand Note */}
-            <div className="py-4 border-t border-zinc-100 mt-auto">
+            <div className={accountMenu.mobileFooter}>
+              {user && (
+                <button type="button" className={accountMenu.mobileLogout} onClick={() => authClient.signOut().then(() => window.location.reload())}>
+                  <span>Logout</span>
+                  <LogOut size={17} aria-hidden="true" />
+                </button>
+              )}
               <p className="text-[10px] font-medium uppercase tracking-[0.2em] text-zinc-400 text-center">
                 FAVIOR
               </p>
