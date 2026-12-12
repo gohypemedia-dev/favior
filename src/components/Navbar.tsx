@@ -3,7 +3,7 @@
 import React, { useState, useEffect, useRef } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
-import { ChevronDown } from "lucide-react";
+import { ChevronDown, Heart, LogOut, Package, UserRound } from "lucide-react";
 import { useCart } from "@/context/CartContext";
 import { useWishlist } from "@/context/WishlistContext";
 import { authClient } from "@/lib/auth-client";
@@ -256,14 +256,23 @@ export default function Navbar({ loginHref = "/login", onLoginClick }: {
                   </span>
                 </span>
               </Link>
-              <div className={`invisible absolute top-full right-0 z-50 hidden pt-1 opacity-0 transition-opacity group-focus-within:visible group-focus-within:opacity-100 group-hover:visible group-hover:opacity-100 lg:block ${user ? "" : accountMenu.hoverOffset}`}>
+              <div className={`invisible absolute top-full right-0 z-50 hidden opacity-0 transition-opacity group-focus-within:visible group-focus-within:opacity-100 group-hover:visible group-hover:opacity-100 lg:block ${accountMenu.hoverOffset}`}>
                 {user ? (
-                  <div className="flex w-48 flex-col rounded-xl border border-zinc-200 bg-white p-1.5 shadow-lg">
-                      <Link href={accountHref} className="rounded-md px-3 py-2 hover:bg-zinc-100 focus-visible:bg-zinc-100">My account</Link>
-                      <Link href="/profile/orders" className="rounded-md px-3 py-2 hover:bg-zinc-100 focus-visible:bg-zinc-100">My orders</Link>
-                      <Link href="/profile/wishlist" className="rounded-md px-3 py-2 hover:bg-zinc-100 focus-visible:bg-zinc-100">Wishlist</Link>
-                      <div className="my-1 border-t border-zinc-100" />
-                      <button type="button" onClick={() => authClient.signOut().then(() => window.location.reload())} className="cursor-pointer rounded-md px-3 py-2 text-left text-[13px] hover:bg-zinc-100 focus-visible:bg-zinc-100">Sign out</button>
+                  <div className={`${accountMenu.panel} ${accountMenu.memberPanel}`}>
+                    <div className={accountMenu.memberHeader}>
+                      <span className={accountMenu.memberAvatar} aria-hidden="true"><UserRound size={18} /></span>
+                      <p className={accountMenu.memberName}>{user.name?.trim() || "My account"}</p>
+                    </div>
+                    <nav className={accountMenu.memberLinks} aria-label="My account shortcuts">
+                      <Link href={accountHref} className={accountMenu.memberAction}><UserRound size={17} aria-hidden="true" /> My account</Link>
+                      <Link href="/profile/orders" className={accountMenu.memberAction}><Package size={17} aria-hidden="true" /> My orders</Link>
+                      <Link href="/profile/wishlist" className={accountMenu.memberAction}><Heart size={17} aria-hidden="true" /> Wishlist</Link>
+                    </nav>
+                    <div className={accountMenu.memberFooter}>
+                      <button type="button" onClick={() => authClient.signOut().then(() => window.location.reload())} className={`${accountMenu.memberAction} ${accountMenu.signOut}`}>
+                        <LogOut size={17} aria-hidden="true" /> Sign out
+                      </button>
+                    </div>
                   </div>
                 ) : (
                   <div className={accountMenu.panel}>
