@@ -194,7 +194,7 @@ export default function Navbar({ loginHref = "/login", onLoginClick }: {
           {/* Left: Category Links (Desktop only) */}
           <div className="nav-left nav-desktop-left hidden lg:flex">
             <ul className="nav-category-links">
-              <li><Link href="/#section-3d-model" onClick={handleShakersClick}>Shakers</Link></li>
+              <li><Link href="/#section-3d-model" onClick={handleShakersClick}>SHOP BY CATEGORY</Link></li>
               <li><Link href="/collections">Collections</Link></li>
             </ul>
           </div>
@@ -532,7 +532,7 @@ export default function Navbar({ loginHref = "/login", onLoginClick }: {
                   }}
                   className="flex items-center justify-between h-[54px] border-b border-zinc-100 text-[13px] font-medium uppercase tracking-[0.08em] text-zinc-600 hover:text-zinc-900 transition-colors"
                 >
-                  <span>SHAKERS</span>
+                  <span>SHOP BY CATEGORY</span>
                   <svg className="w-3.5 h-3.5 text-zinc-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="m19.5 8.25-7.5 7.5-7.5-7.5" />
                   </svg>
