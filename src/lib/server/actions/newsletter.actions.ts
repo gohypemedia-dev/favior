@@ -14,7 +14,12 @@ export async function subscribeToNewsletter(
 ): Promise<SubscriptionState> {
   const value = formData.get("email");
   const email = typeof value === "string" ? value.trim().toLowerCase() : "";
+  const name = formData.get("firstName");
+  const firstName = typeof name === "string" ? name.trim().replace(/\s+/g, " ") : "";
 
+  if (!firstName || firstName.length > 60) {
+    return { status: "error", message: "Enter your first name (up to 60 characters)." };
+  }
   if (email.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
     return { status: "error", message: "Enter a valid email address." };
   }
@@ -28,7 +33,7 @@ export async function subscribeToNewsletter(
       skipDuplicates: true,
     });
     if (count > 0) {
-      await sendNewsletterWelcomeEmail(email).catch(() => {
+      await sendNewsletterWelcomeEmail(email, firstName).catch(() => {
         console.error("Newsletter welcome email could not be sent.");
       });
     }

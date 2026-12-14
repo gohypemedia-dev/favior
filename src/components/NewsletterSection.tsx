@@ -10,6 +10,7 @@ export default function NewsletterSection() {
     status: "idle",
     message: "",
   });
+  const [firstName, setFirstName] = useState("");
   const [email, setEmail] = useState("");
   const [consent, setConsent] = useState(false);
 
@@ -23,6 +24,17 @@ export default function NewsletterSection() {
             <>
               <div className={styles.fields}>
                 <input
+                  className={styles.firstName}
+                  aria-label="First name"
+                  name="firstName"
+                  autoComplete="given-name"
+                  placeholder="First name"
+                  value={firstName}
+                  onChange={(event) => setFirstName(event.target.value)}
+                  maxLength={60}
+                  required
+                />
+                <input
                   aria-label="Email address"
                   name="email"
                   type="email"
@@ -33,7 +45,7 @@ export default function NewsletterSection() {
                   maxLength={254}
                   required
                 />
-                <button type="submit" disabled={pending || !email.trim() || !consent}>
+                <button type="submit" disabled={pending || !firstName.trim() || !email.trim() || !consent}>
                   {pending ? "Subscribing…" : "Subscribe"}
                   <ArrowRight size={22} aria-hidden="true" />
                 </button>

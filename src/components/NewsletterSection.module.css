@@ -29,19 +29,23 @@
 }
 
 .fields {
-  display: flex;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
   gap: 12px;
   font-size: 0.9375rem;
 }
 
 .fields input {
-  flex: 1;
   min-width: 0;
   padding: 12px clamp(14px, 1.4vw, 26px);
   border: 1px solid #b9b4b0;
   border-radius: 999px;
   background: transparent;
   color: inherit;
+}
+
+.firstName {
+  grid-column: 1 / -1;
 }
 
 .fields button {
@@ -116,6 +120,6 @@
 
 @media (max-width: 360px) {
   .fields {
-    flex-direction: column;
+    grid-template-columns: minmax(0, 1fr);
   }
 }
