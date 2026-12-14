@@ -408,7 +408,8 @@ export default function HeroVideo({ banners = [] }: { banners?: HeroBannerProps[
         </div>
 
         {/* Backdrop 3D Product Image Slides with Seamless Stacked Cross-Dissolve */}
-        <div ref={backdrop} className={`hero-stage-backdrop ${styles.heroVisual}`}>
+        <div ref={backdrop} className={`hero-stage-backdrop ${styles.heroVisual}`} aria-busy={!firstImageReady}>
+          {!firstImageReady && <div className={`${styles.loadingVisual} ${styles.loadingShimmer}`} aria-hidden="true" />}
           {slides.map((slide, index) => {
             const isActive = safeIndex === index;
             const isPrev = !isActive && prevSlide === index;

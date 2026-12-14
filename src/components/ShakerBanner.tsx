@@ -12,7 +12,7 @@ export default function ShakerBanner({ href, name, price }: { href: string; name
   const media = useRef<HTMLDivElement>(null);
   const titleId = useId();
   const copyInView = useInView(copy, { amount: 0.2, once: true });
-  const mediaInView = useInView(media, { amount: 0.2, once: true });
+  const mediaInView = useInView(media, { once: true });
   const [imageLoaded, setImageLoaded] = useState(false);
   const revealImage = mediaInView && imageLoaded;
 
@@ -42,9 +42,9 @@ export default function ShakerBanner({ href, name, price }: { href: string; name
         <Link href={href} className={styles.imageLink} aria-label={`Shop ${name}`}>
           <motion.div
             className={styles.imageFrame}
-            initial={{ clipPath: "inset(0% 0% 0% 36%)" }}
+            initial={{ clipPath: "inset(0% 0% 0% 100%)" }}
             animate={revealImage ? { clipPath: "inset(0% 0% 0% 0%)" } : undefined}
-            transition={{ duration: 1.05, ease: [0.25, 0.8, 0.25, 1] }}
+            transition={{ duration: 1.15, ease: [0.4, 0, 0.2, 1] }}
           >
             <Image
               src="/shaker-hero-gym.webp"

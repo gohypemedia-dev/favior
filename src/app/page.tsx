@@ -11,6 +11,7 @@ import ShopByCategory from "@/components/ShopByCategory";
 import AnnouncementBar from "@/components/AnnouncementBar";
 import Navbar from "@/components/Navbar";
 import HeroVideo from "@/components/HeroVideo";
+import heroStyles from "@/components/HeroVideo.module.css";
 import FaqSection from "@/components/FaqSection";
 import CustomerReviewsSection from "@/components/CustomerReviewsSection";
 import SiteFooter from "@/components/SiteFooter";
@@ -108,7 +109,7 @@ function HomeHeroSkeleton() {
           <Skeleton className="h-6 w-40 bg-white/75 sm:h-9 sm:w-3/5" />
           <Skeleton className="h-3.5 w-52 bg-white/75 sm:w-2/3" />
         </div>
-        <Skeleton className="aspect-[3/2] w-full max-h-[55vh] rounded-2xl bg-white/55" />
+        <div className={`aspect-[3/2] w-full max-h-[55vh] rounded-2xl ${heroStyles.loadingShimmer}`} />
       </div>
       <div aria-hidden="true" className="grid w-full max-w-[1120px] grid-cols-4 gap-2 rounded-2xl bg-white/80 p-4 sm:gap-5 sm:p-6">
         {[0, 1, 2, 3].map((item) => <Skeleton key={item} className="h-7 sm:h-9" />)}

@@ -1,5 +1,6 @@
 .banner {
   display: grid;
+  min-height: 100vh;
   background: #f5f3ef;
   color: #111;
   overflow: hidden;
@@ -103,7 +104,6 @@
 @media (min-width: 768px) {
   .banner {
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    min-height: clamp(30rem, 78svh, 55rem);
   }
 
   .media {
