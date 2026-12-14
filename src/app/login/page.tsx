@@ -4,6 +4,7 @@ import { useEffect, useState, Suspense } from "react";
 import Image from "next/image";
 import { useRouter, useSearchParams } from "next/navigation";
 import Navbar from "@/components/Navbar";
+import { Skeleton } from "@/components/ui/skeleton";
 import { ArrowUpRight, Eye, EyeOff } from "lucide-react";
 import { getLocalRedirect } from "@/lib/auth-redirect";
 
@@ -385,8 +386,15 @@ export default function LoginPage() {
       <div style={{ flex: 1, display: "flex", flexDirection: "column", paddingTop: "3.5rem" }}>
         <Suspense
           fallback={
-            <div style={{ display: "flex", flex: 1, alignItems: "center", justifyContent: "center" }}>
-              <div style={{ width: "2rem", height: "2rem", border: "2px solid #0f172a", borderTopColor: "transparent", borderRadius: "50%", animation: "spin 1s linear infinite" }} />
+            <div role="status" className="mx-auto w-full max-w-md px-5 py-10">
+              <span className="sr-only">Loading sign-in form</span>
+              <div aria-hidden="true" className="space-y-5 rounded-2xl border border-zinc-200 p-6">
+                <Skeleton className="mx-auto h-7 w-32" />
+                <Skeleton className="mx-auto h-4 w-3/4" />
+                <Skeleton className="h-11 w-full" />
+                <Skeleton className="h-11 w-full" />
+                <Skeleton className="h-11 w-full bg-zinc-200" />
+              </div>
             </div>
           }
         >

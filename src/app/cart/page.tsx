@@ -2,7 +2,8 @@
 
 import React, { useEffect } from "react";
 import Link from "next/link";
-import { ShoppingBag, ArrowRight, ArrowLeft } from "lucide-react";
+import { ArrowRight, ArrowLeft } from "lucide-react";
+import { CartIcon } from "@/components/ui/cart-icon";
 import AnnouncementBar from "@/components/AnnouncementBar";
 import Navbar from "@/components/Navbar";
 import SiteFooter from "@/components/SiteFooter";
@@ -23,7 +24,7 @@ export default function CartPage() {
 
       <main className="flex-1 pt-24 sm:pt-32 pb-16 px-4 sm:px-6 max-w-4xl mx-auto w-full flex flex-col items-center justify-center text-center">
         <div className="w-16 h-16 rounded-full bg-zinc-100 flex items-center justify-center text-zinc-800 mb-4">
-          <ShoppingBag className="w-8 h-8 stroke-[1.5]" />
+          <CartIcon className="w-8 h-8 stroke-[1.5]" />
         </div>
 
         <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight uppercase text-zinc-900">

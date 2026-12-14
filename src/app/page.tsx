@@ -15,6 +15,9 @@ import FaqSection from "@/components/FaqSection";
 import CustomerReviewsSection from "@/components/CustomerReviewsSection";
 import SiteFooter from "@/components/SiteFooter";
 import { BuildYourKitSection } from "@/components/BuildYourKitSection";
+import DuffleBannerReveal from "@/components/DuffleBannerReveal";
+import ShakerBanner from "@/components/ShakerBanner";
+import { Skeleton } from "@/components/ui/skeleton";
 import { db } from "@/lib/db";
 import { formatINR } from "@/lib/format-price";
 import { listActiveBanners } from "@/lib/server/controllers/banners.controller";
@@ -38,22 +41,6 @@ const SearchIcon = () => (
       strokeLinecap="round"
       strokeLinejoin="round"
       d="m21 21-5.197-5.197m0 0A7.5 7.5 0 1 0 5.196 5.196a7.5 7.5 0 0 0 10.607 10.607Z"
-    />
-  </svg>
-);
-
-const BagIcon = () => (
-  <svg
-    xmlns="http://www.w3.org/2000/svg"
-    fill="none"
-    viewBox="0 0 24 24"
-    stroke="currentColor"
-    strokeWidth={1.5}
-  >
-    <path
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      d="M15.75 10.5V6a3.75 3.75 0 1 0-7.5 0v4.5m11.356-1.993 1.263 12c.07.665-.45 1.243-1.119 1.243H4.25a1.125 1.125 0 0 1-1.12-1.243l1.264-12A1.125 1.125 0 0 1 5.513 7.5h12.974c.576 0 1.059.435 1.119 1.007Z"
     />
   </svg>
 );
@@ -100,13 +87,55 @@ export default function Home() {
     <div className={intro.home}>
       <AnnouncementBar />
       <Navbar />
-      <Suspense fallback={<div className={`hero-main-container ${intro.heroPlaceholder}`} aria-hidden="true" />}>
+      <Suspense fallback={<HomeHeroSkeleton />}>
         <HomeHero banners={banners} />
       </Suspense>
-      <Suspense fallback={null}>
+      <Suspense fallback={<HomeCategoriesSkeleton />}>
         <HomeContent banners={banners} />
       </Suspense>
     </div>
+  );
+}
+
+function HomeHeroSkeleton() {
+  return (
+    <section role="status" className={`hero-main-container ${intro.heroPlaceholder}`}>
+      <span className="sr-only">Loading homepage banner</span>
+      <div aria-hidden="true" className="grid w-full max-w-[1440px] flex-1 items-center gap-6 px-2 min-[901px]:grid-cols-[2fr_3fr] min-[901px]:px-10">
+        <div className="flex flex-col items-center gap-3 min-[901px]:items-start">
+          <Skeleton className="h-9 w-28 bg-white/75 sm:h-12 sm:w-44" />
+          <Skeleton className="h-6 w-56 bg-white/75 sm:h-9 sm:w-4/5" />
+          <Skeleton className="h-6 w-40 bg-white/75 sm:h-9 sm:w-3/5" />
+          <Skeleton className="h-3.5 w-52 bg-white/75 sm:w-2/3" />
+        </div>
+        <Skeleton className="aspect-[3/2] w-full max-h-[55vh] rounded-2xl bg-white/55" />
+      </div>
+      <div aria-hidden="true" className="grid w-full max-w-[1120px] grid-cols-4 gap-2 rounded-2xl bg-white/80 p-4 sm:gap-5 sm:p-6">
+        {[0, 1, 2, 3].map((item) => <Skeleton key={item} className="h-7 sm:h-9" />)}
+      </div>
+    </section>
+  );
+}
+
+function HomeCategoriesSkeleton() {
+  return (
+    <section role="status" className="bg-[#f7f5f2]">
+      <span className="sr-only">Loading shop categories</span>
+      <div aria-hidden="true">
+        <div className="h-5 bg-black" />
+        <div className="mx-auto max-w-[1568px] px-[clamp(1rem,4vw,4rem)] py-[clamp(3rem,6vw,6rem)]">
+          <Skeleton className="mx-auto mb-[clamp(1.5rem,3.4vw,3rem)] h-8 w-56 bg-black/5 sm:h-11 sm:w-96" />
+          <div className="grid grid-cols-2 gap-[clamp(.625rem,1.6vw,1.5rem)] min-[900px]:grid-cols-4">
+            {[0, 1, 2, 3].map((item) => (
+              <div key={item} className="overflow-hidden rounded-xl border border-zinc-200 bg-white">
+                <Skeleton className="aspect-square rounded-none" />
+                <Skeleton className="m-4 h-4 w-3/5" />
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+    </section>
   );
 }
 
@@ -245,7 +274,7 @@ async function HomeContent({ banners }: { banners: HomeBanners }) {
 
       {/* ── Full-Width Banner 1: Built for the gym (Duffle Bag) ── */}
       {duffleBanner.isActive && (
-      <section className={promoBanner.banner}>
+      <DuffleBannerReveal>
         <div className={`${promoBanner.media} ${promoBanner.duffleMedia}`}>
           <Image
             src="/duffle-hero-gym.webp"
@@ -326,7 +355,7 @@ async function HomeContent({ banners }: { banners: HomeBanners }) {
             </span>
           </div>
         </Link>
-      </section>
+      </DuffleBannerReveal>
       )}
 
       {/* ── Build Your Kit: Interactive 3-Card Essentials Builder ── */}
@@ -345,80 +374,7 @@ async function HomeContent({ banners }: { banners: HomeBanners }) {
         />
       )}
 
-      {/* ── Full-Width Banner 2: Shaker Hero Banner (120vh) ── */}
-      <section className={promoBanner.banner}>
-        <div className={promoBanner.media}>
-          <Image
-            src="/shaker-hero-gym.webp"
-            alt="FAVIOR Premium Gym Shaker on a workout bench"
-            fill
-            unoptimized
-            sizes="100vw"
-            className={promoBanner.image}
-          />
-          <Link href={shakerPreview.href} className={`${promoBanner.productHotspot} ${promoBanner.shakerHotspot}`}>
-            <span className={promoBanner.productPreview}>
-              <strong>{shakerPreview.name}</strong>
-              {shakerPreview.price && <span className={promoBanner.productPrice}>{shakerPreview.price}</span>}
-              <span className={promoBanner.productDetails}>For protein shakes and everyday hydration.</span>
-            </span>
-          </Link>
-        </div>
-        <Link
-          href={shakerPreview.href}
-          aria-label={`Shop ${SHAKER_TITLE}`}
-          className={promoBanner.link}
-        >
-          <div style={{ maxWidth: "480px", textAlign: "center" }}>
-            <h2
-              style={{
-                fontSize: "clamp(2.25rem, 4.4vw, 3.6rem)",
-                fontWeight: 700,
-                textTransform: "uppercase",
-                letterSpacing: "-0.02em",
-                lineHeight: 1.02,
-                color: "#ffffff",
-                margin: "0 0 12px 0",
-                WebkitFontSmoothing: "antialiased",
-              }}
-            >
-              NEVER MISS
-              <br />
-              A REP
-            </h2>
-            <p
-              style={{
-                fontSize: "clamp(0.95rem, 1.35vw, 1.15rem)",
-                fontWeight: 400,
-                color: "rgba(255, 255, 255, 0.92)",
-                lineHeight: 1.4,
-                margin: "0 0 24px 0",
-                WebkitFontSmoothing: "antialiased",
-              }}
-            >
-              A stylish, portable shaker for everyday fitness.
-            </p>
-            <span
-              style={{
-                display: "inline-flex",
-                alignItems: "center",
-                gap: "8px",
-                backgroundColor: "#ffffff",
-                color: "#111111",
-                padding: "14px 28px",
-                fontSize: "12px",
-                fontWeight: 800,
-                textTransform: "uppercase",
-                letterSpacing: "0.12em",
-                borderRadius: "4px",
-                boxShadow: "0 4px 16px rgba(0,0,0,0.3)",
-              }}
-            >
-              SHOP SHAKERS →
-            </span>
-          </div>
-        </Link>
-      </section>
+      <ShakerBanner {...shakerPreview} />
 
 
 

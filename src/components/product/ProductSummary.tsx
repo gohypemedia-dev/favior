@@ -262,19 +262,20 @@ export function ProductSummary({
           </button>
           )}
 
-          {/* Subtitle / Brand Tag (Theme Neutral) */}
-          <p
-            style={{
-              fontSize: "11px",
-              fontWeight: "600",
-              textTransform: "uppercase",
-              letterSpacing: "0.22em",
-              color: "#767676",
-              margin: "0 0 6px 0",
-            }}
-          >
-            {product.editLabel || "FAVIOR CORE"}
-          </p>
+          {!isSizeVariantShaker && (
+            <p
+              style={{
+                fontSize: "11px",
+                fontWeight: "600",
+                textTransform: "uppercase",
+                letterSpacing: "0.22em",
+                color: "#767676",
+                margin: "0 0 6px 0",
+              }}
+            >
+              {product.editLabel || "FAVIOR CORE"}
+            </p>
+          )}
 
           {/* Main Product Title */}
           <h1
@@ -468,8 +469,10 @@ export function ProductSummary({
                   aria-controls={policyPanelId}
                   onClick={() => setActivePolicy((current) => current === id ? null : id)}
                 >
-                  <Icon size={16} aria-hidden="true" />
-                  <span className={styles.policyLabel}>{label}</span>
+                  <span className={styles.policyLabel}>
+                    <Icon size={14} aria-hidden="true" />
+                    {label}
+                  </span>
                   <span className={styles.policySubtitle}>{sub}</span>
                 </button>
               ))}

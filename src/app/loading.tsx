@@ -1,11 +1,20 @@
+import { Skeleton } from "@/components/ui/skeleton";
+
 export default function Loading() {
   return (
-    <div role="status" className="grid min-h-64 flex-1 place-items-center">
+    <div role="status" className="min-h-80 flex-1">
       <span className="sr-only">Loading page</span>
-      <span
-        aria-hidden="true"
-        className="size-8 rounded-full border-2 border-zinc-200 border-t-red-600 motion-safe:animate-spin"
-      />
+      <div aria-hidden="true" className="mx-auto max-w-3xl space-y-8 px-6 py-14">
+        <div className="space-y-3">
+          <Skeleton className="h-8 w-3/5 max-w-64" />
+          <Skeleton className="h-4 w-4/5" />
+        </div>
+        <div className="space-y-3 rounded-xl border border-zinc-200 p-5 sm:p-8">
+          <Skeleton className="h-5 w-1/3" />
+          <Skeleton className="h-4 w-full" />
+          <Skeleton className="h-4 w-4/5" />
+        </div>
+      </div>
     </div>
   );
 }

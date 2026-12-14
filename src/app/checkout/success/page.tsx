@@ -4,6 +4,7 @@ import React, { useEffect, useState, Suspense } from "react";
 import { useSearchParams } from "next/navigation";
 import Navbar from "@/components/Navbar";
 import SiteFooter from "@/components/SiteFooter";
+import { Skeleton } from "@/components/ui/skeleton";
 import {
   CheckCircle2,
   ArrowRight,
@@ -12,8 +13,8 @@ import {
   Truck,
   PackageCheck,
   Mail,
-  ShoppingBag,
 } from "lucide-react";
+import { CartIcon } from "@/components/ui/cart-icon";
 import Link from "next/link";
 import { useCart } from "@/context/CartContext";
 
@@ -341,7 +342,7 @@ function CheckoutSuccessContent() {
             }}
           >
             <div style={{ display: "flex", alignItems: "center", gap: "6px" }}>
-              <ShoppingBag size={14} style={{ color: "#6b7280" }} />
+              <CartIcon width={14} height={14} style={{ color: "#6b7280" }} />
               <span style={{ fontSize: "12px", color: "#4b5563" }}>
                 {order.items?.length || 1} {(order.items?.length || 1) === 1 ? "item" : "items"} purchased
               </span>
@@ -469,18 +470,18 @@ export default function CheckoutSuccessPage() {
       >
         <Suspense
           fallback={
-            <div
-              style={{
-                display: "flex",
-                alignItems: "center",
-                justifyContent: "center",
-                minHeight: "300px",
-                color: "#71717a",
-                fontSize: "14px",
-                fontWeight: 500,
-              }}
-            >
-              Loading order confirmation...
+            <div role="status" className="w-full max-w-xl">
+              <span className="sr-only">Loading order confirmation</span>
+              <div aria-hidden="true" className="space-y-5 rounded-xl border border-zinc-200 bg-white p-6 sm:p-8">
+                <Skeleton className="mx-auto size-12 rounded-full" />
+                <Skeleton className="mx-auto h-7 w-3/5" />
+                <Skeleton className="mx-auto h-4 w-4/5" />
+                <div className="space-y-3 border-t border-zinc-200 pt-5">
+                  <Skeleton className="h-5 w-32" />
+                  <Skeleton className="h-4 w-3/4" />
+                  <Skeleton className="h-4 w-1/2" />
+                </div>
+              </div>
             </div>
           }
         >

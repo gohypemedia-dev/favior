@@ -4,7 +4,8 @@ import React, { useEffect, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { motion, AnimatePresence } from "framer-motion";
-import { X, Heart, Trash2, ShoppingBag, Check } from "lucide-react";
+import { X, Heart, Trash2, Check } from "lucide-react";
+import { CartIcon } from "@/components/ui/cart-icon";
 import { useWishlist, formatPrice, parseNumericPrice } from "@/context/WishlistContext";
 import { useCart } from "@/context/CartContext";
 
@@ -363,7 +364,7 @@ export function SideWishlistDrawer() {
                             </>
                           ) : (
                             <>
-                              <ShoppingBag style={{ width: "12px", height: "12px" }} />
+                              <CartIcon style={{ width: "12px", height: "12px" }} />
                               ADD
                             </>
                           )}

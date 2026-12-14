@@ -11,6 +11,20 @@
   inset: 0;
 }
 
+.duffleRevealTrack {
+  background: #050505;
+}
+
+.duffleReveal:focus-within {
+  clip-path: none !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .duffleReveal {
+    clip-path: none !important;
+  }
+}
+
 .image {
   object-fit: cover;
   object-position: center;
@@ -38,13 +52,6 @@
   position: absolute;
   z-index: 3;
   border-radius: 12px;
-}
-
-.shakerHotspot {
-  top: 14%;
-  bottom: 16%;
-  left: calc(50% + var(--image-width) * 0.075);
-  width: min(calc(var(--image-width) * 0.2), 48%);
 }
 
 .duffleHotspot {
@@ -123,10 +130,6 @@
 
   .productHotspot {
     --image-width: max(100%, min(142.222vw, 782.222px));
-  }
-
-  .shakerHotspot {
-    left: calc(85% - var(--image-width) * 0.275);
   }
 
   .duffleHotspot {

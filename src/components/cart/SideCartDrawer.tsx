@@ -11,7 +11,6 @@ import {
   Plus,
   Minus,
   Trash2,
-  ShoppingBag,
   ArrowRight,
   ShieldCheck,
   Truck,
@@ -21,6 +20,7 @@ import {
   Tag,
   Gift,
 } from "lucide-react";
+import { CartIcon } from "@/components/ui/cart-icon";
 import { useCart, formatPrice } from "@/context/CartContext";
 
 export function SideCartDrawer() {
@@ -179,7 +179,7 @@ export function SideCartDrawer() {
                 }}
               >
                 <div style={{ display: "flex", alignItems: "center", gap: "10px" }}>
-                  <ShoppingBag style={{ width: "20px", height: "20px", color: "#111111" }} />
+                  <CartIcon style={{ width: "20px", height: "20px", color: "#111111" }} />
                   <h2
                     style={{
                       fontSize: "13px",
@@ -351,7 +351,7 @@ export function SideCartDrawer() {
                       marginBottom: "16px",
                     }}
                   >
-                    <ShoppingBag style={{ width: "32px", height: "32px" }} />
+                    <CartIcon style={{ width: "32px", height: "32px" }} />
                   </div>
                   <h3
                     style={{
