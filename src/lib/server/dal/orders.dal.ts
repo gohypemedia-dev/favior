@@ -1,4 +1,5 @@
 import { db } from "@/lib/db";
+import { CANCELLABLE_ORDER_STATUSES } from "@/lib/order-cancellation";
 
 // ─── Queries ─────────────────────────────────────────────────────────────────
 
@@ -85,11 +86,34 @@ export async function createOrder(data: CreateOrderInput) {
 
 export async function updateOrderStatus(
   id: string,
-  status: "PENDING" | "CONFIRMED" | "PROCESSING" | "SHIPPED" | "DELIVERED" | "CANCELLED" | "RETURNED" | "REFUNDED"
+  status: "PENDING" | "CONFIRMED" | "PROCESSING" | "SHIPPED" | "DELIVERED" | "CANCELLED" | "RETURNED" | "REFUNDED",
+  expectedStatus?: typeof status
 ) {
   return db.order.update({
-    where: { id },
+    where: { id, status: expectedStatus },
     data: { status },
+  });
+}
+
+export async function cancelCustomerOrder(id: string, userId: string) {
+  return db.$transaction(async (tx) => {
+    const updated = await tx.order.updateMany({
+      where: { id, userId, status: { in: [...CANCELLABLE_ORDER_STATUSES] } },
+      data: { status: "CANCELLED" },
+    });
+    const order = await tx.order.findUnique({
+      where: { id, userId },
+      select: { status: true, items: { select: { productId: true, quantity: true } } },
+    });
+    if (updated.count && order) {
+      for (const item of order.items) {
+        await tx.product.update({
+          where: { id: item.productId },
+          data: { quantity: { increment: item.quantity } },
+        });
+      }
+    }
+    return order?.status;
   });
 }
 

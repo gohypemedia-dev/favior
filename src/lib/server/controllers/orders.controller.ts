@@ -2,6 +2,7 @@ import * as ordersDal from "@/lib/server/dal/orders.dal";
 import * as productsDal from "@/lib/server/dal/products.dal";
 import { isShakerCatalogSlug, SHAKER_PRICE, SHAKER_TITLE } from "@/lib/shaker-product";
 import { getFitnessProductDetails } from "@/lib/fitness-product-details";
+import { canCancelOrder } from "@/lib/order-cancellation";
 
 // ─── List ────────────────────────────────────────────────────────────────────
 
@@ -243,7 +244,10 @@ export async function updateOrderStatus(
 ) {
   const existing = await ordersDal.getOrderById(id);
   if (!existing) throw new Error("Order not found");
-  return ordersDal.updateOrderStatus(id, status);
+  if (existing.status === "CANCELLED" && (canCancelOrder(status) || status === "SHIPPED" || status === "DELIVERED")) {
+    throw new Error("A cancelled order cannot be reopened or dispatched.");
+  }
+  return ordersDal.updateOrderStatus(id, status, existing.status);
 }
 
 // ─── Return Order ────────────────────────────────────────────────────────────

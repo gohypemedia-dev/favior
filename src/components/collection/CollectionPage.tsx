@@ -1,8 +1,8 @@
 "use client";
 
 import React, { useState, useMemo, useEffect } from "react";
-import { useRouter, useSearchParams } from "next/navigation";
-import { Truck, ShieldCheck, RefreshCcw, Award } from "lucide-react";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import { Search, Truck, ShieldCheck, RefreshCcw, Award } from "lucide-react";
 import { ProductCard, type Product } from "@/components/ProductCard";
 import { CollectionHeader } from "./CollectionHeader";
 import { CollectionToolbar } from "./CollectionToolbar";
@@ -19,6 +19,8 @@ import type {
   FilterState,
 } from "@/types/collection";
 import { cn } from "@/lib/utils";
+import { searchCatalog } from "@/lib/product-search";
+import styles from "./CollectionPage.module.css";
 
 interface CollectionPageProps {
   initialCollection?: CollectionDetail;
@@ -41,6 +43,7 @@ export function CollectionPage({
   products,
 }: CollectionPageProps) {
   const router = useRouter();
+  const pathname = usePathname();
   const searchParams = useSearchParams();
   const { addToCart } = useCart();
 
@@ -59,6 +62,7 @@ export function CollectionPage({
     );
   }, [searchParams]);
   const [gridCols, setGridCols] = useState<2 | 3 | 4>(4);
+  const [literalQuery, setLiteralQuery] = useState<string | null>(null);
 
   // Quick View Modal
   const [quickViewProduct, setQuickViewProduct] = useState<CatalogItem | null>(
@@ -85,30 +89,27 @@ export function CollectionPage({
   };
 
   const handleFilterUpdate = (updates: Partial<FilterState>) => {
+    if (updates.searchQuery !== undefined) setLiteralQuery(null);
     setFilterState((prev) => ({ ...prev, ...updates }));
   };
 
   const handleResetFilters = () => {
+    setLiteralQuery(null);
     setFilterState(DEFAULT_FILTER_STATE);
+    if (searchParams.has("search")) {
+      const params = new URLSearchParams(searchParams.toString());
+      params.delete("search");
+      const query = params.toString();
+      router.replace(query ? `${pathname}?${query}` : pathname, { scroll: false });
+    }
   };
 
-  const filteredAndSortedProducts = useMemo(() => {
+  const { products: filteredAndSortedProducts, correction } = useMemo(() => {
     let result = products.slice();
 
     // 1. Category Filter
     if (activeCategory !== "all") {
       result = result.filter((item) => item.category === activeCategory);
-    }
-
-    // 2. Search Filter
-    if (filterState.searchQuery.trim()) {
-      const q = filterState.searchQuery.toLowerCase();
-      result = result.filter(
-        (item) =>
-          item.name.toLowerCase().includes(q) ||
-          (item.desc && item.desc.toLowerCase().includes(q)) ||
-          (item.badge && item.badge.toLowerCase().includes(q))
-      );
     }
 
     // 3. In Stock Only
@@ -130,7 +131,12 @@ export function CollectionPage({
       );
     }
 
-    // 6. Sorting
+    const search = searchCatalog(result, filterState.searchQuery, (item) => ({
+      names: [item.name, item.slug, item.category],
+      details: [item.desc, item.badge],
+    }), literalQuery === filterState.searchQuery);
+    result = search.products;
+
     if (filterState.sortBy === "price-asc") {
       result.sort((a, b) => a.numericPrice - b.numericPrice);
     } else if (filterState.sortBy === "price-desc") {
@@ -141,8 +147,8 @@ export function CollectionPage({
       result.sort((a, b) => a.name.localeCompare(b.name));
     }
 
-    return result;
-  }, [activeCategory, filterState, products]);
+    return { products: result, correction: search.correction };
+  }, [activeCategory, filterState, literalQuery, products]);
 
   const handleAddToCart = (product: Product) => {
     addToCart({
@@ -216,20 +222,42 @@ export function CollectionPage({
           boxSizing: "border-box",
         }}
       >
+        {correction && (
+          <div className="mb-5 space-y-1 text-sm" aria-live="polite">
+            {correction.automatic ? (
+              <>
+                <p>Showing results for <strong>{correction.query}</strong></p>
+                <button type="button" className="cursor-pointer underline underline-offset-4" onClick={() => setLiteralQuery(filterState.searchQuery)}>
+                  Search instead for {filterState.searchQuery.trim()}
+                </button>
+              </>
+            ) : (
+              <p>
+                Did you mean{" "}
+                <button type="button" className="cursor-pointer font-semibold underline underline-offset-4" onClick={() => handleFilterUpdate({ searchQuery: correction.query })}>
+                  {correction.query}
+                </button>?
+              </p>
+            )}
+          </div>
+        )}
         {filteredAndSortedProducts.length === 0 ? (
-          <div className="text-center py-20 border border-neutral-200 bg-neutral-50 rounded-2xl p-8 space-y-4">
-            <h3 className="text-2xl font-bold uppercase tracking-tight">No Products Found</h3>
-            <p className="text-[13px] text-neutral-500 font-normal max-w-md mx-auto">
-              We couldn’t find any items matching your active search or filter criteria. Try resetting your filters.
+          <section className={styles.emptyState} aria-labelledby="empty-products-title">
+            <span className={styles.emptyIcon} aria-hidden="true"><Search size={22} /></span>
+            <h3 id="empty-products-title">No products found</h3>
+            <p>
+              {filterState.searchQuery.trim()
+                ? "Try another search term or reset your filters to browse products."
+                : "Reset your filters to see more products."}
             </p>
             <button
               type="button"
               onClick={handleResetFilters}
-              className="inline-block px-6 py-2.5 bg-black text-white text-[11px] font-bold uppercase tracking-[0.14em] hover:bg-neutral-800 transition-colors cursor-pointer rounded-lg"
+              className={styles.resetButton}
             >
               Reset Filters
             </button>
-          </div>
+          </section>
         ) : (
           <div
             className={cn(

@@ -2,6 +2,7 @@
 
 import React, { useState } from "react";
 import Link from "next/link";
+import { canCancelOrder } from "@/lib/order-cancellation";
 import {
   Package,
   Truck,
@@ -12,7 +13,6 @@ import {
   ExternalLink,
   ChevronRight,
   AlertCircle,
-  HelpCircle,
 } from "lucide-react";
 
 type OrderItem = {
@@ -36,14 +36,55 @@ type OrderData = {
   items: OrderItem[];
 };
 
+const orderActionStyle: React.CSSProperties = {
+  flex: 1,
+  textAlign: "center",
+  fontSize: "11px",
+  fontWeight: "bold",
+  textTransform: "uppercase",
+  letterSpacing: "0.05em",
+  padding: "12px",
+  backgroundColor: "#18181b",
+  color: "#fff",
+  textDecoration: "none",
+  display: "flex",
+  alignItems: "center",
+  justifyContent: "center",
+  gap: "6px",
+};
+
 export function OrderListClient({ initialOrders }: { initialOrders: OrderData[] }) {
   const [orders, setOrders] = useState<OrderData[]>(initialOrders);
-  const [trackingOrder, setTrackingOrder] = useState<OrderData | null>(null);
   const [returningOrder, setReturningOrder] = useState<OrderData | null>(null);
   const [returnReason, setReturnReason] = useState("Size / Fit issue");
   const [returnNote, setReturnNote] = useState("");
   const [isSubmittingReturn, setIsSubmittingReturn] = useState(false);
   const [returnSuccessMsg, setReturnSuccessMsg] = useState<string | null>(null);
+  const [cancellingOrderId, setCancellingOrderId] = useState<string | null>(null);
+  const [cancellationError, setCancellationError] = useState<{ orderId: string; message: string } | null>(null);
+
+  const handleCancelOrder = async (orderId: string) => {
+    if (cancellingOrderId || !window.confirm("Cancel this order?")) return;
+
+    setCancellingOrderId(orderId);
+    setCancellationError(null);
+    try {
+      const response = await fetch(`/api/orders/${orderId}/cancel`, { method: "POST" });
+      const result = await response.json();
+      if (result.status) {
+        setOrders((current) => current.map((order) =>
+          order.id === orderId ? { ...order, status: result.status } : order
+        ));
+      }
+      if (!response.ok) {
+        setCancellationError({ orderId, message: result.error });
+      }
+    } catch {
+      setCancellationError({ orderId, message: "Could not reach the store. Please try again." });
+    } finally {
+      setCancellingOrderId(null);
+    }
+  };
 
   // Check if eligible for 7-day return
   const isEligibleForReturn = (order: OrderData) => {
@@ -88,37 +129,6 @@ export function OrderListClient({ initialOrders }: { initialOrders: OrderData[] 
     } finally {
       setIsSubmittingReturn(false);
     }
-  };
-
-  const getTimelineSteps = (status: string) => {
-    const s = status.toUpperCase();
-    const isReturned = s === "RETURNED" || s === "REFUNDED";
-    const isCancelled = s === "CANCELLED";
-
-    if (isReturned) {
-      return [
-        { label: "Order Placed", done: true },
-        { label: "Delivered", done: true },
-        { label: "Return Initiated", done: true, current: true, color: "#e11d48" },
-        { label: "Refund / Exchange", done: false },
-      ];
-    }
-
-    if (isCancelled) {
-      return [
-        { label: "Order Placed", done: true },
-        { label: "Cancelled", done: true, current: true, color: "#dc2626" },
-      ];
-    }
-
-    const steps = [
-      { label: "Confirmed", done: ["CONFIRMED", "PROCESSING", "SHIPPED", "DELIVERED"].includes(s) },
-      { label: "Processing", done: ["PROCESSING", "SHIPPED", "DELIVERED"].includes(s) },
-      { label: "In Transit", done: ["SHIPPED", "DELIVERED"].includes(s) },
-      { label: "Delivered", done: s === "DELIVERED" },
-    ];
-
-    return steps;
   };
 
   return (
@@ -310,6 +320,15 @@ export function OrderListClient({ initialOrders }: { initialOrders: OrderData[] 
                 )}
               </div>
 
+              {(order.status === "SHIPPED" || isDelivered) && (
+                <p className="mb-4 text-sm text-zinc-700">
+                  Need to cancel after dispatch? <Link href="/contact" className="font-semibold underline">Contact customer care</Link>.
+                </p>
+              )}
+              {cancellationError?.orderId === order.id && (
+                <p role="alert" className="mb-4 text-sm text-red-700">{cancellationError.message}</p>
+              )}
+
               {/* 7-Day Return Policy Badge for Delivered Orders */}
               {isDelivered && (
                 <div
@@ -385,9 +404,8 @@ export function OrderListClient({ initialOrders }: { initialOrders: OrderData[] 
                   borderTop: "1px solid #f4f4f5",
                 }}
               >
-                <button
-                  type="button"
-                  onClick={() => setTrackingOrder(order)}
+                <Link
+                  href={`/profile/orders/${order.id}/track`}
                   style={{
                     flex: 1,
                     fontSize: "11px",
@@ -403,239 +421,42 @@ export function OrderListClient({ initialOrders }: { initialOrders: OrderData[] 
                     alignItems: "center",
                     justifyContent: "center",
                     gap: "6px",
+                    textDecoration: "none",
                     transition: "all 0.15s ease",
                   }}
                 >
                   <Truck size={14} />
                   Track Order
-                </button>
-
-                <Link
-                  href={`/product/${order.items[0]?.product.slug || order.items[0]?.product.id}`}
-                  style={{
-                    flex: 1,
-                    textAlign: "center",
-                    fontSize: "11px",
-                    fontWeight: "bold",
-                    textTransform: "uppercase",
-                    letterSpacing: "0.05em",
-                    padding: "12px",
-                    backgroundColor: "#18181b",
-                    color: "#fff",
-                    textDecoration: "none",
-                    display: "flex",
-                    alignItems: "center",
-                    justifyContent: "center",
-                    gap: "6px",
-                  }}
-                >
-                  Buy Again
                 </Link>
+
+                {canCancelOrder(order.status) ? (
+                  <button
+                    type="button"
+                    disabled={cancellingOrderId !== null}
+                    onClick={() => handleCancelOrder(order.id)}
+                    style={{
+                      ...orderActionStyle,
+                      backgroundColor: "#b91c1c",
+                      border: "1px solid #b91c1c",
+                      cursor: cancellingOrderId === null ? "pointer" : "not-allowed",
+                      opacity: cancellingOrderId === null ? 1 : 0.6,
+                    }}
+                  >
+                    {cancellingOrderId === order.id ? "Cancelling…" : "Cancel Order"}
+                  </button>
+                ) : (
+                  <Link
+                    href={`/product/${order.items[0]?.product.slug || order.items[0]?.product.id}`}
+                    style={orderActionStyle}
+                  >
+                    Buy Again
+                  </Link>
+                )}
               </div>
             </div>
           );
         })}
       </div>
-
-      {/* TRACK ORDER MODAL */}
-      {trackingOrder && (
-        <div
-          style={{
-            position: "fixed",
-            inset: 0,
-            backgroundColor: "rgba(0, 0, 0, 0.6)",
-            zIndex: 9999,
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "center",
-            padding: "16px",
-            backdropFilter: "blur(4px)",
-          }}
-          onClick={() => setTrackingOrder(null)}
-        >
-          <div
-            style={{
-              backgroundColor: "#ffffff",
-              borderRadius: "8px",
-              maxWidth: "520px",
-              width: "100%",
-              padding: "28px",
-              boxShadow: "0 25px 50px -12px rgba(0, 0, 0, 0.25)",
-              position: "relative",
-            }}
-            onClick={(e) => e.stopPropagation()}
-          >
-            {/* Modal Header */}
-            <div
-              style={{
-                display: "flex",
-                justifyContent: "space-between",
-                alignItems: "center",
-                borderBottom: "1px solid #f4f4f5",
-                paddingBottom: "16px",
-                marginBottom: "20px",
-              }}
-            >
-              <div>
-                <h3
-                  style={{
-                    margin: 0,
-                    fontSize: "16px",
-                    fontWeight: 700,
-                    textTransform: "uppercase",
-                    letterSpacing: "0.05em",
-                    color: "#18181b",
-                    display: "flex",
-                    alignItems: "center",
-                    gap: "8px",
-                  }}
-                >
-                  <Truck size={18} /> Order Tracking
-                </h3>
-                <p style={{ margin: "4px 0 0 0", fontSize: "12px", color: "#71717a" }}>
-                  Tracking ID: FAV-TRK-{trackingOrder.id.slice(-8).toUpperCase()}
-                </p>
-              </div>
-              <button
-                type="button"
-                onClick={() => setTrackingOrder(null)}
-                style={{
-                  background: "none",
-                  border: "none",
-                  cursor: "pointer",
-                  color: "#71717a",
-                  padding: "4px",
-                }}
-              >
-                <X size={20} />
-              </button>
-            </div>
-
-            {/* Tracking Status Card */}
-            <div
-              style={{
-                backgroundColor: "#fafafa",
-                border: "1px solid #e4e4e7",
-                borderRadius: "6px",
-                padding: "16px",
-                marginBottom: "24px",
-              }}
-            >
-              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-                <div>
-                  <span style={{ fontSize: "11px", color: "#71717a", textTransform: "uppercase" }}>Current Status</span>
-                  <p style={{ margin: "2px 0 0 0", fontSize: "15px", fontWeight: 700, color: "#18181b" }}>
-                    {trackingOrder.status === "DELIVERED"
-                      ? "Delivered Successfully"
-                      : trackingOrder.status === "SHIPPED"
-                      ? "In Transit (Out for Delivery)"
-                      : trackingOrder.status === "CONFIRMED"
-                      ? "Order Confirmed & Packing"
-                      : trackingOrder.status === "RETURNED"
-                      ? "Return Pickup Scheduled"
-                      : "Order Received (Pending Verification)"}
-                  </p>
-                </div>
-                <span
-                  style={{
-                    fontSize: "11px",
-                    fontWeight: 700,
-                    textTransform: "uppercase",
-                    letterSpacing: "0.08em",
-                    padding: "4px 10px",
-                    borderRadius: "4px",
-                    backgroundColor: trackingOrder.status === "DELIVERED" ? "#ecfdf5" : "#eff6ff",
-                    color: trackingOrder.status === "DELIVERED" ? "#047857" : "#1d4ed8",
-                  }}
-                >
-                  {trackingOrder.status}
-                </span>
-              </div>
-            </div>
-
-            {/* Progress Stepper */}
-            <div style={{ marginBottom: "28px" }}>
-              <div style={{ display: "flex", justifyContent: "space-between", position: "relative" }}>
-                {getTimelineSteps(trackingOrder.status).map((step, idx, arr) => (
-                  <div
-                    key={step.label}
-                    style={{
-                      display: "flex",
-                      flexDirection: "column",
-                      alignItems: "center",
-                      textAlign: "center",
-                      flex: 1,
-                      position: "relative",
-                      zIndex: 1,
-                    }}
-                  >
-                    <div
-                      style={{
-                        width: "30px",
-                        height: "30px",
-                        borderRadius: "50%",
-                        backgroundColor: step.done ? "#18181b" : "#f4f4f5",
-                        border: step.done ? "2px solid #18181b" : "2px solid #e4e4e7",
-                        color: step.done ? "#ffffff" : "#a1a1aa",
-                        display: "flex",
-                        alignItems: "center",
-                        justifyContent: "center",
-                        fontSize: "12px",
-                        fontWeight: 700,
-                        marginBottom: "8px",
-                      }}
-                    >
-                      {step.done ? <CheckCircle2 size={16} /> : idx + 1}
-                    </div>
-                    <span
-                      style={{
-                        fontSize: "11px",
-                        fontWeight: step.done ? 700 : 500,
-                        color: step.done ? "#18181b" : "#71717a",
-                        textTransform: "uppercase",
-                        letterSpacing: "0.05em",
-                      }}
-                    >
-                      {step.label}
-                    </span>
-                  </div>
-                ))}
-              </div>
-            </div>
-
-            {/* Destination Address */}
-            <div style={{ borderTop: "1px solid #f4f4f5", paddingTop: "16px", fontSize: "12px", color: "#52525b" }}>
-              <p style={{ margin: "0 0 4px 0", fontWeight: 700, color: "#18181b", textTransform: "uppercase", fontSize: "11px" }}>
-                Delivery Destination:
-              </p>
-              <p style={{ margin: 0, lineHeight: "1.5" }}>
-                {trackingOrder.shippingAddress?.replace(/\[[^\]]+\]/g, "").trim() || "Customer Address"}
-              </p>
-            </div>
-
-            <button
-              type="button"
-              onClick={() => setTrackingOrder(null)}
-              style={{
-                width: "100%",
-                marginTop: "20px",
-                backgroundColor: "#18181b",
-                color: "#ffffff",
-                padding: "12px",
-                fontSize: "11px",
-                fontWeight: 700,
-                textTransform: "uppercase",
-                letterSpacing: "0.08em",
-                border: "none",
-                borderRadius: "4px",
-                cursor: "pointer",
-              }}
-            >
-              Close Tracking Details
-            </button>
-          </div>
-        </div>
-      )}
 
       {/* 7-DAY RETURN REQUEST MODAL */}
       {returningOrder && (

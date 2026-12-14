@@ -1,4 +1,5 @@
 import { db } from "@/lib/db";
+import { searchCatalog } from "@/lib/product-search";
 
 // ─── Queries ─────────────────────────────────────────────────────────────────
 
@@ -79,14 +80,18 @@ export async function searchProducts(query: string) {
   const searchTerm = query.trim();
   if (!searchTerm) return [];
 
-  return db.product.findMany({
-    where: {
-      OR: [
-        { name: { contains: searchTerm, mode: "insensitive" } },
-        { description: { contains: searchTerm, mode: "insensitive" } },
-        { category: { title: { contains: searchTerm, mode: "insensitive" } } },
-      ],
-    },
+  const candidates = await db.product.findMany({
+    select: { id: true, name: true, slug: true, description: true, category: { select: { title: true, slug: true } } },
+    orderBy: { createdAt: "desc" },
+  });
+  const { products: matches } = searchCatalog(candidates, searchTerm, (product) => ({
+    names: [product.name, product.slug, product.category.title, product.category.slug],
+    details: [product.description],
+  }));
+  if (!matches.length) return [];
+
+  const products = await db.product.findMany({
+    where: { id: { in: matches.map(({ id }) => id) } },
     include: {
       colors: true,
       features: true,
@@ -95,8 +100,9 @@ export async function searchProducts(query: string) {
       category: { select: { id: true, title: true, slug: true } },
       dealOfTheDay: true,
     },
-    orderBy: { createdAt: "desc" },
   });
+  const productsById = new Map(products.map((product) => [product.id, product]));
+  return matches.flatMap(({ id }) => productsById.get(id) ?? []);
 }
 
 export async function getRelatedProducts(categoryId: string, excludeProductId: string, limit = 4) {
