@@ -1,62 +1,12 @@
 "use client";
 
 import React, { useState } from "react";
+import Link from "next/link";
 import AnnouncementBar from "@/components/AnnouncementBar";
 import Navbar from "@/components/Navbar";
 import SiteFooter from "@/components/SiteFooter";
+import { faqCategories, faqs } from "@/lib/faq";
 import { Plus, Minus, Search, ChevronRight } from "lucide-react";
-
-const faqCategories = [
-  "All",
-  "Orders & Shipping",
-  "Returns & Exchanges",
-  "Product & Sizing",
-  "Account & Payment"
-];
-
-const faqs = [
-  {
-    category: "Orders & Shipping",
-    q: "How long does shipping take?",
-    a: "Estimated delivery within India is 2–5 business days for metro cities, 4–7 business days for other cities, and 5–10 business days for remote locations. Timelines may vary by delivery location and courier partner."
-  },
-  {
-    category: "Orders & Shipping",
-    q: "How can I track my order?",
-    a: "Once your order is dispatched, you will receive a tracking link through your registered email or mobile number."
-  },
-  {
-    category: "Orders & Shipping",
-    q: "Do you ship internationally?",
-    a: "Yes, we ship to most countries worldwide. International shipping rates and delivery times will be calculated at checkout based on your location."
-  },
-  {
-    category: "Returns & Exchanges",
-    q: "What is your return policy?",
-    a: "We offer a 7-day hassle-free return or exchange on all unused items in their original packaging. Please ensure tags are intact. Contact our support team to initiate a return."
-  },
-  {
-    category: "Returns & Exchanges",
-    q: "How do I start a return or exchange?",
-    a: "To start a return or exchange, navigate to our Returns Portal, enter your order number and email address, and follow the instructions to generate a shipping label."
-  },
-  {
-    category: "Product & Sizing",
-    q: "How do I choose the right size?",
-    a: "We provide detailed sizing charts on every product page. We recommend taking your measurements and comparing them to our size guide for the best fit."
-  },
-  {
-    category: "Product & Sizing",
-    q: "What materials are your products made from?",
-    a: "Our products are crafted using premium materials, including heavy-duty cotton-elastic blends for accessories and specialized performance fabrics for apparel. Specific material compositions are listed on each product page."
-  },
-  {
-    id: "payment-methods",
-    category: "Account & Payment",
-    q: "What payment methods do you accept?",
-    a: "We accept all major credit and debit cards, UPI, Net Banking, and select digital wallets. All transactions are securely encrypted."
-  }
-];
 
 export default function FaqPage() {
   const [activeCategory, setActiveCategory] = useState("All");
@@ -317,6 +267,9 @@ export default function FaqPage() {
                     >
                       <p style={{ color: '#4b5563', lineHeight: 1.6, margin: 0, fontSize: '0.95rem' }}>
                         {faq.a}
+                        {faq.link && (
+                          <>{" "}<Link className="font-medium underline" href={faq.link.href} tabIndex={isOpen ? undefined : -1}>{faq.link.label}</Link></>
+                        )}
                       </p>
                     </div>
                   </div>

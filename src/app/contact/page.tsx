@@ -23,9 +23,11 @@ export default function ContactPage() {
               <h1 style={{ margin: "0 0 1rem 0", fontSize: "clamp(2.5rem, 5vw, 3.5rem)", fontWeight: 800, textTransform: "uppercase", letterSpacing: "-0.02em" }}>
                 Contact Us
               </h1>
+              <h2 className="mb-2 text-lg font-semibold">We’re Here to Help</h2>
               <p style={{ margin: 0, color: "#52525b", fontSize: "1.125rem", lineHeight: 1.6 }}>
-                Questions about our products? Need help with an order? We're here to assist you. Fill out the form or reach out directly via email.
+                Have a question about our products, an existing order or anything else? Fill out the form or email our support team.
               </p>
+              <p className="mt-3 leading-relaxed text-zinc-600">We believe great customer experiences go beyond great products.</p>
             </div>
 
             <div style={{ display: "flex", flexDirection: "column", gap: "1.5rem" }}>
@@ -36,6 +38,11 @@ export default function ContactPage() {
                 <a href="mailto:support@favior.com" style={{ color: "#52525b", textDecoration: "none" }}>
                   support@favior.com
                 </a>
+              </div>
+
+              <div>
+                <h3 className="mb-1 text-sm font-bold uppercase tracking-wide">Business Information</h3>
+                <p className="text-zinc-600">Brand: FAVIOR</p>
               </div>
               
               <div>
@@ -49,12 +56,20 @@ export default function ContactPage() {
               
               <div>
                 <h3 style={{ margin: "0 0 0.25rem 0", fontSize: "0.875rem", fontWeight: 700, textTransform: "uppercase", letterSpacing: "0.05em", color: "#18181b" }}>
-                  Business Hours
+                  Customer Support Hours
                 </h3>
                 <p style={{ margin: 0, color: "#52525b", lineHeight: 1.5 }}>
-                  Monday - Friday <br />
-                  9:00 AM - 6:00 PM (EST)
+                  Monday–Saturday, 10:00 AM–6:00 PM (IST)
                 </p>
+                <p className="mt-2 text-zinc-600">Responses may take longer on Sundays and public holidays.</p>
+              </div>
+
+              <div>
+                <h3 className="mb-1 text-sm font-bold uppercase tracking-wide">For Order-Related Queries</h3>
+                <p className="leading-relaxed text-zinc-600">
+                  Please share your order ID, registered mobile number and a brief description of your concern so we can help faster.
+                </p>
+                <p className="mt-2 text-zinc-600">We aim to respond within 24–48 business hours.</p>
               </div>
             </div>
           </div>

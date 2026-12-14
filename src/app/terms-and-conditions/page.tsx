@@ -9,31 +9,86 @@ export const metadata: Metadata = {
 
 const terms = [
   {
-    id: "accounts-and-orders",
-    title: "Accounts and orders",
+    id: "store-use",
+    title: "Website Usage",
     content: (
-      <p>Provide accurate contact and delivery details and keep your sign-in credentials secure. Orders depend on product availability and delivery serviceability. If we cannot fulfil an order, we will contact you using the details you provided.</p>
+      <>
+        <ul className="list-disc space-y-2 pl-5">
+          <li>Provide accurate and complete information when placing an order, including your contact and delivery details.</li>
+          <li>Use the website lawfully, keep your sign-in credentials secure and refrain from misuse or unauthorised access.</li>
+          <li>FAVIOR may restrict access in cases of misuse or fraudulent activity.</li>
+        </ul>
+        <p>See our <Link href="/privacy-policy">Privacy Policy</Link> for information about how we handle personal data.</p>
+      </>
     ),
   },
   {
     id: "prices-and-payment",
-    title: "Prices, offers and payment",
+    title: "Products and Pricing",
     content: (
-      <p>Prices are shown in Indian rupees. Review the items, any applied discount, delivery charges and order total at checkout before placing your order. Offers may have eligibility requirements. The available payment method is shown at checkout. For Cash on Delivery orders, pay the amount due when the order arrives.</p>
+      <ul className="list-disc space-y-2 pl-5">
+        <li>Product images are intended to represent the actual products. Colours may vary slightly depending on screen settings.</li>
+        <li>Product specifications, availability and prices may change from time to time.</li>
+        <li>Prices are displayed in Indian rupees (INR). Checkout indicates how applicable taxes are included or charged and displays delivery charges, applied discounts and the order total.</li>
+        <li>Offers may have eligibility requirements.</li>
+      </ul>
+    ),
+  },
+  {
+    id: "accounts-and-orders",
+    title: "Orders and Payments",
+    content: (
+      <ul className="list-disc space-y-2 pl-5">
+        <li>Orders are subject to product availability, delivery serviceability and successful payment confirmation where advance payment applies. For Cash on Delivery orders, payment is due when the order arrives.</li>
+        <li>Dispatch depends on stock availability and completion of any required transaction verification, even after an order is confirmed.</li>
+        <li>Subject to applicable law, FAVIOR may cancel orders due to pricing errors, suspected fraud or stock unavailability.</li>
+        <li>We will inform customers of relevant cancellations and eligible refunds using the contact details provided.</li>
+      </ul>
     ),
   },
   {
     id: "shipping-and-returns",
-    title: "Shipping, exchanges and returns",
+    title: "Shipping and Delivery",
     content: (
-      <p>See <Link href="/shipping">Shipping &amp; Delivery</Link> for delivery information and <Link href="/returns">Exchange &amp; Returns</Link> for eligibility and instructions. These terms do not limit your rights under applicable consumer protection law.</p>
+      <p>Orders are governed by the <Link href="/shipping">Shipping &amp; Delivery Policy</Link> published on our website.</p>
     ),
   },
   {
-    id: "store-use",
-    title: "Use of the store",
+    id: "returns-and-refunds",
+    title: "Returns and Refunds",
     content: (
-      <p>Use the site lawfully. Do not submit false information, interfere with the store or access another customer’s account without permission. Read our <Link href="/privacy-policy">Privacy Policy</Link> to understand how we handle personal information.</p>
+      <p>Returns, exchanges and refunds are governed by our <Link href="/returns">Exchange &amp; Returns Policy</Link>.</p>
+    ),
+  },
+  {
+    id: "intellectual-property",
+    title: "Intellectual Property",
+    content: (
+      <>
+        <p>Website content, including logos, product images, graphics, text, branding and designs, belongs to FAVIOR or its respective licensors.</p>
+        <p>Unauthorised copying, reproduction, distribution or commercial use is prohibited.</p>
+      </>
+    ),
+  },
+  {
+    id: "limitation-of-liability",
+    title: "Limitation of Liability",
+    content: (
+      <p>FAVIOR takes reasonable steps to maintain website accuracy and service reliability. Any consumer rights or liabilities that cannot be excluded under applicable law remain in effect.</p>
+    ),
+  },
+  {
+    id: "changes-to-terms",
+    title: "Changes to Terms",
+    content: (
+      <p>FAVIOR may update these Terms and Conditions from time to time. Updated terms will be published on this page.</p>
+    ),
+  },
+  {
+    id: "governing-law",
+    title: "Governing Law",
+    content: (
+      <p>These Terms and Conditions are governed by the laws of India, subject to applicable consumer protection and other relevant laws.</p>
     ),
   },
   {
@@ -49,7 +104,7 @@ export default function TermsAndConditionsPage() {
   return (
     <StorePolicyPage
       title="Terms & Conditions"
-      intro="These terms apply when you use the FAVIOR online store or place an order."
+      intro="Welcome to FAVIOR. By accessing or using our website, you agree to these Terms and Conditions."
       contents={terms}
     >
       {terms.map(({ id, title, content }) => (

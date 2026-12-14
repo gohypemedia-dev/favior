@@ -74,7 +74,7 @@ export function OrderListClient({ initialOrders }: { initialOrders: OrderData[] 
             o.id === returningOrder.id ? { ...o, status: "RETURNED" } : o
           )
         );
-        setReturnSuccessMsg("Return request submitted successfully! A pickup will be scheduled within 24-48 hours.");
+        setReturnSuccessMsg("Return request submitted. Our support team will review it and guide you through the next steps.");
         setTimeout(() => {
           setReturnSuccessMsg(null);
           setReturningOrder(null);

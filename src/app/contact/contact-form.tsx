@@ -54,7 +54,7 @@ export function ContactForm() {
           Message Sent Successfully
         </h3>
         <p style={{ margin: 0, color: "#52525b", fontSize: "0.95rem", maxWidth: "400px", lineHeight: 1.6 }}>
-          Thank you for contacting Favior. Your reference ID is <strong>{submittedTicket}</strong>. Our support team will reply within 24 hours.
+          Thank you for contacting Favior. Your reference ID is <strong>{submittedTicket}</strong>. We aim to respond within 24–48 business hours.
         </p>
         <button
           type="button"

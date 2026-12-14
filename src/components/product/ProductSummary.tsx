@@ -46,7 +46,7 @@ export function ProductSummary({
   const hasDiscount = currentPrice > 0 && mrp > currentPrice;
   const discountPercent = hasDiscount ? Math.round(((mrp - currentPrice) / mrp) * 100) : 0;
   const displayedPrice = product.price.trim();
-  const shippingNotice = product.shippingNotice ?? "INCL. OF ALL TAXES • FREE SHIPPING ABOVE ₹1,999";
+  const shippingNotice = product.shippingNotice ?? `INCL. OF ALL TAXES • FREE DOMESTIC SHIPPING ON ORDERS OF ${formatPrice(freeShippingThreshold)} OR MORE`;
 
   const isOutOfStock =
     product.inStock === false ||
@@ -125,7 +125,7 @@ export function ProductSummary({
       icon: RefreshCcw,
       label: "Returns & exchange",
       sub: "Eligibility and help",
-      text: "If your item arrives damaged or defective, email returns@favior.com with your order number and what happened. For a return, keep the item unused and unwashed, with its original tags and packaging.",
+      text: "Eligible products can be returned within 7 days of delivery. Keep the item unused and undamaged with its original packaging, tags and accessories. For a damaged, defective or incorrect item, email returns@favior.com within 48 hours of delivery.",
       href: "/returns",
       link: "Exchange & returns policy",
     },

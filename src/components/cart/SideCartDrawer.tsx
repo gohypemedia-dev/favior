@@ -242,7 +242,7 @@ export function SideCartDrawer() {
                         fontWeight: 600,
                       }}
                     >
-                      <CheckCircle2 style={{ width: "14px", height: "14px" }} /> You qualify for FREE Express Shipping! 🎉
+                      <CheckCircle2 style={{ width: "14px", height: "14px" }} /> You qualify for free shipping!
                     </span>
                   ) : (
                     <span style={{ color: "#444444" }}>

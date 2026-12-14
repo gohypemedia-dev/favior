@@ -14,6 +14,7 @@ export default function ShakerBanner({ href, name, price }: { href: string; name
   const copyInView = useInView(copy, { amount: 0.2, once: true });
   const mediaInView = useInView(media, { once: true });
   const [imageLoaded, setImageLoaded] = useState(false);
+  const [useFallbackImage, setUseFallbackImage] = useState(false);
   const revealImage = mediaInView && imageLoaded;
 
   return (
@@ -47,13 +48,19 @@ export default function ShakerBanner({ href, name, price }: { href: string; name
             transition={{ duration: 1.15, ease: [0.4, 0, 0.2, 1] }}
           >
             <Image
-              src="/shaker-hero-gym.webp"
+              src={useFallbackImage ? "/shaker-hero-banner.jpg" : "/shaker-hero-gym.webp"}
               alt="FAVIOR Premium Gym Shaker on a workout bench"
               fill
               unoptimized
+              loading="eager"
+              fetchPriority="low"
               sizes="(min-width: 768px) 50vw, 100vw"
               className={styles.image}
               onLoad={() => setImageLoaded(true)}
+              onError={() => {
+                if (useFallbackImage) setImageLoaded(true);
+                else setUseFallbackImage(true);
+              }}
             />
           </motion.div>
         </Link>

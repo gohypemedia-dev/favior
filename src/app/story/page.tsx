@@ -1,12 +1,19 @@
 import React from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { PencilRuler } from "lucide-react";
+import { Dumbbell, HeartHandshake, PencilRuler, ShieldCheck } from "lucide-react";
 import Navbar from "@/components/Navbar";
 import SiteFooter from "@/components/SiteFooter";
 import { db } from "@/lib/db";
 
 export const dynamic = "force-dynamic";
+
+const philosophy = [
+  { title: "Quality First", description: "We focus on product quality, functionality and durability.", icon: ShieldCheck },
+  { title: "Designed for Everyday Performance", description: "Products that fit naturally into your training and daily lifestyle.", icon: Dumbbell },
+  { title: "Simplicity Meets Style", description: "Clean aesthetics, thoughtful details and premium presentation.", icon: PencilRuler },
+  { title: "Customer First", description: "We aim to deliver a reliable and satisfying shopping experience.", icon: HeartHandshake },
+];
 
 export default async function StoryPage() {
   const dbProducts = await db.product.findMany({
@@ -44,13 +51,13 @@ export default async function StoryPage() {
           
           <div style={{ maxWidth: "56rem", margin: "0 auto", display: "flex", flexDirection: "column", gap: "1.5rem" }}>
             <h1 style={{ margin: 0, fontSize: "clamp(2.5rem, 5vw + 1rem, 4.5rem)", fontWeight: 800, textTransform: "uppercase", lineHeight: 1 }}>
-              Crafted for <br style={{ display: "block" }} />
+              FAVIOR <br style={{ display: "block" }} />
               <span className="text-transparent bg-clip-text bg-gradient-to-r from-zinc-800 to-zinc-500">
-                The Dedicated
+                Built for Those Who Push Further
               </span>
             </h1>
             <p style={{ maxWidth: "42rem", margin: "0 auto", fontSize: "clamp(1rem, 2vw + 0.5rem, 1.25rem)", color: "#52525b", lineHeight: 1.6 }}>
-              Favior isn't just about premium gym accessories. It's a testament to the relentless pursuit of excellence, born out of a simple need for gear that works as hard as you do.
+              At FAVIOR, we believe fitness is a mindset, a commitment and a lifestyle.
             </p>
           </div>
         </section>
@@ -94,22 +101,25 @@ export default async function StoryPage() {
               flexDirection: "column", 
               gap: "1.5rem" 
             }}>
-              <h2 style={{ margin: 0, fontSize: "min(3rem, 6.7cqi)", whiteSpace: "nowrap", fontWeight: 700, textTransform: "uppercase", letterSpacing: "-0.02em" }}>
-                Born From Frustration
+              <h2 style={{ margin: 0, fontSize: "min(3rem, 6.7cqi)", fontWeight: 700, textTransform: "uppercase", letterSpacing: "-0.02em" }}>
+                Our Story
               </h2>
               <div style={{ display: "flex", flexDirection: "column", gap: "1rem", color: "#52525b", fontSize: "clamp(1rem, 1.5vw, 1.125rem)", lineHeight: 1.6 }}>
                 <p style={{ margin: 0 }}>
-                  It started with a cracked shaker and a torn wrist wrap. Like many of you, we were tired of replacing our gym essentials every few months. The market was flooded with cheap, unreliable products that couldn't withstand the rigors of serious training.
+                  We created FAVIOR with a simple vision to bring together functionality, quality and modern design through premium fitness essentials.
                 </p>
                 <p style={{ margin: 0 }}>
-                  So, we decided to change that. We spent over a year sourcing the best materials, testing countless prototypes, and working with professional athletes to create the ultimate training tools.
+                  From everyday hydration to training accessories, every product is designed to complement your active lifestyle.
+                </p>
+                <p style={{ margin: 0 }}>
+                  We believe fitness products should perform well, look good, feel premium and fit into your everyday routine.
                 </p>
               </div>
             </div>
           </div>
         </section>
 
-        {/* Our Mission (Dark Section) */}
+        {/* Our Philosophy */}
         <section style={{ 
           marginTop: "2rem", 
           backgroundColor: "#000", 
@@ -123,11 +133,8 @@ export default async function StoryPage() {
           
           <div style={{ maxWidth: "56rem", margin: "0 auto", textAlign: "center", position: "relative", zIndex: 10, display: "flex", flexDirection: "column", gap: "2rem" }}>
             <h2 style={{ margin: 0, fontSize: "clamp(2rem, 4vw, 3.5rem)", fontWeight: 700, textTransform: "uppercase", letterSpacing: "-0.02em" }}>
-              Our Mission
+              Our Philosophy
             </h2>
-            <p style={{ margin: 0, fontSize: "clamp(1.125rem, 2vw, 1.5rem)", color: "#d4d4d8", lineHeight: 1.5, fontWeight: 300 }}>
-              To engineer uncompromising, premium training equipment that empowers athletes to push beyond their limits
-            </p>
             
             <div style={{ 
               display: "flex", 
@@ -136,36 +143,15 @@ export default async function StoryPage() {
               paddingTop: "2rem", 
               justifyContent: "center" 
             }}>
-              {/* Mission Item 1 */}
-              <div style={{ flex: "1 1 250px", minWidth: 0, display: "flex", flexDirection: "column", gap: "1rem", alignItems: "center", textAlign: "center" }}>
-                <div style={{ width: "3rem", height: "3rem", borderRadius: "9999px", backgroundColor: "#27272a", display: "flex", alignItems: "center", justifyContent: "center" }}>
-                  <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" style={{ width: "1.5rem", height: "1.5rem" }}>
-                    <path strokeLinecap="round" strokeLinejoin="round" d="M11.412 15.655 9.75 21.75l3.745-4.012M9.257 13.5H3.75l2.659-2.849m2.048-2.194L14.25 2.25 12 10.5h8.25l-4.707 5.043M8.457 8.457 3 3m5.457 5.457 7.086 7.086m0 0L21 21" />
-                  </svg>
+              {philosophy.map(({ title, description, icon: Icon }) => (
+                <div key={title} className="flex min-w-0 flex-[1_1_250px] flex-col items-center gap-4 text-center">
+                  <div className="grid size-12 place-items-center rounded-full bg-zinc-800">
+                    <Icon aria-hidden="true" className="size-6" strokeWidth={1.5} />
+                  </div>
+                  <h3 className="text-lg font-bold">{title}</h3>
+                  <p className="text-sm leading-relaxed text-zinc-400">{description}</p>
                 </div>
-                <h3 style={{ fontWeight: 700, fontSize: "1.125rem", margin: 0 }}>Performance</h3>
-                <p style={{ color: "#a1a1aa", fontSize: "0.875rem", margin: 0, lineHeight: 1.5 }}>Engineered for maximum utility and durability in high-intensity environments.</p>
-              </div>
-              
-              {/* Mission Item 2 */}
-              <div style={{ flex: "1 1 250px", minWidth: 0, display: "flex", flexDirection: "column", gap: "1rem", alignItems: "center", textAlign: "center" }}>
-                <div aria-hidden="true" style={{ width: "3rem", height: "3rem", borderRadius: "9999px", backgroundColor: "#27272a", display: "flex", alignItems: "center", justifyContent: "center" }}>
-                  <PencilRuler strokeWidth={1.5} style={{ width: "1.5rem", height: "1.5rem" }} />
-                </div>
-                <h3 style={{ fontWeight: 700, fontSize: "1.125rem", margin: 0 }}>Design</h3>
-                <p style={{ color: "#a1a1aa", fontSize: "0.875rem", margin: 0, lineHeight: 1.5 }}>Minimalist, aesthetic, and functional. We believe your gear should look as good as it performs.</p>
-              </div>
-              
-              {/* Mission Item 3 */}
-              <div style={{ flex: "1 1 250px", minWidth: 0, display: "flex", flexDirection: "column", gap: "1rem", alignItems: "center", textAlign: "center" }}>
-                <div style={{ width: "3rem", height: "3rem", borderRadius: "9999px", backgroundColor: "#27272a", display: "flex", alignItems: "center", justifyContent: "center" }}>
-                  <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" style={{ width: "1.5rem", height: "1.5rem" }}>
-                    <path strokeLinecap="round" strokeLinejoin="round" d="M12 21v-8.25M15.75 21v-8.25M8.25 21v-8.25M3 9l9-6 9 6m-1.5 12V10.332A48.36 48.36 0 0 0 12 9.75c-2.551 0-5.056.2-7.5.582V21M3 21h18M12 6.75h.008v.008H12V6.75Z" />
-                  </svg>
-                </div>
-                <h3 style={{ fontWeight: 700, fontSize: "1.125rem", margin: 0 }}>Community</h3>
-                <p style={{ color: "#a1a1aa", fontSize: "0.875rem", margin: 0, lineHeight: 1.5 }}>Building a collective of dedicated individuals who demand the best from themselves and their equipment.</p>
-              </div>
+              ))}
             </div>
           </div>
         </section>
@@ -183,14 +169,15 @@ export default async function StoryPage() {
             {/* Text Box */}
             <div style={{ flex: "1 1 400px", minWidth: 0, display: "flex", flexDirection: "column", gap: "1.5rem" }}>
               <h2 style={{ margin: 0, fontSize: "clamp(2rem, 4vw, 3rem)", fontWeight: 700, textTransform: "uppercase", letterSpacing: "-0.02em" }}>
-                Looking Ahead
+                Our Vision
               </h2>
               <p style={{ margin: 0, color: "#52525b", fontSize: "clamp(1rem, 1.5vw, 1.125rem)", lineHeight: 1.6 }}>
-                We're just getting started. Favior is constantly evolving, exploring new materials, and designing new products to complete your training arsenal. We listen to our community, refine our designs, and never settle for "good enough".
+                To build FAVIOR into a trusted fitness and lifestyle brand that inspires people to move better, train harder and live actively.
               </p>
+              <p className="font-semibold">FAVIOR. Elevate Your Everyday.</p>
               <div style={{ marginTop: "1rem" }}>
                 <Link 
-                  href="/products" 
+                  href="/collections" 
                   style={{ display: "inline-flex", alignItems: "center", justifyContent: "center", padding: "1rem 2rem", fontSize: "0.875rem", fontWeight: 600, letterSpacing: "0.1em", textTransform: "uppercase", color: "#fff", backgroundColor: "#000", borderRadius: "9999px", textDecoration: "none" }}
                 >
                   Explore The Collection

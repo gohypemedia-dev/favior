@@ -3,9 +3,9 @@
 import React, { useState, useEffect } from "react";
 
 const announcements = [
-  "FREE SHIPPING ON ORDERS OVER ₹1,999",
+  "FREE DOMESTIC SHIPPING ON ORDERS OF ₹1,999 OR MORE",
   "NEW ARRIVALS: SHAKER & WRIST WRAP COLLECTION NOW LIVE",
-  "100% PREMIUM QUALITY · EASY 7-DAY REPLACEMENTS",
+  "7-DAY RETURNS ON ELIGIBLE PRODUCTS",
 ];
 
 export default function AnnouncementBar() {

@@ -23,7 +23,7 @@ export default function SupportPage() {
             <details style={{ cursor: "pointer" }}>
               <summary style={{ fontSize: "14px", fontWeight: "500", color: "#18181b", outline: "none" }}>What is your return policy?</summary>
               <p style={{ fontSize: "14px", color: "#71717a", marginTop: "8px", lineHeight: "1.5" }}>
-                We offer a 7-day return policy for all unused and unopened items. Go to "My Orders" on your delivered order to initiate a return.
+                Eligible products can be returned within 7 days of delivery. See the <Link href="/returns" className="underline">Exchange &amp; Returns policy</Link> for eligibility and request details.
               </p>
             </details>
             <details style={{ cursor: "pointer" }}>
@@ -37,13 +37,13 @@ export default function SupportPage() {
 
         <div style={{ border: "1px solid #f4f4f5", padding: "24px", backgroundColor: "#fafafa", textAlign: "center" }}>
           <h3 style={{ fontSize: "14px", fontWeight: "bold", margin: "0 0 8px 0", textTransform: "uppercase", letterSpacing: "0.05em" }}>Still need help?</h3>
-          <p style={{ fontSize: "14px", color: "#71717a", marginBottom: "24px" }}>Our support team is available 24/7 to assist you.</p>
+          <p style={{ fontSize: "14px", color: "#71717a", marginBottom: "24px" }}>Customer support is open Monday–Saturday, 10:00 AM–6:00 PM (IST). We aim to respond within 24–48 business hours.</p>
           <div style={{ display: "flex", gap: "16px", justifyContent: "center" }}>
             <Link href="mailto:support@favior.com" style={{ fontSize: "11px", fontWeight: "bold", textTransform: "uppercase", letterSpacing: "0.05em", padding: "12px 24px", backgroundColor: "#000", color: "#fff", textDecoration: "none" }}>
               Email Support
             </Link>
-            <Link href="tel:+91XXXXXXXXXX" style={{ fontSize: "11px", fontWeight: "bold", textTransform: "uppercase", letterSpacing: "0.05em", padding: "12px 24px", border: "1px solid #e4e4e7", color: "#18181b", textDecoration: "none" }}>
-              Call Us (+91 XXXXXXXXXX)
+            <Link href="/contact" style={{ fontSize: "11px", fontWeight: "bold", textTransform: "uppercase", letterSpacing: "0.05em", padding: "12px 24px", border: "1px solid #e4e4e7", color: "#18181b", textDecoration: "none" }}>
+              Contact Us
             </Link>
           </div>
         </div>

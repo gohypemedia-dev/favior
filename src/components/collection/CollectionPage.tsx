@@ -323,12 +323,12 @@ export function CollectionPage({
                     margin: 0,
                   }}
                 >
-                  Complimentary express shipping over ₹1,999.
+                  Free domestic shipping on orders of ₹1,999 or more.
                 </p>
               </div>
             </div>
 
-            {/* Item 2: 14-Day Easy Exchanges */}
+            {/* Returns */}
             <div style={{ display: "flex", alignItems: "flex-start", gap: "10px" }}>
               <div
                 style={{
@@ -357,7 +357,7 @@ export function CollectionPage({
                     margin: 0,
                   }}
                 >
-                  14-Day Exchanges
+                  7-Day Returns
                 </h4>
                 <p
                   style={{
@@ -369,7 +369,7 @@ export function CollectionPage({
                     margin: 0,
                   }}
                 >
-                  Hassle-free replacement guarantee.
+                  Subject to product eligibility.
                 </p>
               </div>
             </div>

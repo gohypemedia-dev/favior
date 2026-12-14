@@ -203,7 +203,7 @@ function mapToProductDetail(p: any): ProductDetail {
     rating: fitnessDetails ? "0" : (p.rating || 4.9).toString(),
     reviewsCount: fitnessDetails ? "0" : p.reviewsCount || "128",
     socialProofText: fitnessDetails ? "" : p.socialProofText || "1,238+ SOLD TODAY • LOVED BY THE COMMUNITY",
-    shippingNotice: fitnessDetails ? "" : p.shippingNotice || "INCL. OF ALL TAXES • FREE SHIPPING ABOVE ₹1,999",
+    shippingNotice: fitnessDetails ? "" : p.shippingNotice || undefined,
     description: fitnessDetails ? fitnessDetails.card.desc : p.description,
     detailsBody: fitnessDetails ? fitnessDetails.description : p.detailsBody || p.description,
     specifications:
@@ -221,7 +221,7 @@ function mapToProductDetail(p: any): ProductDetail {
       fitnessDetails ? ["Delivery charges are shown at checkout."] : p.shippingNotes && p.shippingNotes.length > 0
         ? p.shippingNotes
         : [
-            p.shippingNotice || "INCL. OF ALL TAXES • FREE SHIPPING ABOVE ₹1,999",
+            p.shippingNotice || "Any applicable shipping charges are displayed during checkout.",
             "100% genuine product guarantee with instant replacement warranty.",
           ],
     colorName: finalColors[0].name,

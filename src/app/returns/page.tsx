@@ -1,85 +1,74 @@
-import React from "react";
-import Navbar from "@/components/Navbar";
-import SiteFooter from "@/components/SiteFooter";
+﻿import StorePolicyPage from "@/components/StorePolicyPage";
+
+const contents = [
+  { id: "return-eligibility", title: "Return Eligibility" },
+  { id: "exchange-policy", title: "Exchange Policy" },
+  { id: "damaged-or-incorrect-products", title: "Damaged or Incorrect Products" },
+  { id: "refund-policy", title: "Refund Policy" },
+  { id: "non-returnable-products", title: "Non-Returnable Products" },
+  { id: "request-a-return-or-exchange", title: "How to Request a Return or Exchange" },
+] as const;
 
 export default function ReturnsPage() {
   return (
-    <div style={{ backgroundColor: "#ffffff", color: "#18181b", fontFamily: "var(--font-sans), sans-serif", minHeight: "100vh", display: "flex", flexDirection: "column" }}>
-      <Navbar />
+    <StorePolicyPage
+      title="Exchange & Returns"
+      intro="At FAVIOR, customer satisfaction is important to us. We want you to have a smooth shopping experience."
+      contents={contents}
+    >
+      <section id={contents[0].id}>
+        <h2>{contents[0].title}</h2>
+        <ul className="list-disc space-y-2 pl-5">
+          <li>Products can be returned within 7 days of delivery, subject to eligibility.</li>
+          <li>Products must be unused, undamaged and returned with their original packaging, tags and accessories.</li>
+          <li>Products showing signs of use, damage caused by the customer or missing components may not qualify.</li>
+        </ul>
+      </section>
 
-      <main className="text-center md:text-left" style={{ flexGrow: 1, paddingTop: "4rem", paddingBottom: "6rem", paddingLeft: "1.5rem", paddingRight: "1.5rem" }}>
-        <div style={{ maxWidth: "48rem", margin: "0 auto" }}>
-          
-          <div className="text-center md:text-left" style={{ marginBottom: "3rem" }}>
-            <h1 style={{ fontSize: "clamp(2.5rem, 5vw, 3.5rem)", fontWeight: 500, textTransform: "uppercase", letterSpacing: "-0.02em", marginBottom: "1rem", margin: "0 0 1rem 0" }}>
-              Exchange & Returns
-            </h1>
-            <p style={{ color: "#52525b", fontSize: "1.125rem", margin: 0 }}>
-              We stand behind our gear. If you're not completely satisfied, we're here to help.
-            </p>
-          </div>
+      <section id={contents[1].id}>
+        <h2>{contents[1].title}</h2>
+        <ul className="list-disc space-y-2 pl-5">
+          <li>Customers can request an exchange for eligible products, subject to stock availability.</li>
+          <li>Exchanges may be requested for defective, damaged or incorrect products.</li>
+          <li>The replacement product will be dispatched after the returned product is reviewed and approved.</li>
+        </ul>
+      </section>
 
-          <div style={{ display: "flex", flexDirection: "column", gap: "3rem" }}>
-            
-            <section>
-              <h2 style={{ fontSize: "1.25rem", fontWeight: 700, textTransform: "uppercase", letterSpacing: "0.025em", borderBottom: "1px solid #e4e4e7", paddingBottom: "0.5rem", margin: "0 0 1rem 0" }}>
-                Our 7-Day Guarantee
-              </h2>
-              <div style={{ color: "#52525b", lineHeight: 1.6, display: "flex", flexDirection: "column", gap: "1rem" }}>
-                <p style={{ margin: 0 }}>
-                  We accept returns up to 7 days after delivery, if the item is unused, unwashed, and in its original condition with all tags attached. We will refund the full order amount minus the shipping costs for the return.
-                </p>
-                <p style={{ margin: 0 }}>
-                  Refunds and exchanges are available only within 7 days of delivery.
-                </p>
-              </div>
-            </section>
+      <section id={contents[2].id}>
+        <h2>{contents[2].title}</h2>
+        <p>If you receive a damaged, defective or incorrect product:</p>
+        <ul className="list-disc space-y-2 pl-5">
+          <li>Contact us within 48 hours of delivery.</li>
+          <li>Share your order number and clear photographs or an unboxing video, where available.</li>
+          <li>Our team will review the request and guide you through the next steps.</li>
+        </ul>
+      </section>
 
-            <section>
-              <h2 style={{ fontSize: "1.25rem", fontWeight: 700, textTransform: "uppercase", letterSpacing: "0.025em", borderBottom: "1px solid #e4e4e7", paddingBottom: "0.5rem", margin: "0 0 1rem 0" }}>
-                How to Start a Return
-              </h2>
-              <div style={{ color: "#52525b", lineHeight: 1.6 }}>
-                <ol style={{ listStyleType: "decimal", paddingLeft: "1.5rem", margin: "0.5rem 0 0 0", display: "flex", flexDirection: "column", gap: "0.75rem" }}>
-                  <li style={{ paddingLeft: "0.5rem" }}>Ensure your items meet our return criteria mentioned above.</li>
-                  <li style={{ paddingLeft: "0.5rem" }}>Email our support team at <strong style={{ color: "#18181b" }}>returns@favior.com</strong> with your order number and reason for return.</li>
-                  <li style={{ paddingLeft: "0.5rem" }}>Our team will respond within 24 hours with a return authorization and a prepaid shipping label (if applicable).</li>
-                  <li style={{ paddingLeft: "0.5rem" }}>Securely pack the items in their original packaging and attach the provided label.</li>
-                  <li style={{ paddingLeft: "0.5rem" }}>Drop off the package at the designated courier location.</li>
-                </ol>
-              </div>
-            </section>
+      <section id={contents[3].id}>
+        <h2>{contents[3].title}</h2>
+        <ul className="list-disc space-y-2 pl-5">
+          <li>Approved refunds will be processed to the original payment method or another agreed method.</li>
+          <li>Refund processing may take 5–7 business days after approval.</li>
+          <li>Any applicable shipping charges will be handled according to the approved refund policy.</li>
+        </ul>
+      </section>
 
-            <section>
-              <h2 style={{ fontSize: "1.25rem", fontWeight: 700, textTransform: "uppercase", letterSpacing: "0.025em", borderBottom: "1px solid #e4e4e7", paddingBottom: "0.5rem", margin: "0 0 1rem 0" }}>
-                Exchanges
-              </h2>
-              <div style={{ color: "#52525b", lineHeight: 1.6 }}>
-                <p style={{ margin: 0 }}>
-                  We only replace items if they are defective or damaged upon arrival. If you need to exchange an item for a different size or color, the fastest way is to return the item you have, and once the return is accepted, make a separate purchase for the new item.
-                </p>
-              </div>
-            </section>
+      <section id={contents[4].id}>
+        <h2>{contents[4].title}</h2>
+        <p>Products that are used, damaged after delivery due to customer handling, or returned without original packaging may not qualify for returns.</p>
+      </section>
 
-            <section>
-              <h2 style={{ fontSize: "1.25rem", fontWeight: 700, textTransform: "uppercase", letterSpacing: "0.025em", borderBottom: "1px solid #e4e4e7", paddingBottom: "0.5rem", margin: "0 0 1rem 0" }}>
-                Refunds
-              </h2>
-              <div style={{ color: "#52525b", lineHeight: 1.6, display: "flex", flexDirection: "column", gap: "1rem" }}>
-                <p style={{ margin: 0 }}>
-                  Once your return is received and inspected, we will send you an email to notify you that we have received your returned item. We will also notify you of the approval or rejection of your refund.
-                </p>
-                <p style={{ margin: 0 }}>
-                  If approved, your refund will be processed, and a credit will automatically be applied to your credit card or original method of payment, within a certain amount of days. Please remember it can take some time for your bank or credit card company to process and post the refund too.
-                </p>
-              </div>
-            </section>
-
-          </div>
-        </div>
-      </main>
-
-      <SiteFooter />
-    </div>
+      <section id={contents[5].id}>
+        <h2>{contents[5].title}</h2>
+        <p>Email <a href="mailto:returns@favior.com">returns@favior.com</a> with:</p>
+        <ul className="list-disc space-y-2 pl-5">
+          <li>Order ID</li>
+          <li>Product name</li>
+          <li>Reason for the return or exchange</li>
+          <li>Supporting photographs, if applicable</li>
+        </ul>
+        <p>Our customer support team will assist you.</p>
+      </section>
+    </StorePolicyPage>
   );
 }

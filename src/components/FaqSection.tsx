@@ -1,25 +1,8 @@
 "use client";
 
-import React, { useState } from "react";
-
-const faqs = [
-  {
-    q: "What materials are Favior wrist wraps made from?",
-    a: "Our wrist wraps are crafted from a premium heavy-duty cotton-elastic blend with reinforced stitching and a secure thumb loop — engineered for competition-grade joint support across all pressing movements.",
-  },
-  {
-    q: "Can I order a product that is currently out of stock?",
-    a: "Yes — you can join the waitlist on any sold-out product page and we'll notify you the moment it's back. We restock in limited drops so signing up early is the best way to secure yours.",
-  },
-  {
-    q: "What is the return & exchange policy?",
-    a: "We offer a 7-day hassle-free return or exchange on all unused items in original packaging. Simply contact our support team and we'll arrange a pickup at no extra cost.",
-  },
-  {
-    q: "Do you ship across India and internationally?",
-    a: "We ship pan-India with free delivery on orders over ₹1,999. International shipping is currently available to select countries — check our shipping page for the full list and estimated delivery times.",
-  },
-];
+import { useState } from "react";
+import Link from "next/link";
+import { faqs } from "@/lib/faq";
 
 export default function FaqSection() {
   const [openIndex, setOpenIndex] = useState<number | null>(null);
@@ -38,8 +21,9 @@ export default function FaqSection() {
 
         <div className="faq-list">
           {faqs.map((item, i) => (
-            <div key={i} className={`faq-item ${openIndex === i ? "open" : ""}`}>
+            <div key={item.q} className={`faq-item ${openIndex === i ? "open" : ""}`}>
               <button
+                type="button"
                 className="faq-question"
                 onClick={() => toggle(i)}
                 aria-expanded={openIndex === i}
@@ -49,7 +33,12 @@ export default function FaqSection() {
               </button>
               <div className="faq-answer-wrap" aria-hidden={openIndex !== i}>
                 <div className="faq-answer-inner">
-                  <p className="faq-answer">{item.a}</p>
+                  <p className="faq-answer">
+                    {item.a}
+                    {item.link && (
+                      <>{" "}<Link href={item.link.href} className="font-semibold underline" tabIndex={openIndex === i ? undefined : -1}>{item.link.label}</Link></>
+                    )}
+                  </p>
                 </div>
               </div>
             </div>
