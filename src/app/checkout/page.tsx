@@ -341,7 +341,7 @@ export default function CheckoutPage() {
           {/* Left Column - Form */}
           <div style={{ flex: "1 1 60%", width: "100%" }}>
             <div style={{ marginBottom: "32px" }}>
-              <h1 style={{ fontSize: isMobile ? "24px" : "30px", fontWeight: "800", textTransform: "uppercase", letterSpacing: "-0.025em", color: "#18181b", marginBottom: "8px", marginTop: "0" }}>Secure Checkout</h1>
+              <h1 style={{ fontSize: "var(--section-heading-size)", fontWeight: "var(--section-heading-weight)", textTransform: "uppercase", letterSpacing: "-0.025em", color: "#18181b", marginBottom: "8px", marginTop: "0" }}>Secure Checkout</h1>
               <p style={{ fontSize: "14px", color: "#71717a", margin: 0 }}>Please fill out your shipping and payment details below.</p>
               {!isPending && !sessionData?.user && (
                 <Link href={shippingLoginHref} onClick={saveSignInDraft} className="mt-3 inline-block text-sm font-medium underline">
