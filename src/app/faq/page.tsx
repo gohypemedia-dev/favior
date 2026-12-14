@@ -18,12 +18,12 @@ const faqs = [
   {
     category: "Orders & Shipping",
     q: "How long does shipping take?",
-    a: "Standard shipping typically takes 3-5 business days within India. Express shipping is available at checkout for 1-2 day delivery. International shipping times vary between 7-14 business days depending on the destination."
+    a: "Estimated delivery within India is 2–5 business days for metro cities, 4–7 business days for other cities, and 5–10 business days for remote locations. Timelines may vary by delivery location and courier partner."
   },
   {
     category: "Orders & Shipping",
     q: "How can I track my order?",
-    a: "Once your order has been dispatched, you will receive an email containing your tracking number and a link to track the progress of your shipment."
+    a: "Once your order is dispatched, you will receive a tracking link through your registered email or mobile number."
   },
   {
     category: "Orders & Shipping",

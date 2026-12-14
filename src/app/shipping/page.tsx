@@ -15,53 +15,47 @@ export default function ShippingPage() {
               Shipping & Delivery
             </h1>
             <p style={{ color: "#52525b", fontSize: "1.125rem", margin: 0 }}>
-              Everything you need to know about getting your Favior gear delivered to your door.
+              At FAVIOR, we aim to deliver your fitness essentials safely and efficiently to your doorstep.
             </p>
           </div>
 
           <div style={{ display: "flex", flexDirection: "column", gap: "3rem" }}>
             
             <section>
-              <h2 style={{ fontSize: "1.25rem", fontWeight: 700, textTransform: "uppercase", letterSpacing: "0.025em", marginBottom: "1rem", borderBottom: "1px solid #e4e4e7", paddingBottom: "0.5rem", margin: "0 0 1rem 0" }}>
-                Order Processing
-              </h2>
-              <div style={{ color: "#52525b", lineHeight: 1.6, display: "flex", flexDirection: "column", gap: "1rem" }}>
-                <p style={{ margin: 0 }}>
-                  All orders are processed and shipped from our warehouse within 1 to 2 business days (excluding weekends and holidays) after receiving your order confirmation email.
-                </p>
-                <p style={{ margin: 0 }}>
-                  You will receive another notification when your order has shipped, which will include a tracking number you can use to check its status. Please allow 48 hours for the tracking information to become available.
-                </p>
-              </div>
+              <h2 style={{ fontSize: "1.25rem", fontWeight: 700, textTransform: "uppercase", letterSpacing: "0.025em", marginBottom: "1rem", borderBottom: "1px solid #e4e4e7", paddingBottom: "0.5rem", margin: "0 0 1rem 0" }}>Order Processing</h2>
+              <ul className="list-disc space-y-2 pl-5 text-left leading-relaxed text-zinc-600">
+                <li>Orders are processed within 1–2 business days after successful payment confirmation. For Cash on Delivery, processing starts after your order is confirmed.</li>
+                <li>Orders placed on Sundays or public holidays may be processed on the next working day.</li>
+                <li>You will receive an order confirmation once your purchase is successful.</li>
+              </ul>
             </section>
 
             <section>
-              <h2 style={{ fontSize: "1.25rem", fontWeight: 700, textTransform: "uppercase", letterSpacing: "0.025em", marginBottom: "1rem", borderBottom: "1px solid #e4e4e7", paddingBottom: "0.5rem", margin: "0 0 1rem 0" }}>
-                Domestic Shipping Rates
-              </h2>
-              <div style={{ overflowX: "auto", marginTop: "1rem" }}>
-                <table style={{ width: "100%", textAlign: "left", color: "#52525b", borderCollapse: "collapse" }}>
-                  <thead>
-                    <tr style={{ borderBottom: "1px solid #e4e4e7" }}>
-                      <th style={{ padding: "0.75rem 0", fontWeight: 600, color: "#18181b" }}>Shipping Method</th>
-                      <th style={{ padding: "0.75rem 0", fontWeight: 600, color: "#18181b" }}>Estimated Delivery</th>
-                      <th style={{ padding: "0.75rem 0", fontWeight: 600, color: "#18181b", textAlign: "right" }}>Price</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    <tr style={{ borderBottom: "1px solid #f4f4f5" }}>
-                      <td style={{ padding: "1rem 0" }}>Standard Shipping</td>
-                      <td style={{ padding: "1rem 0" }}>3 to 5 business days</td>
-                      <td style={{ padding: "1rem 0", textAlign: "right" }}>Free over ₹1,999 (Else Rs. 200)</td>
-                    </tr>
-                    <tr style={{ borderBottom: "1px solid #f4f4f5" }}>
-                      <td style={{ padding: "1rem 0" }}>Express Shipping</td>
-                      <td style={{ padding: "1rem 0" }}>1 to 2 business days</td>
-                      <td style={{ padding: "1rem 0", textAlign: "right" }}>Rs. 500</td>
-                    </tr>
-                  </tbody>
-                </table>
-              </div>
+              <h2 style={{ fontSize: "1.25rem", fontWeight: 700, textTransform: "uppercase", letterSpacing: "0.025em", marginBottom: "1rem", borderBottom: "1px solid #e4e4e7", paddingBottom: "0.5rem", margin: "0 0 1rem 0" }}>Delivery Timelines</h2>
+              <ul className="list-disc space-y-2 pl-5 text-left leading-relaxed text-zinc-600">
+                <li>Metro cities: 2–5 business days</li>
+                <li>Other cities: 4–7 business days</li>
+                <li>Remote locations: 5–10 business days</li>
+              </ul>
+              <p className="mt-4 leading-relaxed text-zinc-600">
+                Delivery timelines are estimates and may vary depending on the delivery location and courier partner.
+              </p>
+            </section>
+
+            <section>
+              <h2 style={{ fontSize: "1.25rem", fontWeight: 700, textTransform: "uppercase", letterSpacing: "0.025em", marginBottom: "1rem", borderBottom: "1px solid #e4e4e7", paddingBottom: "0.5rem", margin: "0 0 1rem 0" }}>Shipping Charges</h2>
+              <ul className="list-disc space-y-2 pl-5 text-left leading-relaxed text-zinc-600">
+                <li>Free domestic shipping on orders with a subtotal of ₹1,999 or more.</li>
+                <li>Orders below ₹1,999 have a ₹500 shipping fee.</li>
+                <li>Any applicable shipping charges will be displayed during checkout.</li>
+              </ul>
+            </section>
+
+            <section>
+              <h2 style={{ fontSize: "1.25rem", fontWeight: 700, textTransform: "uppercase", letterSpacing: "0.025em", marginBottom: "1rem", borderBottom: "1px solid #e4e4e7", paddingBottom: "0.5rem", margin: "0 0 1rem 0" }}>Order Tracking</h2>
+              <p className="leading-relaxed text-zinc-600">
+                Once your order is dispatched, you will receive a tracking link through your registered email or mobile number.
+              </p>
             </section>
 
             <section>
@@ -79,17 +73,11 @@ export default function ShippingPage() {
             </section>
 
             <section>
-              <h2 style={{ fontSize: "1.25rem", fontWeight: 700, textTransform: "uppercase", letterSpacing: "0.025em", marginBottom: "1rem", borderBottom: "1px solid #e4e4e7", paddingBottom: "0.5rem", margin: "0 0 1rem 0" }}>
-                Missing or Lost Packages
-              </h2>
-              <div style={{ color: "#52525b", lineHeight: 1.6, display: "flex", flexDirection: "column", gap: "1rem" }}>
-                <p style={{ margin: 0 }}>
-                  If your tracking information shows that your package was delivered, but you can't find it, please wait 48 hours before reaching out. Sometimes carriers mark packages as delivered prematurely.
-                </p>
-                <p style={{ margin: 0 }}>
-                  If you still haven't received your order after 48 hours, please contact us at support@favior.com with your name and order number, and we will look into it for you.
-                </p>
-              </div>
+              <h2 style={{ fontSize: "1.25rem", fontWeight: 700, textTransform: "uppercase", letterSpacing: "0.025em", marginBottom: "1rem", borderBottom: "1px solid #e4e4e7", paddingBottom: "0.5rem", margin: "0 0 1rem 0" }}>Delivery Issues</h2>
+              <p className="leading-relaxed text-zinc-600">
+                If your order is delayed, damaged or marked as delivered but not received, contact our customer support team at{" "}
+                <a className="underline" href="mailto:support@favior.com">support@favior.com</a>.
+              </p>
             </section>
 
           </div>

@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import Navbar from "@/components/Navbar";
 import { CurrentLocationButton } from "@/components/CurrentLocationButton";
 import { useCart, formatPrice } from "@/context/CartContext";
@@ -9,7 +9,7 @@ import { Lock, ArrowRight, ShieldCheck, Minus, Plus, Tag, Gift, Check, X } from 
 import Link from "next/link";
 import { authClient } from "@/lib/auth-client";
 import { getLoginHref } from "@/lib/auth-redirect";
-import { getDeliveryLocation } from "@/lib/delivery-location";
+import { getCurrentDeliveryPosition, getDeliveryLocation } from "@/lib/delivery-location";
 import { readDeliveryPreference } from "@/lib/delivery-preference";
 import { indianPinCodePattern } from "@/lib/pin-code";
 import { usePinCodeLookup } from "@/lib/use-pin-code-lookup";
@@ -66,6 +66,7 @@ export default function CheckoutPage() {
 
   const { data: sessionData, isPending } = authClient.useSession();
   const hasCartItems = cart.length > 0;
+  const requestedCurrentLocation = useRef(false);
 
   useEffect(() => {
     let active = true;
@@ -82,7 +83,7 @@ export default function CheckoutPage() {
         if (delivery.addressId) {
           void listDeliveryAddresses().then((addresses) => {
             const address = addresses?.find(({ id }) => id === delivery.addressId);
-            if (!active || !address) return;
+            if (!active || !address || requestedCurrentLocation.current) return;
             setFormData((prev) => prev.address || prev.zipCode !== delivery.pin || prev.city !== delivery.city || prev.state !== delivery.state ? prev : {
               ...prev,
               address: [address.address1, address.address2].filter(Boolean).join(", "),
@@ -158,20 +159,19 @@ export default function CheckoutPage() {
       return;
     }
 
+    requestedCurrentLocation.current = true;
     setLocating(true);
     setLocationMessage("");
     void lookupPinCode("");
-    navigator.geolocation.getCurrentPosition(async ({ coords }) => {
+    getCurrentDeliveryPosition(async ({ coords }) => {
       try {
         const locality = await getDeliveryLocation(coords);
         setFormData((prev) => prev.zipCode === formData.zipCode ? {
           ...prev,
-          address: prev.address === formData.address && (locality.hasStreetAddress || !prev.address.trim())
-            ? locality.address || prev.address
-            : prev.address,
-          city: prev.city === formData.city ? locality.city || prev.city : prev.city,
-          state: prev.state === formData.state ? locality.state || prev.state : prev.state,
-          zipCode: locality.zipCode || prev.zipCode,
+          address: prev.address === formData.address ? locality.address : prev.address,
+          city: prev.city === formData.city ? locality.city : prev.city,
+          state: prev.state === formData.state ? locality.state : prev.state,
+          zipCode: locality.zipCode,
         } : prev);
         setAddressFeedback(null);
         setLocationMessage(locality.hasStreetAddress
@@ -189,7 +189,7 @@ export default function CheckoutPage() {
         ? "Location permission was denied. Allow access in your browser or enter your address manually."
         : "We couldn't detect your location. Try again or enter your address manually.");
       setLocating(false);
-    }, { enableHighAccuracy: true, timeout: 10000 });
+    });
   };
 
   const handleSaveAddress = async () => {

@@ -5,7 +5,7 @@ import Link from "next/link";
 import { Check, LocateFixed, MapPin, Plus, X } from "lucide-react";
 import { Dialog, DialogClose, DialogContent, DialogDescription, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { getLoginHref } from "@/lib/auth-redirect";
-import { getDeliveryLocation } from "@/lib/delivery-location";
+import { getCurrentDeliveryPosition, getDeliveryLocation } from "@/lib/delivery-location";
 import {
   getDeliveryPreferenceSnapshot, readDeliveryPreference, saveDeliveryPreference, subscribeToDeliveryPreference,
   type DeliveryPreference,
@@ -85,7 +85,7 @@ export default function NavbarDeliveryLocation() {
     const id = ++request.current;
     setPending(true);
     setFeedback("Finding your delivery location…");
-    navigator.geolocation.getCurrentPosition(async ({ coords }) => {
+    getCurrentDeliveryPosition(async ({ coords }) => {
       if (id !== request.current) return;
       try {
         const { city, state, zipCode } = await getDeliveryLocation(coords);
@@ -100,7 +100,7 @@ export default function NavbarDeliveryLocation() {
       if (id !== request.current) return;
       setFeedback(code === 1 ? "Location permission was denied. Enter your PIN code instead." : "We couldn't detect your location. Enter your PIN code instead.");
       setPending(false);
-    }, { timeout: 10000 });
+    });
   };
 
   const locationLabel = saved ? [saved.city, saved.pin].filter(Boolean).join(" ") : "Set location";

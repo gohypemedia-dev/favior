@@ -5,7 +5,7 @@ import type { Address } from "@prisma/client";
 import { createAddress, deleteAddress } from "@/lib/server/actions/address.actions";
 import { MapPin, Plus, Trash2 } from "lucide-react";
 import { CurrentLocationButton } from "@/components/CurrentLocationButton";
-import { getDeliveryLocation } from "@/lib/delivery-location";
+import { getCurrentDeliveryPosition, getDeliveryLocation } from "@/lib/delivery-location";
 import { indianPinCodePattern, isIndianPinCode } from "@/lib/pin-code";
 import { usePinCodeLookup } from "@/lib/use-pin-code-lookup";
 
@@ -54,19 +54,17 @@ export default function AddressManager({ addresses }: { addresses: Address[] }) 
     setLocationMessage("");
     void lookup("");
 
-    navigator.geolocation.getCurrentPosition(async ({ coords }) => {
+    getCurrentDeliveryPosition(async ({ coords }) => {
       if (request !== locationRequest.current) return;
       try {
         const detected = await getDeliveryLocation(coords);
         if (request !== locationRequest.current) return;
         const pin = isIndianPinCode(detected.zipCode) ? detected.zipCode : "";
         setLocality((prev) => prev.pin === locality.pin ? {
-          address: prev.address === locality.address && (detected.hasStreetAddress || !prev.address.trim())
-            ? detected.address || prev.address
-            : prev.address,
-          city: prev.city === locality.city ? detected.city || prev.city : prev.city,
-          state: prev.state === locality.state ? detected.state || prev.state : prev.state,
-          pin: pin || prev.pin,
+          address: prev.address === locality.address ? detected.address : prev.address,
+          city: prev.city === locality.city ? detected.city : prev.city,
+          state: prev.state === locality.state ? detected.state : prev.state,
+          pin,
         } : prev);
         setLocationMessage("Review the detected details and fill in any missing fields, including your flat or house number.");
       } catch {
@@ -82,7 +80,7 @@ export default function AddressManager({ addresses }: { addresses: Address[] }) 
         ? "Location permission was denied. Allow access in your browser or enter your address manually."
         : "We couldn't detect your location. Try again or enter your address manually.");
       setLocating(false);
-    }, { enableHighAccuracy: true, timeout: 10000 });
+    });
   };
 
   const handleAddSubmit = async (e: React.FormEvent<HTMLFormElement>) => {

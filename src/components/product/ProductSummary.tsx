@@ -116,7 +116,7 @@ export function ProductSummary({
       icon: Truck,
       label: "Free shipping",
       sub: `Orders ${shippingThreshold} and up`,
-      text: `Favior offers free domestic shipping when your order subtotal is ${shippingThreshold} or more. For smaller orders, the delivery charge is shown before you place your order. You'll receive a tracking number once your order ships.`,
+      text: `Favior offers free domestic shipping when your order subtotal is ${shippingThreshold} or more. For smaller orders, the delivery charge is shown before you place your order. Once your order is dispatched, you'll receive a tracking link through your registered email or mobile number.`,
       href: "/shipping",
       link: "Shipping & delivery policy",
     },

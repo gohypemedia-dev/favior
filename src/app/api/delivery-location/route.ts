@@ -15,6 +15,18 @@ type PhotonAddress = {
 
 const text = (value: unknown) => typeof value === "string" ? value.trim() : "";
 
+function distanceInMeters(latitude: number, longitude: number, coordinates?: number[]) {
+  const [matchLongitude, matchLatitude] = coordinates ?? [];
+  if (!Number.isFinite(matchLatitude) || !Number.isFinite(matchLongitude)) return Infinity;
+
+  const radians = Math.PI / 180;
+  const latitudeDelta = (matchLatitude - latitude) * radians;
+  const longitudeDelta = (matchLongitude - longitude) * radians;
+  const arc = Math.sin(latitudeDelta / 2) ** 2 +
+    Math.cos(latitude * radians) * Math.cos(matchLatitude * radians) * Math.sin(longitudeDelta / 2) ** 2;
+  return 2 * 6_371_000 * Math.asin(Math.sqrt(Math.min(1, arc)));
+}
+
 export async function POST(request: Request) {
   const coordinates = await request.json().catch(() => null);
   const { latitude, longitude } = coordinates ?? {};
@@ -33,9 +45,13 @@ export async function POST(request: Request) {
     const response = await fetch(endpoint, { cache: "no-store", signal: AbortSignal.timeout(5000) });
     if (!response.ok) throw new Error("Address lookup failed");
 
-    const result = await response.json() as { features?: { properties?: PhotonAddress }[] };
-    const matches = (result.features ?? []).flatMap(({ properties }) => {
+    const result = await response.json() as {
+      features?: { properties?: PhotonAddress; geometry?: { coordinates?: number[] } }[];
+    };
+    const matches = (result.features ?? []).flatMap(({ properties, geometry }) => {
       if (!properties || text(properties.countrycode).toUpperCase() !== "IN") return [];
+      const distance = distanceInMeters(latitude, longitude, geometry?.coordinates);
+      if (distance > 200) return [];
       const street = text(properties.street) || (properties.type === "street" ? text(properties.name) : "");
       const houseNumber = text(properties.housenumber);
       const area = text(properties.locality) || text(properties.district) ||
@@ -46,8 +62,8 @@ export async function POST(request: Request) {
       const neighborhood = area !== city && area !== street ? area : "";
       const address = [streetLine, neighborhood].filter(Boolean).join(", ");
       const precision = streetLine ? (houseNumber ? "house" : "street") : "locality";
-      return [{ address, precision, city, state: text(properties.state), zipCode: isIndianPinCode(postcode) ? postcode : "" }];
-    });
+      return [{ distance, location: { address, precision, city, state: text(properties.state), zipCode: isIndianPinCode(postcode) ? postcode : "" } }];
+    }).sort((first, second) => first.distance - second.distance).map(({ location }) => location);
     const bestMatch = matches.find(({ precision }) => precision !== "locality") ??
       matches.find(({ address }) => address) ?? matches[0] ?? null;
     return Response.json(bestMatch, {
