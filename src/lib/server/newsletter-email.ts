@@ -2,7 +2,7 @@ import "server-only";
 
 import nodemailer from "nodemailer";
 
-export async function sendNewsletterWelcomeEmail(email: string, firstName: string) {
+export async function sendNewsletterWelcomeEmail(email: string, firstName?: string) {
   const { SMTP_HOST, SMTP_PORT, SMTP_USER, SMTP_PASS, SMTP_FROM } = process.env;
   const host = SMTP_HOST?.trim();
   const port = Number(SMTP_PORT);
@@ -30,7 +30,7 @@ export async function sendNewsletterWelcomeEmail(email: string, firstName: strin
     to: email,
     subject: "Thank you for subscribing to Favior",
     text: [
-      `Hello ${firstName},`,
+      firstName ? `Hello ${firstName},` : "Hello,",
       "Thank you for subscribing to the Favior newsletter. We're glad to have you here.",
       "Your subscription is confirmed. We'll email you when new fitness essentials launch, popular products come back in stock, or we have an offer to share with subscribers.",
       "In the meantime, explore our gym shakers, duffle bags, towels and kits for your next workout:\nhttps://favior-seven.vercel.app/collections",

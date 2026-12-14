@@ -44,10 +44,6 @@
   color: inherit;
 }
 
-.firstName {
-  grid-column: 1 / -1;
-}
-
 .fields button {
   display: inline-flex;
   align-items: center;
