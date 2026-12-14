@@ -337,8 +337,14 @@ function AuthForm() {
             {mode === "login" && (
               <a
                 href={`/api/auth/google?${new URLSearchParams({ redirectTo: returnTo ?? "" })}`}
-                className="mt-3 flex min-h-12 w-full items-center justify-center border border-slate-900 px-4 py-3 text-xs font-semibold text-slate-900 transition-colors hover:bg-slate-50 focus-visible:outline-2 focus-visible:outline-offset-2"
+                className="mt-3 flex min-h-12 w-full items-center justify-center gap-2.5 border border-slate-900 px-4 py-3 text-xs font-semibold text-slate-900 transition-colors hover:bg-slate-50 focus-visible:outline-2 focus-visible:outline-offset-2"
               >
+                <svg aria-hidden="true" className="size-[18px] shrink-0" viewBox="0 0 48 48">
+                  <path fill="#4285F4" d="M43.61 24.46c0-1.36-.12-2.66-.35-3.91H24v7.4h11a9.4 9.4 0 0 1-4.08 6.17v5.13h6.6c3.86-3.56 6.09-8.8 6.09-14.79Z" />
+                  <path fill="#34A853" d="M24 44c5.51 0 10.13-1.82 13.51-4.75l-6.6-5.13c-1.83 1.23-4.17 1.98-6.91 1.98-5.33 0-9.85-3.6-11.47-8.44H5.72v5.28A20.4 20.4 0 0 0 24 44Z" />
+                  <path fill="#FBBC05" d="M12.53 27.66a12.3 12.3 0 0 1 0-7.32v-5.28H5.72a20.1 20.1 0 0 0 0 17.88l6.81-5.28Z" />
+                  <path fill="#EA4335" d="M24 11.9c3 0 5.69 1.03 7.81 3.05l5.86-5.86C34.12 5.78 29.5 4 24 4A20.4 20.4 0 0 0 5.72 15.06l6.81 5.28C14.15 15.5 18.67 11.9 24 11.9Z" />
+                </svg>
                 Continue with Google
               </a>
             )}

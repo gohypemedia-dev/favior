@@ -1,6 +1,7 @@
 "use server";
 
 import { db } from "@/lib/db";
+import { sendNewsletterWelcomeEmail } from "@/lib/server/newsletter-email";
 
 export type SubscriptionState = {
   status: "idle" | "success" | "error";
@@ -22,10 +23,15 @@ export async function subscribeToNewsletter(
   }
 
   try {
-    await db.newsletterSubscriber.createMany({
+    const { count } = await db.newsletterSubscriber.createMany({
       data: { email },
       skipDuplicates: true,
     });
+    if (count > 0) {
+      await sendNewsletterWelcomeEmail(email).catch(() => {
+        console.error("Newsletter welcome email could not be sent.");
+      });
+    }
     return { status: "success", message: "You're subscribed to the Favior newsletter." };
   } catch {
     return { status: "error", message: "We couldn't save your subscription. Please try again." };
