@@ -194,3 +194,16 @@
     gap: 64px;
   }
 }
+.descriptionHighlights {
+  margin: 0.5rem 0 0;
+  padding-inline-start: 1.125rem;
+  list-style: disc;
+  color: #4a4a4a;
+  font-size: 13.5px;
+  line-height: 1.6;
+  letter-spacing: 0.01em;
+}
+
+.descriptionHighlights li + li {
+  margin-top: 0.125rem;
+}

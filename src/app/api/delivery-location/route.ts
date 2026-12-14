@@ -38,14 +38,19 @@ export async function POST(request: Request) {
       if (!properties || text(properties.countrycode).toUpperCase() !== "IN") return [];
       const street = text(properties.street) || (properties.type === "street" ? text(properties.name) : "");
       const houseNumber = text(properties.housenumber);
-      const area = text(properties.locality) || text(properties.district);
+      const area = text(properties.locality) || text(properties.district) ||
+        (properties.type === "locality" || properties.type === "district" ? text(properties.name) : "");
       const city = text(properties.city);
       const postcode = text(properties.postcode);
-      const streetLine = street ? [houseNumber, street].filter(Boolean).join(" ") : "";
-      const address = streetLine && area && area !== city && area !== street ? `${streetLine}, ${area}` : streetLine;
-      return [{ address, city, state: text(properties.state), zipCode: isIndianPinCode(postcode) ? postcode : "" }];
+      const streetLine = [houseNumber, street].filter(Boolean).join(" ");
+      const neighborhood = area !== city && area !== street ? area : "";
+      const address = [streetLine, neighborhood].filter(Boolean).join(", ");
+      const precision = streetLine ? (houseNumber ? "house" : "street") : "locality";
+      return [{ address, precision, city, state: text(properties.state), zipCode: isIndianPinCode(postcode) ? postcode : "" }];
     });
-    return Response.json(matches.find(({ address }) => address) ?? matches[0] ?? null, {
+    const bestMatch = matches.find(({ precision }) => precision !== "locality") ??
+      matches.find(({ address }) => address) ?? matches[0] ?? null;
+    return Response.json(bestMatch, {
       headers: { "Cache-Control": "no-store" },
     });
   } catch {

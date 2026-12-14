@@ -16,7 +16,7 @@
 }
 
 :global(.aesop-header.nav-visible) ~ .section .topStrip {
-  top: 55px;
+  top: 99px;
 }
 
 @media (min-width: 1024px) {

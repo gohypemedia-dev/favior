@@ -5,7 +5,7 @@ import Navbar from "@/components/Navbar";
 import { CollectionPage } from "@/components/collection/CollectionPage";
 import FaqSection from "@/components/FaqSection";
 import SiteFooter from "@/components/SiteFooter";
-import { getCollectionBySlug } from "@/components/collection/collectionData";
+import { getAvailableCollectionCategories, getCollectionBySlug } from "@/components/collection/collectionData";
 
 export const dynamic = 'force-dynamic';
 
@@ -39,7 +39,7 @@ export default async function CollectionDetailPage({ params }: PageProps) {
   return (
     <div className="min-h-screen flex flex-col bg-white">
       <AnnouncementBar />
-      <Navbar />
+      <Navbar collectionLinks={getAvailableCollectionCategories(products)} />
       <div className="pt-14 sm:pt-16 flex-1 flex flex-col">
         <CollectionPage
           initialCollection={collection}

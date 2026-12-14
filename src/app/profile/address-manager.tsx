@@ -61,7 +61,9 @@ export default function AddressManager({ addresses }: { addresses: Address[] }) 
         if (request !== locationRequest.current) return;
         const pin = isIndianPinCode(detected.zipCode) ? detected.zipCode : "";
         setLocality((prev) => prev.pin === locality.pin ? {
-          address: prev.address === locality.address ? detected.address || prev.address : prev.address,
+          address: prev.address === locality.address && (detected.hasStreetAddress || !prev.address.trim())
+            ? detected.address || prev.address
+            : prev.address,
           city: prev.city === locality.city ? detected.city || prev.city : prev.city,
           state: prev.state === locality.state ? detected.state || prev.state : prev.state,
           pin: pin || prev.pin,

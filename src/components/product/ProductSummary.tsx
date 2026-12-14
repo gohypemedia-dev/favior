@@ -87,6 +87,13 @@ export function ProductSummary({
     product.sizes && product.sizes.length > 0 ? product.sizes[0] : "Standard"
   );
   const selectedSize = controlledSize ?? internalSize;
+  const descriptionHighlights = (product.specifications ?? [])
+    .map((specification) => specification.trim())
+    .filter((specification) => specification && specification !== product.description.trim())
+    .slice(0, 3);
+  if (isSizeVariantShaker && product.sizes.length > 0) {
+    descriptionHighlights.unshift(`Available capacities: ${product.sizes.join(" and ")}`);
+  }
   const activeSlug = isSizeVariantShaker
     ? getShakerVariantSlug(selectedSize)
     : isShaker ? "favior-pro-series-shaker-stealth-black" : product.slug;
@@ -443,6 +450,40 @@ export function ProductSummary({
               </button>
             )}
           </p>
+          {descriptionHighlights.length > 0 && (
+            <ul className={styles.descriptionHighlights}>
+              {descriptionHighlights.map((highlight, index) => (
+                <li key={index}>{highlight}</li>
+              ))}
+            </ul>
+          )}
+          <div className={styles.purchasePolicies}>
+            <div className={styles.trustGrid}>
+              {policies.map(({ id, icon: Icon, label, sub }) => (
+                <button
+                  key={id}
+                  type="button"
+                  className={styles.policyButton}
+                  aria-expanded={activePolicy === id}
+                  aria-controls={policyPanelId}
+                  onClick={() => setActivePolicy((current) => current === id ? null : id)}
+                >
+                  <Icon size={16} aria-hidden="true" />
+                  <span className={styles.policyLabel}>{label}</span>
+                  <span className={styles.policySubtitle}>{sub}</span>
+                </button>
+              ))}
+            </div>
+            <div id={policyPanelId} className={styles.policyPanel} hidden={!selectedPolicy}>
+              {selectedPolicy && (
+                <>
+                  <h3>{selectedPolicy.label}</h3>
+                  <p>{selectedPolicy.text}</p>
+                  {"href" in selectedPolicy && <Link href={selectedPolicy.href}>{selectedPolicy.link}</Link>}
+                </>
+              )}
+            </div>
+          </div>
         </div>
 
         {/* Colour options */}
@@ -1154,33 +1195,6 @@ export function ProductSummary({
           </div>
         </div>
 
-        <div className={styles.purchasePolicies}>
-          <div className={styles.trustGrid}>
-            {policies.map(({ id, icon: Icon, label, sub }) => (
-              <button
-                key={id}
-                type="button"
-                className={styles.policyButton}
-                aria-expanded={activePolicy === id}
-                aria-controls={policyPanelId}
-                onClick={() => setActivePolicy((current) => current === id ? null : id)}
-              >
-                <Icon size={16} aria-hidden="true" />
-                <span className={styles.policyLabel}>{label}</span>
-                <span className={styles.policySubtitle}>{sub}</span>
-              </button>
-            ))}
-          </div>
-          <div id={policyPanelId} className={styles.policyPanel} hidden={!selectedPolicy}>
-            {selectedPolicy && (
-              <>
-                <h3>{selectedPolicy.label}</h3>
-                <p>{selectedPolicy.text}</p>
-                {"href" in selectedPolicy && <Link href={selectedPolicy.href}>{selectedPolicy.link}</Link>}
-              </>
-            )}
-          </div>
-        </div>
       </div>
     </aside>
   );

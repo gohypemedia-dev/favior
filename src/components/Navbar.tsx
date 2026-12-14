@@ -9,8 +9,14 @@ import { useWishlist } from "@/context/WishlistContext";
 import { authClient } from "@/lib/auth-client";
 import { accountSections } from "@/lib/account-sections";
 import { getLoginHref } from "@/lib/auth-redirect";
+import { collectionCategories } from "./collection/collectionData";
+import type { CollectionCategory } from "@/types/collection";
 import NavbarDeliveryLocation from "./NavbarDeliveryLocation";
 import accountMenu from "./NavbarAccountMenu.module.css";
+
+const shopCategorySlugs = ["shakers", "duffle-bags", "gym-towels", "bundles"];
+const shopCategories = collectionCategories.filter(({ slug }) => shopCategorySlugs.includes(slug));
+const defaultCollectionCategories = collectionCategories.filter(({ slug }) => slug === "all" || shopCategorySlugs.includes(slug));
 
 const SearchIcon = () => (
   <svg
@@ -81,10 +87,15 @@ const UserIcon = () => (
   </svg>
 );
 
-export default function Navbar({ loginHref = "/login", onLoginClick }: {
+export default function Navbar({ loginHref = "/login", onLoginClick, collectionLinks = defaultCollectionCategories }: {
   loginHref?: string;
   onLoginClick?: () => void;
+  collectionLinks?: CollectionCategory[];
 } = {}) {
+  const mobileDropdowns = [
+    { label: "Shop by Category", links: shopCategories },
+    { label: "Collections", links: collectionLinks },
+  ];
   const [isVisible, setIsVisible] = useState(true);
   const [isScrolled, setIsScrolled] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
@@ -175,7 +186,7 @@ export default function Navbar({ loginHref = "/login", onLoginClick }: {
           } ${isVisible ? "nav-visible" : "nav-hidden"}`}
       >
         <div className="aesop-nav-top">
-          <div className="flex h-full min-w-0 items-center lg:gap-2 xl:gap-4">
+          <div className="nav-start flex h-full min-w-0 items-center lg:gap-2 xl:gap-4">
             <button
               type="button"
               aria-label="Toggle navigation menu"
@@ -225,7 +236,7 @@ export default function Navbar({ loginHref = "/login", onLoginClick }: {
           {/* Right Section: Search Icon, Account Icon, Cart Icon */}
           <div className="nav-right flex items-center justify-end gap-0.5 sm:gap-1">
             {/* Search Icon */}
-            <div className="relative flex items-center justify-center">
+            <div className="nav-search-trigger relative flex items-center justify-center">
               <button
                 type="button"
                 aria-label="Search"
@@ -239,7 +250,7 @@ export default function Navbar({ loginHref = "/login", onLoginClick }: {
               </button>
             </div>
 
-            <div className="group relative flex items-center justify-center">
+            <div className="nav-account-trigger group relative flex min-w-0 items-center justify-center">
               <Link
                 href={accountHref}
                 onClick={user ? undefined : onLoginClick}
@@ -247,12 +258,12 @@ export default function Navbar({ loginHref = "/login", onLoginClick }: {
                 aria-label="Account & Wishlist"
               >
                 <UserIcon />
-                <span className="hidden min-w-0 text-left lg:block">
+                <span className="block min-w-0 text-left">
                   <span className="block max-w-32 truncate text-[11px] leading-tight text-zinc-600">
                     {firstName ? `Hello, ${firstName}` : user ? "Welcome back" : "Hello, sign in"}
                   </span>
-                  <span className="flex items-center gap-1 text-[13px] leading-tight font-semibold whitespace-nowrap">
-                    Account &amp; Wishlist <ChevronDown size={13} aria-hidden="true" />
+                  <span className="flex items-center gap-1 text-[11px] leading-tight font-semibold whitespace-nowrap lg:text-[13px]">
+                    Account &amp; Wishlist <ChevronDown size={13} aria-hidden="true" className="hidden lg:block" />
                   </span>
                 </span>
               </Link>
@@ -297,7 +308,7 @@ export default function Navbar({ loginHref = "/login", onLoginClick }: {
             <button
               type="button"
               onClick={openWishlist}
-              className="nav-cart-badge flex items-center justify-center w-6 h-6 sm:w-8 sm:h-8 text-zinc-900 hover:opacity-60 transition-opacity relative cursor-pointer"
+              className="nav-wishlist-trigger nav-cart-badge flex items-center justify-center w-6 h-6 sm:w-8 sm:h-8 text-zinc-900 hover:opacity-60 transition-opacity relative cursor-pointer"
               aria-label="View Wishlist"
               title="View Wishlist"
             >
@@ -309,7 +320,7 @@ export default function Navbar({ loginHref = "/login", onLoginClick }: {
             <button
               type="button"
               onClick={openCart}
-              className="nav-cart-badge flex items-center justify-center w-6 h-6 sm:w-8 sm:h-8 text-zinc-900 hover:opacity-60 transition-opacity relative cursor-pointer"
+              className="nav-bag-trigger nav-cart-badge flex items-center justify-center w-6 h-6 sm:w-8 sm:h-8 text-zinc-900 hover:opacity-60 transition-opacity relative cursor-pointer"
               aria-label="View Cart"
               title="View Cart"
             >
@@ -521,31 +532,28 @@ export default function Navbar({ loginHref = "/login", onLoginClick }: {
                 )}
               </div>
 
-              {/* Category Rows matching evrydae.com layout */}
               <div className="flex flex-col">
-                <Link
-                  href="/#section-3d-model"
-                  onClick={(e) => {
-                    setMobileMenuOpen(false);
-                    handleShakersClick(e);
-                  }}
-                  className="flex items-center justify-between h-[54px] border-b border-zinc-100 text-[13px] font-medium uppercase tracking-[0.08em] text-zinc-600 hover:text-zinc-900 transition-colors"
-                >
-                  <span>SHOP BY CATEGORY</span>
-                  <svg className="w-3.5 h-3.5 text-zinc-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="m19.5 8.25-7.5 7.5-7.5-7.5" />
-                  </svg>
-                </Link>
-                <Link
-                  href="/collections"
-                  onClick={() => setMobileMenuOpen(false)}
-                  className="flex items-center justify-between h-[54px] border-b border-zinc-100 text-[13px] font-medium uppercase tracking-[0.08em] text-zinc-600 hover:text-zinc-900 transition-colors"
-                >
-                  <span>COLLECTIONS</span>
-                  <svg className="w-3.5 h-3.5 text-zinc-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="m19.5 8.25-7.5 7.5-7.5-7.5" />
-                  </svg>
-                </Link>
+                {mobileDropdowns.map(({ label, links }) => (
+                  <details key={label} name="mobile-shop-navigation" className="group border-b border-zinc-100">
+                    <summary className="flex h-[54px] cursor-pointer list-none items-center justify-between text-[13px] font-medium uppercase tracking-[0.08em] text-zinc-600 transition-colors hover:text-zinc-900 [&::-webkit-details-marker]:hidden">
+                      <span>{label}</span>
+                      <ChevronDown size={14} aria-hidden="true" className="text-zinc-400 transition-transform group-open:rotate-180" />
+                    </summary>
+                    <ul className="pb-2 pl-3">
+                      {links.map(({ name, slug }) => (
+                        <li key={slug}>
+                          <Link
+                            href={slug === "all" ? "/collections" : `/collections/${slug}`}
+                            onClick={() => setMobileMenuOpen(false)}
+                            className="flex min-h-11 items-center text-[13px] font-medium text-zinc-600 hover:text-zinc-900"
+                          >
+                            {name}
+                          </Link>
+                        </li>
+                      ))}
+                    </ul>
+                  </details>
+                ))}
 
                 <button
                   type="button"

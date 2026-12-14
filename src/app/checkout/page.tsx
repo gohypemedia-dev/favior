@@ -166,15 +166,19 @@ export default function CheckoutPage() {
         const locality = await getDeliveryLocation(coords);
         setFormData((prev) => prev.zipCode === formData.zipCode ? {
           ...prev,
-          address: prev.address === formData.address ? locality.address || prev.address : prev.address,
+          address: prev.address === formData.address && (locality.hasStreetAddress || !prev.address.trim())
+            ? locality.address || prev.address
+            : prev.address,
           city: prev.city === formData.city ? locality.city || prev.city : prev.city,
           state: prev.state === formData.state ? locality.state || prev.state : prev.state,
           zipCode: locality.zipCode || prev.zipCode,
         } : prev);
         setAddressFeedback(null);
-        setLocationMessage(locality.address
+        setLocationMessage(locality.hasStreetAddress
           ? "Review the detected address and add your flat or house number if needed."
-          : "Review the detected details and enter your street address.");
+          : locality.address
+            ? "Area detected. Add any missing street, house or flat details."
+            : "Review the detected details and enter your street address.");
       } catch {
         setLocationMessage("We couldn't look up your address. Try again or enter it manually.");
       } finally {

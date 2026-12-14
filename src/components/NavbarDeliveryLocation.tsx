@@ -110,12 +110,12 @@ export default function NavbarDeliveryLocation() {
       <DialogTrigger
         aria-label={`Delivery location, ${locationLabel}`}
         title={`Delivery location, ${locationLabel}`}
-        className="flex h-11 shrink-0 cursor-pointer items-center gap-2 rounded-lg px-2 text-left text-zinc-900 transition-colors hover:bg-zinc-100 focus-visible:outline-2 focus-visible:outline-offset-2 lg:h-12 xl:h-13 xl:gap-2.5 xl:px-3"
+        className="nav-delivery-trigger flex h-11 min-w-0 shrink-0 cursor-pointer items-center gap-2 rounded-lg px-2 text-left text-zinc-900 transition-colors hover:bg-zinc-100 focus-visible:outline-2 focus-visible:outline-offset-2 lg:h-12 xl:h-13 xl:gap-2.5 xl:px-3"
       >
         <MapPin strokeWidth={1.7} aria-hidden="true" className="size-5 shrink-0 xl:size-6" />
-        <span className="hidden w-25 lg:block xl:w-33">
-          <span className="block text-xs leading-tight text-zinc-600 xl:text-[13px]">Deliver to</span>
-          <span className="flex gap-1 text-sm leading-tight font-semibold xl:text-base">
+        <span className="block min-w-0 lg:w-25 xl:w-33">
+          <span className="block text-[11px] leading-tight text-zinc-600 lg:text-xs xl:text-[13px]">Deliver to</span>
+          <span className="flex gap-1 text-xs leading-tight font-semibold lg:text-sm xl:text-base">
             {saved ? (
               <>
                 {saved.city && <span className="truncate">{saved.city}</span>}

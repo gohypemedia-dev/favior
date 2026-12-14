@@ -244,6 +244,11 @@ export const collectionCategories: CollectionCategory[] = [
   },
 ];
 
+export function getAvailableCollectionCategories(products: CatalogItem[]) {
+  const availableCategories = new Set(products.map(({ category }) => category));
+  return collectionCategories.filter(({ key }) => key === "all" || availableCategories.has(key));
+}
+
 export const collectionsRegistry: Record<string, CollectionDetail> = {
   all: {
     slug: "all",

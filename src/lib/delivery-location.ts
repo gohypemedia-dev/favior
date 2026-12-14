@@ -13,12 +13,13 @@ async function getDeliveryLocality({ latitude, longitude }: GeolocationCoordinat
 
   const data = await response.json();
   const read = (value: unknown) => typeof value === "string" ? value.trim() : "";
-  const city = read(data.city) || read(data.locality);
+  const neighborhood = read(data.locality);
+  const city = read(data.city) || neighborhood;
   const state = read(data.principalSubdivision);
   const zipCode = read(data.postcode);
   if (!city && !state && !zipCode) throw new Error("No delivery locality found");
 
-  return { city, state, zipCode };
+  return { address: neighborhood !== city && neighborhood !== state ? neighborhood : "", city, state, zipCode };
 }
 
 export async function getDeliveryLocation(coords: GeolocationCoordinates) {
@@ -29,16 +30,21 @@ export async function getDeliveryLocation(coords: GeolocationCoordinates) {
     signal: AbortSignal.timeout(6500),
   }).then(async (response) => response.ok ? await response.json() as {
     address: string; city: string; state: string; zipCode: string;
+    precision?: "house" | "street" | "locality";
   } | null : null).catch(() => null);
 
-  if (street?.address && street.city && street.state && street.zipCode) return street;
+  const hasStreetAddress = Boolean(street?.address && street.precision !== "locality");
+  if (street && hasStreetAddress && street.city && street.state && street.zipCode) {
+    return { ...street, hasStreetAddress };
+  }
 
   const locality = await getDeliveryLocality(coords).catch(() => null);
   if (!locality && !street?.address && !street?.city && !street?.state && !street?.zipCode) {
     throw new Error("No delivery location found");
   }
   return {
-    address: street?.address || "",
+    address: street?.address || locality?.address || "",
+    hasStreetAddress,
     city: street?.city || locality?.city || "",
     state: street?.state || locality?.state || "",
     zipCode: street?.zipCode || locality?.zipCode || "",
