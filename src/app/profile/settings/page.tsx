@@ -1,4 +1,5 @@
 import { getCurrentUser } from "@/lib/server/dal/auth";
+import { getUserByIdWithPassword } from "@/lib/server/dal/users.dal";
 import { redirect } from "next/navigation";
 import Link from "next/link";
 import ProfileForm from "../profile-form";
@@ -8,6 +9,8 @@ import { Settings } from "lucide-react";
 export default async function SettingsPage() {
   const user = await getCurrentUser();
   if (!user) redirect("/login");
+  const account = await getUserByIdWithPassword(user.id);
+  if (!account) redirect("/login");
 
   return (
     <>
@@ -18,7 +21,7 @@ export default async function SettingsPage() {
       <Link href="/profile/addresses" style={{ display: "inline-block", marginTop: "24px", fontSize: "14px", textDecoration: "underline" }}>
         Manage saved addresses
       </Link>
-      <PasswordForm />
+      <PasswordForm hasPassword={Boolean(account.passwordHash)} />
     </>
   );
 }

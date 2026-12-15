@@ -7,7 +7,7 @@ import bcrypt from "bcryptjs";
 import { getSessionToken, hashToken } from "@/lib/server/auth/session-utils";
 import { getUserByIdWithPassword } from "@/lib/server/dal/users.dal";
 
-type PasswordChangeState = { error?: string; success?: boolean };
+type PasswordChangeState = { error?: string; success?: "added" | "changed" };
 
 export async function changeProfilePassword(
   _previousState: PasswordChangeState,
@@ -21,11 +21,8 @@ export async function changeProfilePassword(
   const newPassword = formData.get("newPassword");
   const confirmation = formData.get("confirmPassword");
 
-  if (typeof currentPassword !== "string" || !currentPassword) {
-    return { error: "Enter your current password." };
-  }
-  if (typeof newPassword !== "string" || newPassword.length < 6) {
-    return { error: "Use at least 6 characters for your new password." };
+  if (typeof newPassword !== "string" || newPassword.length < 8) {
+    return { error: "Use at least 8 characters for your new password." };
   }
   if (Buffer.byteLength(newPassword, "utf8") > 72) {
     return { error: "Your new password is too long. Use 72 bytes or fewer." };
@@ -36,11 +33,19 @@ export async function changeProfilePassword(
 
   try {
     const account = await getUserByIdWithPassword(user.id);
-    if (!account || !(await bcrypt.compare(currentPassword, account.passwordHash))) {
-      return { error: "Current password is incorrect." };
-    }
-    if (await bcrypt.compare(newPassword, account.passwordHash)) {
-      return { error: "Choose a password different from your current one." };
+    if (!account) return { error: "Please sign in again." };
+
+    const hasPassword = Boolean(account.passwordHash);
+    if (hasPassword) {
+      if (typeof currentPassword !== "string" || !currentPassword) {
+        return { error: "Enter your current password." };
+      }
+      if (!(await bcrypt.compare(currentPassword, account.passwordHash))) {
+        return { error: "Current password is incorrect." };
+      }
+      if (await bcrypt.compare(newPassword, account.passwordHash)) {
+        return { error: "Choose a password different from your current one." };
+      }
     }
 
     const passwordHash = await bcrypt.hash(newPassword, 12);
@@ -57,11 +62,15 @@ export async function changeProfilePassword(
       return true;
     });
 
-    return changed
-      ? { success: true }
-      : { error: "Your password changed in another request. Try again with your current password." };
+    if (!changed) {
+      revalidatePath("/profile/settings");
+      return { error: "Your password changed in another request. Check the form and try again." };
+    }
+
+    revalidatePath("/profile/settings");
+    return { success: hasPassword ? "changed" : "added" };
   } catch {
-    return { error: "Could not change your password. Please try again." };
+    return { error: "Could not save your password. Please try again." };
   }
 }
 
