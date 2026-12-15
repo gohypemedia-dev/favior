@@ -162,7 +162,7 @@ export function ProductGallery({ images, animateBottle = false }: { images: Prod
           <div
             className="w-full grid"
             style={{
-              gridTemplateColumns: `repeat(${Math.min(images.length, 4)}, minmax(0, 60px))`,
+              gridTemplateColumns: `repeat(${Math.min(images.length, animateBottle ? 5 : 4)}, minmax(0, 60px))`,
               justifyContent: "center",
               gap: "8px",
             }}

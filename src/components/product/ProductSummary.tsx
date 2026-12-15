@@ -511,7 +511,7 @@ export function ProductSummary({
                       <span className="relative block aspect-square border-b border-neutral-100">
                         <Image src={preview} alt="" fill sizes="96px" className="object-contain p-1.5" />
                       </span>
-                      <span className="block px-2 py-1.5 tabular-nums">
+                      <span className="block tabular-nums" style={{ padding: "6px 10px" }}>
                         <span className="sr-only">{color.name} </span>
                         <span className="block text-sm font-semibold text-neutral-900">{product.price}</span>
                         {hasDiscount && (

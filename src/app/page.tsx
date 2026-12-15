@@ -272,6 +272,7 @@ async function HomeContent({ banners }: { banners: HomeBanners }) {
 
       {/* ── Featured Products Grid ── */}
       <CardGridSection
+        id="bestsellers"
         title="Bestsellers"
         products={products.slice(0, 4)}
         viewAllHref="/all-products"

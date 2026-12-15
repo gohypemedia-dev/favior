@@ -4,7 +4,7 @@ import React, { useState, useEffect, useRef } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
 import { CartIcon } from "@/components/ui/cart-icon";
-import { ChevronDown, LogOut } from "lucide-react";
+import { ChevronDown, Flame, LogOut } from "lucide-react";
 import { useCart } from "@/context/CartContext";
 import { useWishlist } from "@/context/WishlistContext";
 import { authClient } from "@/lib/auth-client";
@@ -16,8 +16,17 @@ import NavbarDeliveryLocation from "./NavbarDeliveryLocation";
 import accountMenu from "./NavbarAccountMenu.module.css";
 
 const shopCategorySlugs = ["shakers", "duffle-bags", "gym-towels", "bundles"];
-const shopCategories = collectionCategories.filter(({ slug }) => shopCategorySlugs.includes(slug));
 const defaultCollectionCategories = collectionCategories.filter(({ slug }) => slug === "all" || shopCategorySlugs.includes(slug));
+const bestsellersHref = "/#bestsellers";
+
+const CollectionsIcon = () => (
+  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+    <circle cx="6" cy="6" r="3.5" />
+    <circle cx="18" cy="6" r="3.5" />
+    <circle cx="6" cy="18" r="3.5" />
+    <circle cx="18" cy="18" r="3.5" />
+  </svg>
+);
 
 const SearchIcon = () => (
   <svg
@@ -84,10 +93,6 @@ export function CollectionNavbar({ collectionLinks }: Pick<NavbarProps, "collect
 }
 
 export default function Navbar({ loginHref = "/login", onLoginClick, collectionLinks = defaultCollectionCategories, submittedSearch = "" }: NavbarProps = {}) {
-  const mobileDropdowns = [
-    { label: "Shop by Category", links: shopCategories },
-    { label: "Collections", links: collectionLinks },
-  ];
   const [isVisible, setIsVisible] = useState(true);
   const [isScrolled, setIsScrolled] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
@@ -122,16 +127,6 @@ export default function Navbar({ loginHref = "/login", onLoginClick, collectionL
   const accountHref = user ? (user.role === "ADMIN" ? "/dashboard" : "/profile") : loginHref;
   const lastScrollY = useRef(0);
   const ticking = useRef(false);
-
-  const handleShakersClick = (e: React.MouseEvent) => {
-    if (typeof window !== "undefined" && window.location.pathname === "/") {
-      e.preventDefault();
-      const el = document.getElementById("section-3d-model");
-      if (el) {
-        el.scrollIntoView({ behavior: "smooth" });
-      }
-    }
-  };
 
   useEffect(() => {
     if (mobileMenuOpen) {
@@ -213,8 +208,18 @@ export default function Navbar({ loginHref = "/login", onLoginClick, collectionL
 
             <div className="nav-left nav-desktop-left hidden lg:flex">
               <ul className="nav-category-links">
-                <li><Link href="/#section-3d-model" onClick={handleShakersClick}>SHOP BY CATEGORY</Link></li>
-                <li><Link href="/collections">Collections</Link></li>
+                <li>
+                  <Link href={bestsellersHref}>
+                    <Flame size={15} aria-hidden="true" />
+                    Bestsellers
+                  </Link>
+                </li>
+                <li>
+                  <Link href="/collections">
+                    <CollectionsIcon />
+                    Collections
+                  </Link>
+                </li>
               </ul>
             </div>
           </div>
@@ -531,27 +536,36 @@ export default function Navbar({ loginHref = "/login", onLoginClick, collectionL
               </div>
 
               <div className="flex flex-col">
-                {mobileDropdowns.map(({ label, links }) => (
-                  <details key={label} name="mobile-shop-navigation" className="group border-b border-zinc-100">
-                    <summary className="flex h-[54px] cursor-pointer list-none items-center justify-between text-[13px] font-medium uppercase tracking-[0.08em] text-zinc-600 transition-colors hover:text-zinc-900 [&::-webkit-details-marker]:hidden">
-                      <span>{label}</span>
-                      <ChevronDown size={14} aria-hidden="true" className="text-zinc-400 transition-transform group-open:rotate-180" />
-                    </summary>
-                    <ul className="pb-2 pl-3">
-                      {links.map(({ name, slug }) => (
-                        <li key={slug}>
-                          <Link
-                            href={slug === "all" ? "/collections" : `/collections/${slug}`}
-                            onClick={() => setMobileMenuOpen(false)}
-                            className="flex min-h-11 items-center text-[13px] font-medium text-zinc-600 hover:text-zinc-900"
-                          >
-                            {name}
-                          </Link>
-                        </li>
-                      ))}
-                    </ul>
-                  </details>
-                ))}
+                <Link
+                  href={bestsellersHref}
+                  onClick={() => setMobileMenuOpen(false)}
+                  className="flex h-[54px] items-center gap-2 border-b border-zinc-100 text-[13px] font-semibold uppercase tracking-[0.08em] text-zinc-600 transition-colors hover:text-zinc-900"
+                >
+                  <Flame size={15} aria-hidden="true" />
+                  Bestsellers
+                </Link>
+                <details className="group border-b border-zinc-100">
+                  <summary className="flex h-[54px] cursor-pointer list-none items-center justify-between text-[13px] font-semibold uppercase tracking-[0.08em] text-zinc-600 transition-colors hover:text-zinc-900 [&::-webkit-details-marker]:hidden">
+                    <span className="flex items-center gap-2">
+                      <CollectionsIcon />
+                      Collections
+                    </span>
+                    <ChevronDown size={14} aria-hidden="true" className="text-zinc-400 transition-transform group-open:rotate-180" />
+                  </summary>
+                  <ul className="pb-2 pl-3">
+                    {collectionLinks.map(({ name, slug }) => (
+                      <li key={slug}>
+                        <Link
+                          href={slug === "all" ? "/collections" : `/collections/${slug}`}
+                          onClick={() => setMobileMenuOpen(false)}
+                          className="flex min-h-11 items-center text-[13px] font-medium text-zinc-600 hover:text-zinc-900"
+                        >
+                          {name}
+                        </Link>
+                      </li>
+                    ))}
+                  </ul>
+                </details>
 
                 <button
                   type="button"

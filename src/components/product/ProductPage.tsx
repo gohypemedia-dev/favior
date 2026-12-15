@@ -12,6 +12,12 @@ import { formatShakerPrice } from "@/lib/shaker-product";
 import styles from "./ProductPage.module.css";
 
 const isNudeColor = (color: string) => /nude|desert|dune/i.test(color);
+const shakerViews = [
+  { file: "three-quarter", label: "three-quarter view" },
+  { file: "side", label: "side view" },
+  { file: "back", label: "back view" },
+  { file: "lid", label: "lid from above" },
+];
 
 export function ProductPage({ product, shaker }: {
   product: ProductDetail;
@@ -55,8 +61,16 @@ export function ProductPage({ product, shaker }: {
     };
   }, [isShaker, product.gallery, product.title, shaker, variant?.image]);
 
-  const currentGallery = shakerImages
-    ? isNudeColor(selectedColor) ? [shakerImages.nude, shakerImages.black] : [shakerImages.black, shakerImages.nude]
+  const shakerColor = isNudeColor(selectedColor) ? "nude" : "black";
+  const selectedShakerImage = shakerImages?.[shakerColor];
+  const currentGallery = selectedShakerImage
+    ? [
+        selectedShakerImage,
+        ...shakerViews.map(({ file, label }) => ({
+          src: `/shaker-gallery/${shakerColor}-${file}.webp`,
+          alt: `${selectedShakerImage.alt}, ${label}`,
+        })),
+      ]
     : product.gallery;
   const colorPreviews = shakerImages && Object.fromEntries(product.colors.map(({ name }) => [
     name, (isNudeColor(name) ? shakerImages.nude : shakerImages.black).src,

@@ -6,6 +6,7 @@ import { ProductCardRow } from "./ProductCardRow";
 import headingStyles from "./ProductSectionHeading.module.css";
 
 interface CardGridSectionProps {
+  id?: string;
   title?: string;
   subtitle?: string;
   products: Product[];
@@ -16,6 +17,7 @@ interface CardGridSectionProps {
 }
 
 export function CardGridSection({
+  id,
   title = "Bestsellers",
   products,
   viewAllHref = "/all-products",
@@ -25,7 +27,8 @@ export function CardGridSection({
 }: CardGridSectionProps) {
   return (
     <section
-      className="w-full relative block overflow-hidden"
+      id={id}
+      className="w-full relative block overflow-hidden scroll-mt-24"
       style={{
         backgroundColor: "#ffffff",
         paddingTop: "40px",
