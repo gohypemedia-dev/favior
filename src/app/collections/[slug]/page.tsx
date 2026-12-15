@@ -1,14 +1,12 @@
 import { loadCatalogProducts } from "@/lib/server/catalog-products";
 import type { Metadata } from "next";
+import { connection } from "next/server";
 import AnnouncementBar from "@/components/AnnouncementBar";
-import Navbar from "@/components/Navbar";
+import { CollectionNavbar } from "@/components/Navbar";
 import { CollectionPage } from "@/components/collection/CollectionPage";
 import FaqSection from "@/components/FaqSection";
 import SiteFooter from "@/components/SiteFooter";
 import { getAvailableCollectionCategories, getCollectionBySlug } from "@/components/collection/collectionData";
-
-export const dynamic = 'force-dynamic';
-
 
 interface PageProps {
   params: Promise<{ slug: string }>;
@@ -30,6 +28,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 }
 
 export default async function CollectionDetailPage({ params }: PageProps) {
+  await connection();
   const { slug } = await params;
   const collection = getCollectionBySlug(slug);
   const categoryKey = collection.categoryKey;
@@ -39,7 +38,7 @@ export default async function CollectionDetailPage({ params }: PageProps) {
   return (
     <div className="min-h-screen flex flex-col bg-white">
       <AnnouncementBar />
-      <Navbar collectionLinks={getAvailableCollectionCategories(products)} />
+      <CollectionNavbar collectionLinks={getAvailableCollectionCategories(products)} />
       <div className="pt-14 sm:pt-16 flex-1 flex flex-col">
         <CollectionPage
           initialCollection={collection}

@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState, useEffect, useRef } from "react";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
 import { CartIcon } from "@/components/ui/cart-icon";
 import { ChevronDown, LogOut } from "lucide-react";
@@ -71,11 +71,19 @@ const UserIcon = () => (
   </svg>
 );
 
-export default function Navbar({ loginHref = "/login", onLoginClick, collectionLinks = defaultCollectionCategories }: {
+type NavbarProps = {
   loginHref?: string;
   onLoginClick?: () => void;
   collectionLinks?: CollectionCategory[];
-} = {}) {
+  submittedSearch?: string;
+};
+
+export function CollectionNavbar({ collectionLinks }: Pick<NavbarProps, "collectionLinks">) {
+  const searchParams = useSearchParams();
+  return <Navbar collectionLinks={collectionLinks} submittedSearch={searchParams.get("search") ?? ""} />;
+}
+
+export default function Navbar({ loginHref = "/login", onLoginClick, collectionLinks = defaultCollectionCategories, submittedSearch = "" }: NavbarProps = {}) {
   const mobileDropdowns = [
     { label: "Shop by Category", links: shopCategories },
     { label: "Collections", links: collectionLinks },
@@ -83,22 +91,28 @@ export default function Navbar({ loginHref = "/login", onLoginClick, collectionL
   const [isVisible, setIsVisible] = useState(true);
   const [isScrolled, setIsScrolled] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const [searchOpen, setSearchOpen] = useState(false);
+  const [searchVisibility, setSearchVisibility] = useState<{ query: string; open: boolean } | null>(null);
   const [menuSearchOpen, setMenuSearchOpen] = useState(false);
-  const [searchQuery, setSearchQuery] = useState("");
+  const [searchDraft, setSearchDraft] = useState<{ query: string; value: string } | null>(null);
+  const searchOpen = searchVisibility?.query === submittedSearch ? searchVisibility.open : Boolean(submittedSearch.trim());
+  const searchQuery = searchDraft?.query === submittedSearch ? searchDraft.value : submittedSearch;
+  const setSearchOpen = (open: boolean) => setSearchVisibility({ query: submittedSearch, open });
+  const setSearchQuery = (value: string) => setSearchDraft({ query: submittedSearch, value });
   const router = useRouter();
   const { totalItems, openCart } = useCart();
 
   const handleSearchSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     const q = searchQuery.trim();
-    setSearchOpen(false);
+    setSearchOpen(true);
+    setSearchQuery(q);
     setMenuSearchOpen(false);
     setMobileMenuOpen(false);
-    if (q) {
-      router.push(`/collections?search=${encodeURIComponent(q)}`);
+    const href = q ? `/collections?search=${encodeURIComponent(q)}` : "/collections";
+    if (window.location.pathname === "/collections") {
+      window.history.pushState(null, "", href);
     } else {
-      router.push("/collections");
+      router.push(href);
     }
   };
   const { totalItems: wishlistTotalItems, openWishlist } = useWishlist();
@@ -167,7 +181,7 @@ export default function Navbar({ loginHref = "/login", onLoginClick, collectionL
     <>
       <header
         className={`aesop-header ${isScrolled ? "is-scrolled" : ""
-          } ${isVisible ? "nav-visible" : "nav-hidden"}`}
+          } ${isVisible || searchOpen ? "nav-visible" : "nav-hidden"}`}
       >
         <div className="aesop-nav-top">
           <div className="nav-start flex h-full min-w-0 items-center lg:gap-2 xl:gap-4">
@@ -226,7 +240,7 @@ export default function Navbar({ loginHref = "/login", onLoginClick, collectionL
                 aria-label="Search"
                 aria-expanded={searchOpen}
                 aria-controls="navbar-search"
-                onClick={() => setSearchOpen((prev) => !prev)}
+                onClick={() => setSearchOpen(!searchOpen)}
                 className="nav-icon-link flex items-center justify-center w-6 h-6 sm:w-8 sm:h-8 cursor-pointer text-zinc-900 hover:opacity-60 transition-opacity"
                 title="Search"
               >
@@ -351,7 +365,7 @@ export default function Navbar({ loginHref = "/login", onLoginClick, collectionL
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder="Search products"
-                autoFocus
+                autoFocus={!submittedSearch}
                 style={{
                   flex: 1,
                   backgroundColor: "transparent",
@@ -407,7 +421,7 @@ export default function Navbar({ loginHref = "/login", onLoginClick, collectionL
                 className="nav-search-close"
                 onClick={() => {
                   setSearchOpen(false);
-                  setSearchQuery("");
+                  setSearchDraft(null);
                 }}
                 aria-label="Close search"
                 style={{

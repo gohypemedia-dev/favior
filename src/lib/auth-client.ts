@@ -7,26 +7,37 @@ type SessionUser = {
   role: "ADMIN" | "CUSTOMER";
 };
 
+type SessionData = { user: SessionUser | null };
+let pendingSession: Promise<SessionData> | undefined;
+
+function loadSession() {
+  pendingSession ??= fetch("/api/auth/me")
+    .then(async (res) => {
+      if (!res.ok) throw new Error("Failed to fetch session");
+      const { user } = await res.json();
+      return { user: user || null };
+    })
+    .finally(() => { pendingSession = undefined; });
+  return pendingSession;
+}
+
 export const authClient = {
   useSession: () => {
-    const [data, setData] = useState<{ user: SessionUser | null } | null>(null);
+    const [data, setData] = useState<SessionData | null>(null);
     const [isPending, setIsPending] = useState(true);
     const [error, setError] = useState<Error | null>(null);
 
     useEffect(() => {
-      fetch("/api/auth/me")
-        .then((res) => {
-          if (!res.ok) throw new Error("Failed to fetch session");
-          return res.json();
-        })
-        .then((json) => {
-          setData({ user: json.user || null });
-          setIsPending(false);
-        })
+      let active = true;
+      loadSession()
+        .then((session) => { if (active) setData(session); })
         .catch((err) => {
-          setError(err);
-          setIsPending(false);
+          if (active) setError(err);
+        })
+        .finally(() => {
+          if (active) setIsPending(false);
         });
+      return () => { active = false; };
     }, []);
 
     return { data, isPending, error };

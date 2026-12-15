@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server"
+import { invalidateStorefrontBanners } from "@/lib/server/storefront-cache"
 import { verifySession } from "@/lib/server/dal/auth"
 import { listBanners, createBanner } from "@/lib/server/controllers/banners.controller"
 
@@ -41,6 +42,7 @@ export async function POST(request: Request) {
       isActive: body.isActive !== undefined ? Boolean(body.isActive) : true,
     })
 
+    invalidateStorefrontBanners()
     return NextResponse.json(banner, { status: 201 })
   } catch (error: any) {
     console.error("Failed to create banner:", error)

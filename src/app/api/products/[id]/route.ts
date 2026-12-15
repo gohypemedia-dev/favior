@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { invalidateStorefrontCatalog } from "@/lib/server/storefront-cache";
 import { revalidatePath } from "next/cache";
 import * as productsController from "@/lib/server/controllers/products.controller";
 import { requireAdmin, AuthError } from "@/lib/server/dal/auth";
@@ -27,6 +28,7 @@ export async function PUT(request: NextRequest, { params }: RouteParams) {
     const { id } = await params;
     const body = await request.json();
     const product = await productsController.updateProduct(id, body);
+    invalidateStorefrontCatalog();
     revalidatePath("/");
     return NextResponse.json({ success: true, data: product });
   } catch (error) {
@@ -45,6 +47,7 @@ export async function DELETE(_request: NextRequest, { params }: RouteParams) {
     await requireAdmin();
     const { id } = await params;
     await productsController.deleteProduct(id);
+    invalidateStorefrontCatalog();
     revalidatePath("/");
     return NextResponse.json({ success: true, message: "Product deleted" });
   } catch (error) {

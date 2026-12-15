@@ -52,8 +52,7 @@ export default function ShakerBanner({ href, name, price }: { href: string; name
               alt="FAVIOR Premium Gym Shaker on a workout bench"
               fill
               unoptimized
-              loading="eager"
-              fetchPriority="low"
+              loading="lazy"
               sizes="(min-width: 768px) 50vw, 100vw"
               className={styles.image}
               onLoad={() => setImageLoaded(true)}

@@ -1,12 +1,14 @@
 import "server-only";
+import { unstable_cache } from "next/cache";
 
 import { getCollectionBySlug, type CatalogItem } from "@/components/collection/collectionData";
 import { db } from "@/lib/db";
+import { CATALOG_CACHE_TAG } from "@/lib/server/storefront-cache";
 import { getFitnessProductDetails, gymKitDetails, gymTowelDetails } from "@/lib/fitness-product-details";
 import { isGymBagSlug } from "@/lib/gym-bag-product";
 import { groupShakerProducts, isShakerCatalogSlug, SHAKER_PRICE, SHAKER_PRODUCT_SLUG } from "@/lib/shaker-product";
 
-export async function loadCatalogProducts(): Promise<CatalogItem[]> {
+export const loadCatalogProducts = unstable_cache(async (): Promise<CatalogItem[]> => {
   const products = await db.product.findMany({
     include: { colors: true, category: { select: { slug: true } } },
     orderBy: { createdAt: "desc" },
@@ -47,4 +49,4 @@ export async function loadCatalogProducts(): Promise<CatalogItem[]> {
   })).map((product) => product.slug === SHAKER_PRODUCT_SLUG
     ? { ...product, numericPrice: Number(SHAKER_PRICE) }
     : product);
-}
+}, ["collection-products"], { tags: [CATALOG_CACHE_TAG], revalidate: 30 });

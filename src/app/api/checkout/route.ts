@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { invalidateStorefrontCatalog } from "@/lib/server/storefront-cache";
 import { getCurrentUser } from "@/lib/server/dal/auth";
 import { createOrder } from "@/lib/server/controllers/orders.controller";
 import { isShakerVariantSlug } from "@/lib/shaker-product";
@@ -71,6 +72,7 @@ export async function POST(req: Request) {
 
     const order = await createOrder(orderInput);
 
+    invalidateStorefrontCatalog();
     return NextResponse.json({ success: true, order });
   } catch (error: any) {
     console.error("Checkout error:", error);

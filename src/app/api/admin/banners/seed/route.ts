@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server"
+import { invalidateStorefrontBanners } from "@/lib/server/storefront-cache"
 import { verifySession } from "@/lib/server/dal/auth"
 import { listBanners, DEFAULT_HERO_BANNERS } from "@/lib/server/controllers/banners.controller"
 import { db } from "@/lib/db"
@@ -20,6 +21,7 @@ export async function POST() {
       }
     }
 
+    invalidateStorefrontBanners()
     const banners = await listBanners()
     return NextResponse.json(banners)
   } catch (error: any) {

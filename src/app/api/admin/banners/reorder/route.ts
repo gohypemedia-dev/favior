@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server"
+import { invalidateStorefrontBanners } from "@/lib/server/storefront-cache"
 import { verifySession } from "@/lib/server/dal/auth"
 import { reorderBanners, listBanners } from "@/lib/server/controllers/banners.controller"
 
@@ -16,6 +17,7 @@ export async function POST(request: Request) {
     }
 
     await reorderBanners(bannerIds)
+    invalidateStorefrontBanners()
     const updatedBanners = await listBanners()
     return NextResponse.json(updatedBanners)
   } catch (error: any) {

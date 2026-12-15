@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server"
+import { invalidateStorefrontBanners } from "@/lib/server/storefront-cache"
 import { verifySession } from "@/lib/server/dal/auth"
 import { updateBanner, deleteBanner } from "@/lib/server/controllers/banners.controller"
 
@@ -28,6 +29,7 @@ export async function PATCH(
     if (body.isActive !== undefined) updateData.isActive = Boolean(body.isActive)
 
     const updated = await updateBanner(id, updateData)
+    invalidateStorefrontBanners()
     return NextResponse.json(updated)
   } catch (error: any) {
     console.error("Failed to update banner:", error)
@@ -47,6 +49,7 @@ export async function DELETE(
   const { id } = await params
   try {
     await deleteBanner(id)
+    invalidateStorefrontBanners()
     return NextResponse.json({ success: true })
   } catch (error: any) {
     console.error("Failed to delete banner:", error)

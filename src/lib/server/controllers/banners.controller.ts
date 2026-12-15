@@ -1,3 +1,5 @@
+import { unstable_cache } from "next/cache"
+import { BANNERS_CACHE_TAG } from "@/lib/server/storefront-cache"
 import { db } from "@/lib/db"
 import { PRODUCT_HIGHLIGHT_IDS } from "@/lib/product-highlights"
 import { GYM_BAG_DESCRIPTION, GYM_BAG_TITLE } from "@/lib/gym-bag-product"
@@ -137,30 +139,25 @@ export async function listBanners(category?: string) {
   })
 }
 
+const loadPublicBanners = unstable_cache(async () => {
+  const stored = await db.heroBanner.findMany({ where: excludeProductHighlights })
+  const categories = new Set(stored.map((banner) => banner.category))
+  const missing = stored.length === 0
+    ? DEFAULT_HERO_BANNERS
+    : DEFAULT_HERO_BANNERS.filter((banner) => banner.category !== "hero" && !categories.has(banner.category))
+  return [
+    ...stored.filter((banner) => banner.isActive && banner.category !== "3d_shaker"),
+    ...missing.map((banner) => ({ ...banner, id: `default-${banner.sortOrder}` })),
+  ].sort((first, second) => first.sortOrder - second.sortOrder)
+}, ["public-home-banners"], { tags: [BANNERS_CACHE_TAG], revalidate: 60 })
+
 export async function listActiveBanners(category?: string): Promise<Omit<HeroBannerItem, "createdAt" | "updatedAt">[]> {
-  try {
-    await ensureDefaultBannersSeeded()
-    const where: any = { ...excludeProductHighlights, isActive: true }
-    if (category && category !== "all") {
-      if (category === "hero") {
-        where.OR = [{ category: "hero" }, { category: null }]
-      } else {
-        where.category = category
-      }
-    } else {
-      where.OR = [{ category: null }, { category: { not: "3d_shaker" } }]
-    }
-    return await (db as any).heroBanner.findMany({
-      where,
-      orderBy: { sortOrder: "asc" },
-    })
-  } catch (err) {
-    console.error("Error in listActiveBanners, returning default banners:", err)
-    const defaults = category === "hero"
-      ? DEFAULT_HERO_BANNERS.filter((b) => b.category === "hero")
-      : DEFAULT_HERO_BANNERS
-    return defaults.map((banner) => ({ ...banner, id: `default-${banner.sortOrder}` }))
-  }
+  const banners = await loadPublicBanners().catch((error) => {
+    console.error("Error loading public banners:", error)
+    return DEFAULT_HERO_BANNERS.map((banner) => ({ ...banner, id: `default-${banner.sortOrder}` }))
+  })
+  if (!category || category === "all") return banners
+  return banners.filter((banner) => banner.category === category || (category === "hero" && banner.category === null))
 }
 
 export async function createBanner(data: {

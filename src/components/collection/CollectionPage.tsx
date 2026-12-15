@@ -93,6 +93,18 @@ export function CollectionPage({
     setFilterState((prev) => ({ ...prev, ...updates }));
   };
 
+  const submitSearch = (value: string) => {
+    const search = value.trim();
+    handleFilterUpdate({ searchQuery: search });
+    if (search === (searchParams.get("search") ?? "")) return;
+
+    const params = new URLSearchParams(searchParams.toString());
+    if (search) params.set("search", search);
+    else params.delete("search");
+    const query = params.toString();
+    window.history.pushState(null, "", query ? `${pathname}?${query}` : pathname);
+  };
+
   const handleResetFilters = () => {
     setLiteralQuery(null);
     setFilterState(DEFAULT_FILTER_STATE);
@@ -100,7 +112,7 @@ export function CollectionPage({
       const params = new URLSearchParams(searchParams.toString());
       params.delete("search");
       const query = params.toString();
-      router.replace(query ? `${pathname}?${query}` : pathname, { scroll: false });
+      window.history.replaceState(null, "", query ? `${pathname}?${query}` : pathname);
     }
   };
 
@@ -240,7 +252,7 @@ export function CollectionPage({
             ) : (
               <p>
                 Did you mean{" "}
-                <button type="button" className="cursor-pointer font-semibold underline underline-offset-4" onClick={() => handleFilterUpdate({ searchQuery: correction.query })}>
+                <button type="button" className="cursor-pointer font-semibold underline underline-offset-4" onClick={() => submitSearch(correction.query)}>
                   {correction.query}
                 </button>?
               </p>

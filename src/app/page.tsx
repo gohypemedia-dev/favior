@@ -2,6 +2,8 @@ import { groupShakerProducts, SHAKER_PRICE, SHAKER_PRODUCT_SLUG, SHAKER_TITLE } 
 import { GYM_BAG_DESCRIPTION, GYM_BAG_TITLE, gymBagCardDetails } from "@/lib/gym-bag-product";
 import { GYM_KIT_SLUG, GYM_TOWEL_SLUG, gymKitDetails, gymTowelDetails } from "@/lib/fitness-product-details";
 import { Suspense } from "react";
+import { unstable_cache } from "next/cache";
+import { connection } from "next/server";
 import Image from "next/image";
 import Link from "next/link";
 import ProductCard, { Product } from "@/components/ProductCard";
@@ -21,11 +23,10 @@ import ShakerBanner from "@/components/ShakerBanner";
 import { Skeleton } from "@/components/ui/skeleton";
 import { db } from "@/lib/db";
 import { formatINR } from "@/lib/format-price";
+import { CATALOG_CACHE_TAG } from "@/lib/server/storefront-cache";
 import { listActiveBanners } from "@/lib/server/controllers/banners.controller";
 import intro from "./home-intro.module.css";
 import promoBanner from "./promo-banner.module.css";
-
-export const dynamic = 'force-dynamic';
 
 /* ─────────────────────────────────────
    SVG Icon Helpers
@@ -82,10 +83,24 @@ const ArrowRightIcon = () => (
 /* ─────────────────────────────────────
    Page Component
 ───────────────────────────────────── */
-export default function Home() {
+export default async function Home() {
+  await connection();
   const banners = listActiveBanners("all");
   return (
     <div className={intro.home}>
+      <div className={intro.entryLoader} aria-hidden="true">
+        <div className={intro.entryArch} />
+        <div className={intro.entryCover} />
+        <Image
+          className={intro.entryLogo}
+          src="/favior-intro-logo.webp"
+          alt=""
+          width={640}
+          height={163}
+          loading="eager"
+          unoptimized
+        />
+      </div>
       <AnnouncementBar />
       <Navbar />
       <Suspense fallback={<HomeHeroSkeleton />}>
@@ -142,6 +157,15 @@ function HomeCategoriesSkeleton() {
 
 type HomeBanners = ReturnType<typeof listActiveBanners>;
 
+const loadHomeProducts = unstable_cache(
+  () => db.product.findMany({
+    orderBy: { createdAt: "desc" },
+    select: { id: true, slug: true, name: true, description: true, price: true, oldPrice: true, rating: true, reviewsCount: true, mainImage: true, quantity: true },
+  }),
+  ["homepage-products"],
+  { tags: [CATALOG_CACHE_TAG], revalidate: 30 },
+);
+
 async function HomeHero({ banners }: { banners: HomeBanners }) {
   const activeBanners = await banners;
   return <HeroVideo banners={activeBanners.filter((banner) => banner.category === "hero" || banner.category === null)} />;
@@ -149,15 +173,10 @@ async function HomeHero({ banners }: { banners: HomeBanners }) {
 
 async function HomeContent({ banners }: { banners: HomeBanners }) {
   const [dbProducts, allActiveBanners] = await Promise.all([
-    db.product
-      .findMany({
-        orderBy: { createdAt: "desc" },
-        select: { id: true, slug: true, name: true, description: true, price: true, oldPrice: true, rating: true, reviewsCount: true, mainImage: true, quantity: true },
-      })
-      .catch((err) => {
-        console.error("Home: Failed to fetch products:", err);
-        return [];
-      }),
+    loadHomeProducts().catch((err) => {
+      console.error("Home: Failed to fetch products:", err);
+      return [];
+    }),
     banners,
   ]);
 

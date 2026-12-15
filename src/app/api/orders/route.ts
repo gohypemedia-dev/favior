@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { invalidateStorefrontCatalog } from "@/lib/server/storefront-cache";
 import type { NextRequest } from "next/server";
 import * as ordersController from "@/lib/server/controllers/orders.controller";
 import { getCurrentUser, requireAdmin, AuthError } from "@/lib/server/dal/auth";
@@ -46,6 +47,7 @@ export async function POST(request: NextRequest) {
       ...body,
       userId: user.id,
     });
+    invalidateStorefrontCatalog();
     return NextResponse.json({ success: true, data: order }, { status: 201 });
   } catch (error) {
     if (error instanceof AuthError) {

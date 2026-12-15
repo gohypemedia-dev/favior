@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { invalidateStorefrontCatalog } from "@/lib/server/storefront-cache";
 import { revalidatePath } from "next/cache";
 import * as productsController from "@/lib/server/controllers/products.controller";
 import { requireAdmin, AuthError } from "@/lib/server/dal/auth";
@@ -24,6 +25,7 @@ export async function POST(request: NextRequest) {
     await requireAdmin();
     const body = await request.json();
     const product = await productsController.createProduct(body);
+    invalidateStorefrontCatalog();
     revalidatePath("/");
     return NextResponse.json({ success: true, data: product }, { status: 201 });
   } catch (error) {

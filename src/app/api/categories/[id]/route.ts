@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import * as categoriesController from "@/lib/server/controllers/categories.controller";
 import { requireAdmin, AuthError } from "@/lib/server/dal/auth";
+import { invalidateStorefrontCatalog } from "@/lib/server/storefront-cache";
 
 type RouteParams = { params: Promise<{ id: string }> };
 
@@ -26,6 +27,7 @@ export async function PUT(request: NextRequest, { params }: RouteParams) {
     const { id } = await params;
     const body = await request.json();
     const category = await categoriesController.updateCategory(id, body);
+    invalidateStorefrontCatalog();
     return NextResponse.json({ success: true, data: category });
   } catch (error) {
     if (error instanceof AuthError) {
@@ -43,6 +45,7 @@ export async function DELETE(_request: NextRequest, { params }: RouteParams) {
     await requireAdmin();
     const { id } = await params;
     await categoriesController.deleteCategory(id);
+    invalidateStorefrontCatalog();
     return NextResponse.json({ success: true, message: "Category deleted" });
   } catch (error) {
     if (error instanceof AuthError) {

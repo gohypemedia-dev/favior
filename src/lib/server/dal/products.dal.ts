@@ -1,5 +1,7 @@
 import { db } from "@/lib/db";
+import { unstable_cache } from "next/cache";
 import { searchCatalog } from "@/lib/product-search";
+import { CATALOG_CACHE_TAG } from "@/lib/server/storefront-cache";
 
 // ─── Queries ─────────────────────────────────────────────────────────────────
 
@@ -76,14 +78,20 @@ export async function getProductsByCategory(categorySlug: string) {
   });
 }
 
+const loadSearchCandidates = unstable_cache(
+  () => db.product.findMany({
+    select: { id: true, name: true, slug: true, description: true, category: { select: { title: true, slug: true } } },
+    orderBy: { createdAt: "desc" },
+  }),
+  ["product-search-candidates"],
+  { tags: [CATALOG_CACHE_TAG], revalidate: 30 },
+);
+
 export async function searchProducts(query: string) {
   const searchTerm = query.trim();
   if (!searchTerm) return [];
 
-  const candidates = await db.product.findMany({
-    select: { id: true, name: true, slug: true, description: true, category: { select: { title: true, slug: true } } },
-    orderBy: { createdAt: "desc" },
-  });
+  const candidates = await loadSearchCandidates();
   const { products: matches } = searchCatalog(candidates, searchTerm, (product) => ({
     names: [product.name, product.slug, product.category.title, product.category.slug],
     details: [product.description],
