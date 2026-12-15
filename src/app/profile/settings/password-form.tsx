@@ -1,6 +1,7 @@
 "use client";
 
-import { useActionState } from "react";
+import { useActionState, useId, useState } from "react";
+import { Eye, EyeOff } from "lucide-react";
 import { changeProfilePassword } from "@/lib/server/actions/profile.actions";
 
 const passwordFields = [
@@ -8,6 +9,37 @@ const passwordFields = [
   { name: "newPassword", label: "New password", autoComplete: "new-password", minLength: 8 },
   { name: "confirmPassword", label: "Confirm new password", autoComplete: "new-password", minLength: 8 },
 ];
+
+function PasswordField({ name, label, autoComplete, minLength }: (typeof passwordFields)[number]) {
+  const id = useId();
+  const [visible, setVisible] = useState(false);
+
+  return (
+    <div style={{ display: "grid", gap: "8px", fontSize: "13px", fontWeight: 600 }}>
+      <label htmlFor={id}>{label}</label>
+      <div style={{ position: "relative" }}>
+        <input
+          id={id}
+          name={name}
+          type={visible ? "text" : "password"}
+          autoComplete={autoComplete}
+          minLength={minLength}
+          required
+          style={{ width: "100%", boxSizing: "border-box", padding: "12px 52px 12px 12px", border: "1px solid #d4d4d8", fontSize: "16px", fontWeight: 400 }}
+        />
+        <button
+          type="button"
+          aria-label={`${visible ? "Hide" : "Show"} ${label.toLowerCase()}`}
+          aria-controls={id}
+          onClick={() => setVisible((value) => !value)}
+          style={{ position: "absolute", insetBlock: 0, right: "4px", width: "44px", display: "grid", placeItems: "center", background: "transparent", color: "#52525b", cursor: "pointer" }}
+        >
+          {visible ? <EyeOff size={18} aria-hidden="true" /> : <Eye size={18} aria-hidden="true" />}
+        </button>
+      </div>
+    </div>
+  );
+}
 
 export default function PasswordForm({ hasPassword }: { hasPassword: boolean }) {
   const [state, action, pending] = useActionState(changeProfilePassword, {});
@@ -20,19 +52,7 @@ export default function PasswordForm({ hasPassword }: { hasPassword: boolean }) 
         {label}
       </h3>
       <form action={action} style={{ display: "grid", gap: "16px", padding: "clamp(16px, 4vw, 32px)", border: "1px solid #e4e4e7" }}>
-        {fields.map(({ name, label, autoComplete, minLength }) => (
-          <label key={name} style={{ display: "grid", gap: "8px", fontSize: "13px", fontWeight: 600 }}>
-            {label}
-            <input
-              name={name}
-              type="password"
-              autoComplete={autoComplete}
-              minLength={minLength}
-              required
-              style={{ width: "100%", boxSizing: "border-box", padding: "12px", border: "1px solid #d4d4d8", fontSize: "16px", fontWeight: 400 }}
-            />
-          </label>
-        ))}
+        {fields.map((field) => <PasswordField key={field.name} {...field} />)}
         {state.error && <p role="alert" style={{ margin: 0, color: "#991b1b", fontSize: "13px" }}>{state.error}</p>}
         {state.success && (
           <p role="status" style={{ margin: 0, color: "#065f46", fontSize: "13px" }}>
