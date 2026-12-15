@@ -1,3 +1,5 @@
+import { getFitnessProductDetails, getStorefrontProductName } from "@/lib/fitness-product-details";
+import { formatINR, parsePriceNumber } from "@/lib/format-price";
 import type { Metadata } from "next";
 import AnnouncementBar from "@/components/AnnouncementBar";
 import Navbar from "@/components/Navbar";
@@ -18,7 +20,7 @@ export const metadata: Metadata = {
 
 export default async function WristbandsPage() {
   const dbProducts = await db.product.findMany({ orderBy: { createdAt: "desc" } });
-  const products: CatalogItem[] = dbProducts.map((p: any) => ({ id: p.id, slug: p.slug, name: p.name, desc: p.description, price: `RS. ${p.price}`, originalPrice: p.oldPrice ? `RS. ${p.oldPrice}` : undefined, numericPrice: parseFloat(p.price.replace(/,/g, "")), rating: p.rating, reviews: parseInt(p.reviewsCount, 10) || 0, img: p.mainImage, gallery: [p.mainImage], category: "wristbands", inStock: typeof p.quantity === "number" ? p.quantity > 0 : true, quantity: p.quantity }));
+  const products: CatalogItem[] = dbProducts.map((p: any) => ({ id: p.id, slug: p.slug, name: getStorefrontProductName(p.name, p.slug), desc: getFitnessProductDetails(p.slug)?.card.desc ?? p.description, price: formatINR(p.price), originalPrice: p.oldPrice ? formatINR(p.oldPrice) : undefined, numericPrice: parsePriceNumber(p.price), rating: p.rating, reviews: parseInt(p.reviewsCount, 10) || 0, img: p.mainImage, gallery: [p.mainImage], category: "wristbands", inStock: typeof p.quantity === "number" ? p.quantity > 0 : true, quantity: p.quantity }));
 
   return (
     <div className="min-h-screen flex flex-col bg-white">

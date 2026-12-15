@@ -45,3 +45,7 @@ GOOGLE_REDIRECT_URI=http://localhost:3000/api/auth/google
 ```
 
 For production, use the site's HTTPS origin with the same `/api/auth/google` path. Apply the updated Prisma schema with `npm run db:push` on the intended database and regenerate the Prisma client with `npm run db:generate` before deploying. Existing password accounts continue to use password sign-in.
+
+## Customer password reset
+
+Before deploying, apply [prisma/password-resets.sql](prisma/password-resets.sql) to the target PostgreSQL database and run `npm run db:generate`. Reset emails use the existing `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS`, and `SMTP_FROM` settings. Set `APP_URL` to the storefront origin if it differs from `https://favior-seven.vercel.app` in production or `http://localhost:3000` in development.

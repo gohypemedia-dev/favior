@@ -1,5 +1,7 @@
 "use client";
 
+import { formatCapacity } from "@/lib/format-capacity";
+import { formatINR } from "@/lib/format-price";
 import React, { useEffect, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
@@ -268,7 +270,7 @@ export function SideWishlistDrawer() {
                     >
                       <Image
                         src={item.image}
-                        alt={item.name}
+                        alt={formatCapacity(item.name)}
                         fill
                         sizes="80px"
                         style={{ objectFit: "contain", padding: "6px" }}
@@ -319,7 +321,7 @@ export function SideWishlistDrawer() {
                           )}
                           {item.size && (
                             <span style={{ backgroundColor: "#f0f0f0", padding: "2px 6px", borderRadius: "4px" }}>
-                              {item.size}
+                              {formatCapacity(item.size)}
                             </span>
                           )}
                         </div>
@@ -333,7 +335,7 @@ export function SideWishlistDrawer() {
                           </span>
                           {item.originalPrice && (
                             <div style={{ fontSize: "11px", color: "#999999", textDecoration: "line-through" }}>
-                              {item.originalPrice}
+                              {formatINR(item.originalPrice)}
                             </div>
                           )}
                         </div>

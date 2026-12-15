@@ -61,8 +61,8 @@ export default async function ShakerProductPage({
     colorName: "Stealth Black",
     gallery: [{ src: shaker.fallbackImage, alt: SHAKER_TITLE }],
     highlights: [{
-      title: "Designed for everyday fitness",
-      description: SHAKER_DETAILS,
+      title: "Choose your shaker capacity",
+      description: "The 300 mL shaker suits smaller servings. The 750 mL option gives you more room for a larger drink.",
       imageSrc: shaker.fallbackImage,
       imageAlt: SHAKER_TITLE,
     }],

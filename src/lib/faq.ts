@@ -1,9 +1,12 @@
+import { RETURN_EXCHANGE_WINDOW_DAYS } from "@/lib/order-returns";
+import { RETURNS_LABEL, SHIPPING_LABEL } from "@/lib/storefront-labels";
+
 export const faqCategories = [
   "All",
   "Orders & Payments",
-  "Shipping & Delivery",
+  SHIPPING_LABEL,
   "Products",
-  "Returns & Refunds",
+  RETURNS_LABEL,
   "Account & Support",
 ] as const;
 
@@ -35,36 +38,36 @@ export const faqs: FaqEntry[] = [
     link: { href: "/contact", label: "Contact us" },
   },
   {
-    category: "Shipping & Delivery",
+    category: SHIPPING_LABEL,
     q: "How long will my order take to arrive?",
     a: "Estimated delivery within India is 2–5 business days for metro cities, 4–7 for other cities, and 5–10 for remote locations. Timelines vary by delivery location and courier partner.",
-    link: { href: "/shipping", label: "Shipping & Delivery" },
+    link: { href: "/shipping", label: SHIPPING_LABEL },
   },
   {
-    category: "Shipping & Delivery",
+    category: SHIPPING_LABEL,
     q: "How can I track my order?",
     a: "Once dispatched, you will receive a tracking link through your registered email or mobile number.",
   },
   {
-    category: "Shipping & Delivery",
+    category: SHIPPING_LABEL,
     q: "Do you offer free shipping?",
     a: "Domestic shipping is free on orders with a subtotal of ₹1,999 or more. Orders below ₹1,999 have a ₹500 shipping fee, shown at checkout.",
   },
   {
-    category: "Shipping & Delivery",
+    category: SHIPPING_LABEL,
     q: "Can I use my current location during checkout?",
     a: "Yes. If your browser allows location access, select Use My Current Location to fill available address details. You can also enter your PIN code manually.",
   },
   {
-    category: "Shipping & Delivery",
+    category: SHIPPING_LABEL,
     q: "Do you ship internationally?",
     a: "International shipping is available to select countries. Applicable shipping charges are displayed at checkout.",
-    link: { href: "/shipping", label: "Shipping & Delivery" },
+    link: { href: "/shipping", label: SHIPPING_LABEL },
   },
   {
     category: "Products",
-    q: "Are FAVIOR products available in different colours?",
-    a: "Selected products are available in multiple colours. The available options are shown on the respective product pages.",
+    q: "Are FAVIOR products available in different colors?",
+    a: "Selected products are available in multiple colors. The available options are shown on the respective product pages.",
   },
   {
     category: "Products",
@@ -77,26 +80,26 @@ export const faqs: FaqEntry[] = [
     a: "Follow the cleaning and care instructions on the product page and packaging.",
   },
   {
-    category: "Returns & Refunds",
-    q: "Can I return a product?",
-    a: "Eligible products can be returned within 7 days of delivery. Check our policy for item condition and packaging requirements.",
-    link: { href: "/returns", label: "Exchange & Returns policy" },
+    category: RETURNS_LABEL,
+    q: "Can I return or exchange a product?",
+    a: `You can request a return or exchange for eligible products within ${RETURN_EXCHANGE_WINDOW_DAYS} days of delivery. Check our policy for eligibility and packaging requirements.`,
+    link: { href: "/returns", label: RETURNS_LABEL },
   },
   {
-    category: "Returns & Refunds",
+    category: RETURNS_LABEL,
     q: "What if I receive a damaged product?",
     a: "Contact returns@favior.com within 48 hours of delivery with your order details and clear photos or an unboxing video, where available.",
   },
   {
-    category: "Returns & Refunds",
+    category: RETURNS_LABEL,
     q: "How long do refunds take?",
     a: "Refund processing may take 5–7 business days after approval. The time for the refund to appear can vary by payment provider.",
   },
   {
-    category: "Returns & Refunds",
+    category: RETURNS_LABEL,
     q: "How do I start a return or exchange?",
     a: "Email returns@favior.com with your order ID, product name, reason for the request and supporting photographs, if applicable.",
-    link: { href: "/returns", label: "Exchange & Returns policy" },
+    link: { href: "/returns", label: RETURNS_LABEL },
   },
   {
     category: "Account & Support",

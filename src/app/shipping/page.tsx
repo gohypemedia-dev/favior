@@ -1,3 +1,4 @@
+import { SHIPPING_LABEL } from "@/lib/storefront-labels";
 import React from "react";
 import Navbar from "@/components/Navbar";
 import SiteFooter from "@/components/SiteFooter";
@@ -12,7 +13,7 @@ export default function ShippingPage() {
           
           <div className="text-center md:text-left" style={{ marginBottom: "3rem" }}>
             <h1 style={{ fontSize: "clamp(2.5rem, 5vw, 3.5rem)", fontWeight: 500, textTransform: "uppercase", letterSpacing: "-0.02em", marginBottom: "1rem" }}>
-              Shipping & Delivery
+              {SHIPPING_LABEL}
             </h1>
             <p style={{ color: "#52525b", fontSize: "1.125rem", margin: 0 }}>
               At FAVIOR, we aim to deliver your fitness essentials safely and efficiently to your doorstep.

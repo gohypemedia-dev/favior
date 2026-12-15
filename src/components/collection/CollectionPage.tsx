@@ -1,5 +1,6 @@
 "use client";
 
+import { RETURN_EXCHANGE_WINDOW_DAYS } from "@/lib/order-returns";
 import React, { useState, useMemo, useEffect } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { Search, Truck, ShieldCheck, RefreshCcw, Award } from "lucide-react";
@@ -412,7 +413,7 @@ export function CollectionPage({
                     margin: 0,
                   }}
                 >
-                  7-Day Returns
+                  {RETURN_EXCHANGE_WINDOW_DAYS}-Day Returns &amp; Exchanges
                 </h4>
                 <p
                   style={{

@@ -2,13 +2,12 @@ import { formatINR } from "./format-price";
 
 export const GYM_BAG_PRICE = 1599;
 export const GYM_BAG_TITLE = "FAVIOR Premium Gym Bag";
-export const GYM_BAG_DESCRIPTION = "A stylish, practical gym bag for carrying your workout essentials.";
+export const GYM_BAG_DESCRIPTION = "A duffle for carrying a change of clothes, a towel and a shaker to the gym.";
 export const GYM_BAG_DETAILS =
-  "Keep your workout accessories organised with practical storage and a clean, modern design. Use it for gym sessions, sports, short trips or everyday outings.";
+  "Pack a change of clothes, a towel and your training gear before you leave. The duffle can also carry your kit to sports practice or a short trip.";
 export const GYM_BAG_FEATURES = [
-  "Clean, sporty design",
-  "Practical storage for workout essentials and accessories",
-  "Suitable for gym, sports, short trips and everyday use",
+  "Duffle shape for packing clothes and workout gear",
+  "Front zip pocket for small items",
 ];
 
 export function isGymBagSlug(slug?: string) {

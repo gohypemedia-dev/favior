@@ -181,8 +181,8 @@ export function CollectionToolbar({
                   <ChevronDown style={{ position: "absolute", right: "8px", width: "14px", height: "14px", color: "#111111", pointerEvents: "none", strokeWidth: 2 }} />
                 </div>
               </div>
-              <span style={{ fontSize: "10.5px", fontWeight: 700, textTransform: "uppercase", letterSpacing: "0.14em", color: "#666666", whiteSpace: "nowrap" }}>
-                {filteredCount} {filteredCount === 1 ? "STYLE" : "STYLES"}
+              <span style={{ fontSize: "10.5px", fontWeight: 700, letterSpacing: "0.14em", color: "#666666", whiteSpace: "nowrap" }}>
+                {filteredCount} {filteredCount === 1 ? "Product" : "Products"}
               </span>
             </div>
           </div>
@@ -374,8 +374,8 @@ export function CollectionToolbar({
                   <ChevronDown style={{ position: "absolute", right: "12px", width: "14px", height: "14px", color: "#111111", pointerEvents: "none", strokeWidth: 2 }} />
                 </div>
               </div>
-              <span className="text-[11px] font-medium uppercase tracking-[0.16em] text-neutral-500">
-                {filteredCount} {filteredCount === 1 ? "STYLE" : "STYLES"}
+              <span className="text-[11px] font-medium tracking-[0.16em] text-neutral-500">
+                {filteredCount} {filteredCount === 1 ? "Product" : "Products"}
               </span>
             </div>
           </div>

@@ -1,3 +1,4 @@
+import { formatINR, parsePriceNumber } from "@/lib/format-price";
 import "server-only";
 import { unstable_cache } from "next/cache";
 
@@ -30,9 +31,9 @@ export const loadCatalogProducts = unstable_cache(async (): Promise<CatalogItem[
       slug: product.slug,
       name: product.name,
       desc: product.description,
-      price: `RS. ${product.price}`,
-      originalPrice: product.oldPrice ? `RS. ${product.oldPrice}` : undefined,
-      numericPrice: parseFloat(product.price.replace(/[^0-9.]/g, "")),
+      price: formatINR(product.price),
+      originalPrice: product.oldPrice ? formatINR(product.oldPrice) : undefined,
+      numericPrice: parsePriceNumber(product.price),
       rating: product.rating,
       reviews: parseInt(product.reviewsCount, 10) || 0,
       img: product.mainImage,

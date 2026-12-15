@@ -13,7 +13,7 @@ export default function FaqSection() {
     <section className="faq-section">
       {/* Giant Centered Background Watermark */}
       <div className="faq-bg-watermark" aria-hidden="true">
-        FAQS
+        FAQs
       </div>
 
       <div className="faq-inner">

@@ -28,7 +28,7 @@ export default function CartPage() {
         </div>
 
         <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight uppercase text-zinc-900">
-          Your Shopping Cart
+          Cart
         </h1>
         <p className="mt-2 text-sm text-zinc-500 max-w-md">
           {totalItems > 0

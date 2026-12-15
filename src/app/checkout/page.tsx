@@ -1,5 +1,6 @@
 "use client";
 
+import { formatCapacity } from "@/lib/format-capacity";
 import React, { useState, useEffect, useRef } from "react";
 import Navbar from "@/components/Navbar";
 import { CurrentLocationButton } from "@/components/CurrentLocationButton";
@@ -503,7 +504,7 @@ export default function CheckoutPage() {
                       <Image src={item.image} alt={item.name} fill sizes="64px" style={{ objectFit: "contain", padding: "8px" }} />
                     </div>
                     <div style={{ flex: 1, minWidth: 0, display: "flex", flexDirection: "column", justifyContent: "center" }}>
-                      <p style={{ fontSize: "12px", fontWeight: "bold", color: "#18181b", textTransform: "uppercase", letterSpacing: "0.025em", margin: "0 0 4px 0", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{item.name}</p>
+                      <p style={{ fontSize: "12px", fontWeight: "bold", color: "#18181b", letterSpacing: "0.025em", margin: "0 0 4px 0", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{formatCapacity(item.name)}</p>
                       {item.color && <p style={{ fontSize: "10px", color: "#71717a", textTransform: "uppercase", margin: "0 0 8px 0" }}>{item.color}</p>}
                       
                       {/* Quantity Controls */}

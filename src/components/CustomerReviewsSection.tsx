@@ -1,11 +1,12 @@
 import { db } from "@/lib/db";
-import { getFitnessProductDetails } from "@/lib/fitness-product-details";
+import { SHAKER_TITLE } from "@/lib/shaker-product";
+import { getStorefrontProductName, gymKitDetails } from "@/lib/fitness-product-details";
 import styles from "./CustomerReviewsSection.module.css";
 
 const sampleReviews = [
-  ["Easy to mix", "The mixing wheel breaks up clumps quickly. The lid clicks shut before I toss it in my bag.", "Favior Shaker", 5],
-  ["A handy starter kit", "Having the bag, shaker and towel together made it easy to get my gym kit ready.", "Favior Complete Gym Kit", 5],
-  ["Good size for a quick session", "The shaker fits in my bag's bottle pocket and is easy to rinse after a workout.", "Favior Shaker", 4],
+  ["Easy to mix", "The mixing wheel breaks up clumps quickly. The lid clicks shut before I toss it in my bag.", SHAKER_TITLE, 5],
+  ["A handy starter kit", "Having the bag, shaker and towel together made it easy to get my gym kit ready.", gymKitDetails.card.name, 5],
+  ["Good size for a quick session", "The shaker fits in my bag's bottle pocket and is easy to rinse after a workout.", SHAKER_TITLE, 4],
 ] as const;
 
 export default async function CustomerReviewsSection() {
@@ -29,7 +30,7 @@ export default async function CustomerReviewsSection() {
 
   const cards = (reviews ?? []).map((review) => ({
     ...review,
-    product: { name: getFitnessProductDetails(review.product.slug)?.card.name ?? review.product.name },
+    product: { name: getStorefrontProductName(review.product.name, review.product.slug) },
   }));
   if (cards.length < sampleReviews.length) {
     cards.push(...sampleReviews.slice(0, sampleReviews.length - cards.length).map(

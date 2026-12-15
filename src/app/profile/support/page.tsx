@@ -1,3 +1,5 @@
+import { RETURN_EXCHANGE_WINDOW_DAYS } from "@/lib/order-returns";
+import { RETURNS_LABEL } from "@/lib/storefront-labels";
 import { LifeBuoy } from "lucide-react";
 import Link from "next/link";
 
@@ -21,9 +23,9 @@ export default function SupportPage() {
               </p>
             </details>
             <details style={{ cursor: "pointer" }}>
-              <summary style={{ fontSize: "14px", fontWeight: "500", color: "#18181b", outline: "none" }}>What is your return policy?</summary>
+              <summary style={{ fontSize: "14px", fontWeight: "500", color: "#18181b", outline: "none" }}>How do returns and exchanges work?</summary>
               <p style={{ fontSize: "14px", color: "#71717a", marginTop: "8px", lineHeight: "1.5" }}>
-                Eligible products can be returned within 7 days of delivery. See the <Link href="/returns" className="underline">Exchange &amp; Returns policy</Link> for eligibility and request details.
+                You can request a return or exchange for eligible products within {RETURN_EXCHANGE_WINDOW_DAYS} days of delivery. See the <Link href="/returns" className="underline">{RETURNS_LABEL}</Link> for eligibility and request details.
               </p>
             </details>
             <details style={{ cursor: "pointer" }}>

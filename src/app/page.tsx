@@ -1,6 +1,6 @@
 import { groupShakerProducts, SHAKER_PRICE, SHAKER_PRODUCT_SLUG, SHAKER_TITLE } from "@/lib/shaker-product";
 import { GYM_BAG_DESCRIPTION, GYM_BAG_TITLE, gymBagCardDetails } from "@/lib/gym-bag-product";
-import { GYM_KIT_SLUG, GYM_TOWEL_SLUG, gymKitDetails, gymTowelDetails } from "@/lib/fitness-product-details";
+import { getFitnessProductDetails, getStorefrontProductName, GYM_KIT_SLUG, GYM_TOWEL_SLUG, gymKitDetails, gymTowelDetails } from "@/lib/fitness-product-details";
 import { Suspense } from "react";
 import { unstable_cache } from "next/cache";
 import { connection } from "next/server";
@@ -183,20 +183,10 @@ async function HomeContent({ banners }: { banners: HomeBanners }) {
   const allProducts = groupShakerProducts<Product>(dbProducts.map((p: any) => ({
     id: p.id,
     slug: p.slug,
-    name: p.name,
-    desc: p.description,
-    price: p.price?.toString().startsWith("₹")
-      ? `RS. ${p.price.replace(/^₹/, "")}`
-      : p.price?.toString().startsWith("RS.")
-      ? p.price
-      : `RS. ${p.price}`,
-    originalPrice: p.oldPrice
-      ? p.oldPrice.toString().startsWith("₹")
-        ? `RS. ${p.oldPrice.replace(/^₹/, "")}`
-        : p.oldPrice.toString().startsWith("RS.")
-        ? p.oldPrice
-        : `RS. ${p.oldPrice}`
-      : undefined,
+    name: getStorefrontProductName(p.name, p.slug),
+    desc: getFitnessProductDetails(p.slug)?.card.desc ?? p.description,
+    price: formatINR(p.price),
+    originalPrice: p.oldPrice ? formatINR(p.oldPrice) : undefined,
     rating: p.rating,
     reviews: parseInt(p.reviewsCount, 10) || 0,
     img: p.mainImage,
@@ -270,7 +260,7 @@ async function HomeContent({ banners }: { banners: HomeBanners }) {
     : kitBanner.caption;
 
   // Build Your Kit — 4 newest product images from DB
-  const kitImages = dbProducts.slice(0, 4).map((p: any) => ({ img: p.mainImage as string, name: p.name as string, slug: p.slug as string }));
+  const kitImages = dbProducts.slice(0, 4).map((p: any) => ({ img: p.mainImage as string, name: getStorefrontProductName(p.name, p.slug), slug: p.slug as string }));
 
   return (
     <>
@@ -384,7 +374,7 @@ async function HomeContent({ banners }: { banners: HomeBanners }) {
           items={allProducts.map((p) => ({
             id: p.id,
             slug: p.slug || p.id,
-            name: p.name,
+            name: getStorefrontProductName(p.name, p.slug),
             tagline: p.desc || "Built for daily training.",
             price: p.price,
             image: p.img || "/favior_pro_shaker_black.jpg",

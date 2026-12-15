@@ -1,11 +1,12 @@
 "use client";
 
+import { RETURN_EXCHANGE_WINDOW_DAYS } from "@/lib/order-returns";
 import React, { useState, useEffect } from "react";
 
 const announcements = [
   "FREE DOMESTIC SHIPPING ON ORDERS OF ₹1,999 OR MORE",
   "NEW ARRIVALS: SHAKER & WRIST WRAP COLLECTION NOW LIVE",
-  "7-DAY RETURNS ON ELIGIBLE PRODUCTS",
+  `${RETURN_EXCHANGE_WINDOW_DAYS}-DAY RETURNS & EXCHANGES ON ELIGIBLE PRODUCTS`,
 ];
 
 export default function AnnouncementBar() {

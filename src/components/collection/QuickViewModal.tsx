@@ -1,5 +1,7 @@
 "use client";
 
+import { getStorefrontProductName } from "@/lib/fitness-product-details";
+import { formatCapacity } from "@/lib/format-capacity";
 import React, { useState, useEffect } from "react";
 import Image from "next/image";
 import Link from "next/link";
@@ -107,11 +109,7 @@ export function QuickViewModal({
       selectedColor.toLowerCase().includes("desert") ||
       selectedColor.toLowerCase().includes("dune"));
 
-  const activeTitle = isShaker
-    ? isNudeSelected
-      ? "Favior Dune Shaker (700ml)"
-      : "Favior Phantom Shaker (700ml)"
-    : product.name;
+  const activeTitle = getStorefrontProductName(product.name, product.slug);
 
   const activeSlug = isShaker
     ? "favior-pro-series-shaker-stealth-black"
@@ -371,7 +369,7 @@ export function QuickViewModal({
                     } else {
                       addToWishlist({
                         id: product.id,
-                        name: product.name,
+                        name: activeTitle,
                         price: product.price,
                         originalPrice: product.originalPrice,
                         image: product.image,
@@ -474,7 +472,7 @@ export function QuickViewModal({
                   wordBreak: "break-word",
                 }}
               >
-                {product.desc}{" "}
+                {formatCapacity(product.desc ?? "")}{" "}
                 <Link
                   href={productUrl}
                   onClick={onClose}
@@ -568,7 +566,7 @@ export function QuickViewModal({
               <div style={{ display: "flex", flexDirection: "column", gap: "6px", paddingTop: "4px", width: "100%" }}>
                 <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", fontSize: "10.5px", textTransform: "uppercase", letterSpacing: "0.08em" }}>
                   <span style={{ color: "#737373" }}>
-                    SIZE <span style={{ fontWeight: 700, color: "#000" }}>{selectedSize}</span>
+                    SIZE <span style={{ fontWeight: 700, color: "#000" }}>{formatCapacity(selectedSize)}</span>
                   </span>
                 </div>
 
@@ -598,7 +596,7 @@ export function QuickViewModal({
                           boxSizing: "border-box",
                         }}
                       >
-                        {size}
+                        <span style={{ textTransform: "none" }}>{formatCapacity(size)}</span>
                       </button>
                     );
                   })}

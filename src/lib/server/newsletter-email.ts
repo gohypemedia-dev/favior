@@ -1,32 +1,9 @@
-import "server-only";
+﻿import "server-only";
 
-import nodemailer from "nodemailer";
+import { sendStoreEmail } from "@/lib/server/email";
 
 export async function sendNewsletterWelcomeEmail(email: string, firstName?: string) {
-  const { SMTP_HOST, SMTP_PORT, SMTP_USER, SMTP_PASS, SMTP_FROM } = process.env;
-  const host = SMTP_HOST?.trim();
-  const port = Number(SMTP_PORT);
-  if (!host || !Number.isInteger(port) || port < 1 || port > 65_535 || !SMTP_USER || !SMTP_PASS || !SMTP_FROM) {
-    throw new Error("Newsletter SMTP is not configured.");
-  }
-
-  const transport = nodemailer.createTransport({
-    host,
-    port,
-    secure: port === 465,
-    requireTLS: port !== 465,
-    auth: {
-      user: SMTP_USER.trim(),
-      pass: host === "smtp.gmail.com" ? SMTP_PASS.replace(/\s/g, "") : SMTP_PASS,
-    },
-    connectionTimeout: 8_000,
-    greetingTimeout: 8_000,
-    socketTimeout: 12_000,
-  });
-
-  await transport.sendMail({
-    from: SMTP_FROM,
-    replyTo: SMTP_FROM,
+  await sendStoreEmail({
     to: email,
     subject: "Thank you for subscribing to Favior",
     text: [

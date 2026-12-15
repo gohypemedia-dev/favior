@@ -1,5 +1,5 @@
 import { db } from "@/lib/db"
-import { getShakerVariantSlug, SHAKER_SIZES } from "@/lib/shaker-product"
+import { getShakerVariantSlug, SHAKER_DESCRIPTION, SHAKER_FEATURES, SHAKER_SIZES, SHAKER_TITLE } from "@/lib/shaker-product"
 
 export type ThreeDShakerVariant = {
   name: string
@@ -26,21 +26,18 @@ export type ThreeDShakerData = {
 
 export const DEFAULT_3D_SHAKER_DATA: ThreeDShakerData = {
   id: "3d-shaker-banner",
-  title: "FAVIOR SHAKER",
+  title: SHAKER_TITLE,
   subtitle: "Pro Series",
-  description: "Engineered for the dedicated athlete. Leak-proof guarantee with a premium matte finish.",
+  description: SHAKER_DESCRIPTION,
   modelSrc: "/3d model/favior.glb",
   fallbackImage: "/favior_pro_shaker_black.jpg",
-  features: [
-    "Premium Food-Grade Stainless Steel",
-    "Double-wall vacuum insulation",
-  ],
+  features: SHAKER_FEATURES,
   variants: [
     { name: "300ml", price: "599", desc: "Pro Series • 300ml" },
     { name: "750ml", price: "1,499", desc: "Pro Series • 750ml" },
   ],
-  topMarquee: "FAVIOR PRO SERIES • LEAK-PROOF GUARANTEE • FOOD-GRADE STAINLESS STEEL • DOUBLE-WALL VACUUM •",
-  bottomMarquee: "PREMIUM PERFORMANCE • ENGINEERED FOR ATHLETES • MATTE BLACK FINISH • 300ML / 750ML •",
+  topMarquee: "MIX PROTEIN SHAKES OR CARRY WATER ? TWO CAPACITY OPTIONS ?",
+  bottomMarquee: "300 mL / 750 mL ?",
   isActive: true,
 }
 

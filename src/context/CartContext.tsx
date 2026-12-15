@@ -2,7 +2,7 @@
 
 import React, { createContext, useContext, useState, useEffect, useCallback } from "react";
 import { formatShakerPrice, isShakerCatalogSlug, SHAKER_PRICE } from "@/lib/shaker-product";
-import { getFitnessProductDetails } from "@/lib/fitness-product-details";
+import { getFitnessProductDetails, getStorefrontProductName } from "@/lib/fitness-product-details";
 
 export interface CartItem {
   id: string; // Unique cart item ID (productId + variant)
@@ -198,6 +198,7 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
               if (isShakerCatalogSlug(item.slug) || isShakerCatalogSlug(item.productId)) {
                 return {
                   ...item,
+                  name: getStorefrontProductName(item.name, isShakerCatalogSlug(item.slug) ? item.slug : item.productId),
                   price: formatShakerPrice(SHAKER_PRICE),
                   originalPrice: undefined,
                   numericPrice: Number(SHAKER_PRICE),
@@ -206,6 +207,7 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
               const repairedPrice = parseNumericPrice(item.price);
               return {
                 ...item,
+                name: getStorefrontProductName(item.name, item.slug ?? item.productId),
                 numericPrice:
                   repairedPrice > 0 ? repairedPrice : item.numericPrice || 0,
               };
@@ -267,7 +269,7 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
       const color = payload.color || payload.colorName || "";
       const size = payload.size || "";
       const uniqueId = `${rawId}${color ? `-${color}` : ""}${size ? `-${size}` : ""}`;
-      const name = payload.name || payload.title || "Favior Product";
+      const name = getStorefrontProductName(payload.name || payload.title || "Favior Product", payload.slug || rawId);
       const image = payload.image || payload.img || "";
       const numericPrice = parseNumericPrice(payload.price);
       const rawPriceStr = typeof payload.price === "string" ? payload.price : formatPrice(numericPrice);
@@ -397,7 +399,7 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
   const freeAccessory = isFreeAccessory;
 
   // Infer currency symbol from stored item price if available
-  const currencySymbol = cart[0]?.price?.includes("RS.") ? "RS. " : "₹";
+  const currencySymbol = "₹";
 
   return (
     <CartContext.Provider

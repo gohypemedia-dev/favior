@@ -1,7 +1,7 @@
 "use client";
 
 import React, { createContext, useContext, useState, useEffect, useCallback } from "react";
-import { getFitnessProductDetails } from "@/lib/fitness-product-details";
+import { getFitnessProductDetails, getStorefrontProductName } from "@/lib/fitness-product-details";
 
 export interface WishlistItem {
   id: string; // Unique item ID
@@ -84,6 +84,7 @@ export function WishlistProvider({ children }: { children: React.ReactNode }) {
               const repairedPrice = parseNumericPrice(item.price);
               return {
                 ...item,
+                name: getStorefrontProductName(item.name, item.slug ?? item.productId),
                 numericPrice:
                   repairedPrice > 0 ? repairedPrice : item.numericPrice || 0,
               };
@@ -143,7 +144,7 @@ export function WishlistProvider({ children }: { children: React.ReactNode }) {
     const color = payload.color || payload.colorName || "";
     const size = payload.size || "";
     const uniqueId = `${rawId}${color ? `-${color}` : ""}${size ? `-${size}` : ""}`;
-    const name = payload.name || payload.title || "Favior Product";
+    const name = getStorefrontProductName(payload.name || payload.title || "Favior Product", payload.slug || rawId);
     const image = payload.image || payload.img || "";
     const numericPrice = parseNumericPrice(payload.price);
     const rawPriceStr = typeof payload.price === "string" ? payload.price : formatPrice(numericPrice);

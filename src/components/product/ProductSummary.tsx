@@ -1,5 +1,9 @@
 "use client";
 
+import { RETURN_EXCHANGE_WINDOW_DAYS } from "@/lib/order-returns";
+import { getStorefrontProductName } from "@/lib/fitness-product-details";
+import { RETURNS_LABEL, SHIPPING_LABEL } from "@/lib/storefront-labels";
+import { formatCapacity } from "@/lib/format-capacity";
 import React, { useState, useEffect, useId } from "react";
 import Image from "next/image";
 import Link from "next/link";
@@ -69,11 +73,7 @@ export function ProductSummary({
       selectedColor.toLowerCase().includes("desert") ||
       selectedColor.toLowerCase().includes("dune"));
 
-  const displayedTitle = isShaker && !isSizeVariantShaker
-    ? isNude
-      ? "Favior Dune Shaker (700ml)"
-      : "Favior Phantom Shaker (700ml)"
-    : product.title;
+  const displayedTitle = getStorefrontProductName(product.title, product.slug);
 
   const currentImageSrc =
     (activeGallery && activeGallery[0]?.src) ||
@@ -87,17 +87,12 @@ export function ProductSummary({
     product.sizes && product.sizes.length > 0 ? product.sizes[0] : "Standard"
   );
   const selectedSize = controlledSize ?? internalSize;
-  const descriptionHighlights = (product.specifications ?? [])
+  const specifications = [...new Set((product.specifications ?? [])
     .map((specification) => specification.trim())
-    .filter((specification) => specification && specification !== product.description.trim())
-    .slice(0, 3);
-  if (isSizeVariantShaker && product.sizes.length > 0) {
-    descriptionHighlights.unshift(`Available capacities: ${product.sizes.join(" and ")}`);
-  }
+    .filter((specification) => specification && specification !== product.description.trim()))];
   const activeSlug = isSizeVariantShaker
     ? getShakerVariantSlug(selectedSize)
     : isShaker ? "favior-pro-series-shaker-stealth-black" : product.slug;
-  const selectedProductName = isSizeVariantShaker ? `${displayedTitle} (${selectedSize})` : displayedTitle;
   const [reviewsCount, setReviewsCount] = useState(Number(product.reviewsCount) || 128);
   const [averageRating, setAverageRating] = useState(Number(product.rating) || 4.9);
   const [cartState, setCartState] = useState<"idle" | "adding" | "added">("idle");
@@ -118,16 +113,16 @@ export function ProductSummary({
       sub: `Orders ${shippingThreshold} and up`,
       text: `Favior offers free domestic shipping when your order subtotal is ${shippingThreshold} or more. For smaller orders, the delivery charge is shown before you place your order. Once your order is dispatched, you'll receive a tracking link through your registered email or mobile number.`,
       href: "/shipping",
-      link: "Shipping & delivery policy",
+      link: SHIPPING_LABEL,
     },
     {
       id: "exchange",
       icon: RefreshCcw,
-      label: "Returns & exchange",
+      label: RETURNS_LABEL,
       sub: "Eligibility and help",
-      text: "Eligible products can be returned within 7 days of delivery. Keep the item unused and undamaged with its original packaging, tags and accessories. For a damaged, defective or incorrect item, email returns@favior.com within 48 hours of delivery.",
+      text: `You can request a return or exchange for eligible products within ${RETURN_EXCHANGE_WINDOW_DAYS} days of delivery. Keep the item unused and undamaged with its original packaging, tags and accessories. For a damaged, defective or incorrect item, email returns@favior.com within 48 hours of delivery.`,
       href: "/returns",
-      link: "Exchange & returns policy",
+      link: RETURNS_LABEL,
     },
     {
       id: "payment",
@@ -167,7 +162,7 @@ export function ProductSummary({
     addToCart({
       id: isShaker ? activeSlug : (product.id || product.slug),
       slug: activeSlug,
-      name: selectedProductName,
+      name: displayedTitle,
       price: product.price,
       originalPrice: product.originalPrice,
       image: currentImageSrc,
@@ -186,7 +181,7 @@ export function ProductSummary({
     addToCart({
       id: isShaker ? activeSlug : (product.id || product.slug),
       slug: activeSlug,
-      name: selectedProductName,
+      name: displayedTitle,
       price: product.price,
       originalPrice: product.originalPrice,
       image: currentImageSrc,
@@ -282,14 +277,14 @@ export function ProductSummary({
             style={{
               fontSize: "26px",
               fontWeight: "600",
-              textTransform: "uppercase",
+              textTransform: /\d\s*ml\b/i.test(displayedTitle) ? "none" : "uppercase",
               letterSpacing: "0.06em",
               lineHeight: "1.2",
               color: "#111111",
               margin: 0,
             }}
           >
-            {displayedTitle}
+            {formatCapacity(displayedTitle)}
           </h1>
         </div>
 
@@ -361,7 +356,7 @@ export function ProductSummary({
                 margin: "6px 0 0 0",
               }}
             >
-              {shippingNotice}
+              {shippingNotice.replace(/\bRs\.\s*(?:₹\s*)?(?=\d)/gi, "₹")}
             </p>
           )}
 
@@ -427,9 +422,9 @@ export function ProductSummary({
               margin: 0,
             }}
           >
-            {isDescExpanded || product.description.length <= 150
+            {formatCapacity(isDescExpanded || product.description.length <= 150
               ? product.description
-              : `${product.description.slice(0, 150)}...`}
+              : `${product.description.slice(0, 150)}...`)}
             {product.description.length > 150 && (
               <button
                 type="button"
@@ -451,13 +446,6 @@ export function ProductSummary({
               </button>
             )}
           </p>
-          {descriptionHighlights.length > 0 && (
-            <ul className={styles.descriptionHighlights}>
-              {descriptionHighlights.map((highlight, index) => (
-                <li key={index}>{highlight}</li>
-              ))}
-            </ul>
-          )}
           <div className={styles.purchasePolicies}>
             <div className={styles.trustGrid}>
               {policies.map(({ id, icon: Icon, label, sub }) => (
@@ -489,7 +477,7 @@ export function ProductSummary({
           </div>
         </div>
 
-        {/* Colour options */}
+        {/* Color options */}
         {product.colors && product.colors.length > 0 && (
           <div>
             <div style={{ marginBottom: "8px" }}>
@@ -506,7 +494,7 @@ export function ProductSummary({
                 <span style={{ fontWeight: "500", color: "#111111" }}>{selectedColor}</span>
               </span>
             </div>
-            <div role="group" aria-label="Product colour" className="flex flex-wrap items-stretch gap-2.5">
+            <div role="group" aria-label="Product color" className="flex flex-wrap items-stretch gap-2.5">
               {product.colors.map((color) => {
                 const isSelected = selectedColor.toLowerCase() === color.name.toLowerCase();
                 const preview = colorPreviews?.[color.name];
@@ -589,7 +577,7 @@ export function ProductSummary({
                 }}
               >
                 SELECT OPTION:{" "}
-                <span style={{ fontWeight: "500", color: "#111111" }}>{selectedSize}</span>
+                <span style={{ fontWeight: "500", color: "#111111" }}>{formatCapacity(selectedSize)}</span>
               </span>
             </div>
             <div style={{ display: "flex", flexWrap: "wrap", gap: "8px" }}>
@@ -614,13 +602,13 @@ export function ProductSummary({
                       color: isSelected ? "#FFFFFF" : "#111111",
                       fontSize: "11px",
                       fontWeight: "600",
-                      textTransform: "uppercase",
+                      textTransform: "none",
                       letterSpacing: "0.1em",
                       cursor: "pointer",
                       transition: "all 0.15s ease",
                     }}
                   >
-                    {isSizeVariantShaker ? size.replace(/ml$/i, " ml") : size}
+                    {formatCapacity(size)}
                     {isSelected && hasSwitchedSize && (
                       <span aria-hidden="true" className={styles.variantSwitchLine} />
                     )}
@@ -867,7 +855,7 @@ export function ProductSummary({
                   addToWishlist({
                     id: isShaker ? activeSlug : (product.id || product.slug),
                     slug: activeSlug,
-                    name: selectedProductName,
+                    name: displayedTitle,
                     price: product.price,
                     originalPrice: product.originalPrice,
                     image: currentImageSrc,
@@ -999,7 +987,7 @@ export function ProductSummary({
         </div>
 
         {/* Product Details Section */}
-        <div
+        {(product.detailsBody || specifications.length > 0) && <div
           style={{
             borderTop: "1px solid rgba(0, 0, 0, 0.08)",
             paddingTop: "20px",
@@ -1017,7 +1005,7 @@ export function ProductSummary({
           >
             PRODUCT DETAILS
           </h2>
-          <p
+          {product.detailsBody && <p
             style={{
               fontSize: "13px",
               lineHeight: "1.75",
@@ -1025,8 +1013,8 @@ export function ProductSummary({
               margin: "0 0 12px 0",
             }}
           >
-            {product.detailsBody}
-          </p>
+            {formatCapacity(product.detailsBody)}
+          </p>}
 
           {/* Bullet points */}
           <ul
@@ -1039,12 +1027,7 @@ export function ProductSummary({
               gap: "6px",
             }}
           >
-            {(product.specifications || [
-              "Precision engineered aerospace grade build",
-              "Custom ergonomic balance & reinforced structure",
-              "Laser-etched insignia with matte satin finish",
-              "Lab tested & verified for heavy duty daily use",
-            ]).map((spec, i) => (
+            {specifications.map((spec, i) => (
               <li
                 key={i}
                 style={{
@@ -1065,11 +1048,11 @@ export function ProductSummary({
                     flexShrink: 0,
                   }}
                 />
-                {spec}
+                {formatCapacity(spec)}
               </li>
             ))}
           </ul>
-        </div>
+        </div>}
 
         {/* Secondary Accordions */}
         <div style={{ borderTop: "1px solid rgba(0, 0, 0, 0.08)" }}>

@@ -1,3 +1,4 @@
+import { RETURNS_LABEL, SHIPPING_LABEL } from "@/lib/storefront-labels";
 import type { Metadata } from "next";
 import Link from "next/link";
 import StorePolicyPage from "@/components/StorePolicyPage";
@@ -27,7 +28,7 @@ const terms = [
     title: "Products and Pricing",
     content: (
       <ul className="list-disc space-y-2 pl-5">
-        <li>Product images are intended to represent the actual products. Colours may vary slightly depending on screen settings.</li>
+        <li>Product images are intended to represent the actual products. Colors may vary slightly depending on screen settings.</li>
         <li>Product specifications, availability and prices may change from time to time.</li>
         <li>Prices are displayed in Indian rupees (INR). Checkout indicates how applicable taxes are included or charged and displays delivery charges, applied discounts and the order total.</li>
         <li>Offers may have eligibility requirements.</li>
@@ -48,16 +49,16 @@ const terms = [
   },
   {
     id: "shipping-and-returns",
-    title: "Shipping and Delivery",
+    title: SHIPPING_LABEL,
     content: (
-      <p>Orders are governed by the <Link href="/shipping">Shipping &amp; Delivery Policy</Link> published on our website.</p>
+      <p>Orders are governed by the <Link href="/shipping">{SHIPPING_LABEL}</Link> published on our website.</p>
     ),
   },
   {
     id: "returns-and-refunds",
-    title: "Returns and Refunds",
+    title: RETURNS_LABEL,
     content: (
-      <p>Returns, exchanges and refunds are governed by our <Link href="/returns">Exchange &amp; Returns Policy</Link>.</p>
+      <p>Returns, exchanges and refunds are governed by our <Link href="/returns">{RETURNS_LABEL}</Link>.</p>
     ),
   },
   {

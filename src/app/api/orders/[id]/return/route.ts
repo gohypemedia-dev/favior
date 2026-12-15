@@ -1,3 +1,4 @@
+import { RETURN_EXCHANGE_WINDOW_DAYS } from "@/lib/order-returns";
 import { NextRequest, NextResponse } from "next/server";
 import { getCurrentUser } from "@/lib/server/dal/auth";
 import { requestOrderReturn } from "@/lib/server/controllers/orders.controller";
@@ -17,7 +18,7 @@ export async function POST(
 
     const { id } = await params;
     const body = await request.json();
-    const reason = body.reason || "Customer requested 7-day return";
+    const reason = body.reason || `Customer requested ${RETURN_EXCHANGE_WINDOW_DAYS}-day return`;
 
     const updatedOrder = await requestOrderReturn(id, user.id, reason);
 

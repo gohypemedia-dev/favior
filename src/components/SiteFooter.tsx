@@ -1,4 +1,5 @@
-﻿import Image from "next/image";
+﻿import { RETURNS_LABEL, SHIPPING_LABEL } from "@/lib/storefront-labels";
+import Image from "next/image";
 import Link from "next/link";
 import Model3D from "./Model3D";
 import NewsletterSection from "./NewsletterSection";
@@ -57,8 +58,8 @@ export default function SiteFooter({ showNewsletter = false }: { showNewsletter?
         <nav className={styles.column} aria-labelledby="footer-support-heading">
           <h2 id="footer-support-heading">Support</h2>
           <ul>
-            <li><Link href="/shipping">Shipping &amp; delivery</Link></li>
-            <li><Link href="/returns">Exchange &amp; returns</Link></li>
+            <li><Link href="/shipping">{SHIPPING_LABEL}</Link></li>
+            <li><Link href="/returns">{RETURNS_LABEL}</Link></li>
             <li><Link href="/faq">Frequently asked questions</Link></li>
             <li><Link href="/contact">Contact Us</Link></li>
           </ul>

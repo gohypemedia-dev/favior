@@ -2,6 +2,7 @@
 
 import { useEffect, useState, Suspense } from "react";
 import Image from "next/image";
+import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import Navbar from "@/components/Navbar";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -153,7 +154,7 @@ function AuthForm() {
             
             <div style={{ marginBottom: "2rem" }}>
               <h2 style={{ fontSize: "1.25rem", fontWeight: 500, textTransform: "uppercase", letterSpacing: "0.05em", color: "#0f172a" }}>
-                {mode === "signup" ? "CREATE YOUR ACCOUNT" : "SIGN IN TO YOUR ACCOUNT"}
+                {mode === "signup" ? "Create Account" : "Sign In"}
               </h2>
               <p style={{ marginTop: "0.5rem", fontSize: "0.75rem", lineHeight: 1.625, color: "#64748b", fontWeight: 400 }}>
                 {mode === "signup"
@@ -254,13 +255,12 @@ function AuthForm() {
                     <label style={{ display: "block", fontSize: "11px", fontWeight: "bold", textTransform: "uppercase", letterSpacing: "0.05em", color: "#0f172a" }}>
                       PASSWORD
                     </label>
-                    <button
-                      type="button"
-                      onClick={() => alert("Password reset instructions sent.")}
+                    <Link
+                      href="/forgot-password"
                       style={{ fontSize: "11px", fontWeight: 400, color: "#64748b", textDecoration: "underline", background: "none", border: "none", cursor: "pointer", textUnderlineOffset: "2px" }}
                     >
                       Forgot password?
-                    </button>
+                    </Link>
                   </div>
                   <div style={{ position: "relative" }}>
                     <input
@@ -327,7 +327,7 @@ function AuthForm() {
                   style={{ display: "flex", width: "100%", alignItems: "center", justifyContent: "space-between", borderRadius: 0, backgroundColor: "#000", padding: "1rem 1.5rem", fontSize: "0.75rem", fontWeight: "bold", textTransform: "uppercase", letterSpacing: "0.2em", color: "#fff", transition: "all 150ms", opacity: loading ? 0.7 : 1, cursor: loading ? "not-allowed" : "pointer", border: "none" }}
                 >
                   <span style={{ margin: "0 auto", paddingLeft: "1rem" }}>
-                    {loading ? "VERIFYING..." : mode === "signup" ? "CREATE ACCOUNT" : "SIGN IN"}
+                    {loading ? "VERIFYING..." : mode === "signup" ? "Create Account" : "Sign In"}
                   </span>
                   <ArrowUpRight size={16} style={{ flexShrink: 0 }} />
                 </button>
@@ -360,7 +360,7 @@ function AuthForm() {
                     }}
                     style={{ fontWeight: "bold", color: "#0f172a", background: "none", border: "none", cursor: "pointer" }}
                   >
-                    SIGN IN
+                    Sign In
                   </button>
                 </p>
               ) : (
@@ -373,7 +373,7 @@ function AuthForm() {
                     }}
                     style={{ fontWeight: "bold", color: "#0f172a", background: "none", border: "none", cursor: "pointer" }}
                   >
-                    CREATE ONE
+                    Create Account
                   </button>
                 </p>
               )}

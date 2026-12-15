@@ -1,4 +1,6 @@
-﻿import StorePolicyPage from "@/components/StorePolicyPage";
+﻿import { RETURN_EXCHANGE_WINDOW_DAYS } from "@/lib/order-returns";
+import { RETURNS_LABEL } from "@/lib/storefront-labels";
+import StorePolicyPage from "@/components/StorePolicyPage";
 
 const contents = [
   { id: "return-eligibility", title: "Return Eligibility" },
@@ -12,14 +14,14 @@ const contents = [
 export default function ReturnsPage() {
   return (
     <StorePolicyPage
-      title="Exchange & Returns"
+      title={RETURNS_LABEL}
       intro="At FAVIOR, customer satisfaction is important to us. We want you to have a smooth shopping experience."
       contents={contents}
     >
       <section id={contents[0].id}>
         <h2>{contents[0].title}</h2>
         <ul className="list-disc space-y-2 pl-5">
-          <li>Products can be returned within 7 days of delivery, subject to eligibility.</li>
+          <li>Products can be returned within {RETURN_EXCHANGE_WINDOW_DAYS} days of delivery, subject to eligibility.</li>
           <li>Products must be unused, undamaged and returned with their original packaging, tags and accessories.</li>
           <li>Products showing signs of use, damage caused by the customer or missing components may not qualify.</li>
         </ul>
@@ -28,7 +30,7 @@ export default function ReturnsPage() {
       <section id={contents[1].id}>
         <h2>{contents[1].title}</h2>
         <ul className="list-disc space-y-2 pl-5">
-          <li>Customers can request an exchange for eligible products, subject to stock availability.</li>
+          <li>Customers can request an exchange for eligible products within {RETURN_EXCHANGE_WINDOW_DAYS} days of delivery, subject to stock availability.</li>
           <li>Exchanges may be requested for defective, damaged or incorrect products.</li>
           <li>The replacement product will be dispatched after the returned product is reviewed and approved.</li>
         </ul>

@@ -1,5 +1,6 @@
 "use client";
 
+import { formatCapacity } from "@/lib/format-capacity";
 import { useState, useEffect, useRef } from "react";
 import Link from "next/link";
 import Image from "next/image";
@@ -7,7 +8,7 @@ import dynamic from "next/dynamic";
 import { Check } from "lucide-react";
 import { useCart } from "@/context/CartContext";
 import type { ThreeDShakerData } from "@/lib/server/controllers/three-d-shaker.controller";
-import { getShakerCartItem, getShakerProductHref } from "@/lib/shaker-product";
+import { getShakerCartItem, getShakerProductHref, SHAKER_TITLE } from "@/lib/shaker-product";
 
 const Model3D = dynamic(() => import("@/components/Model3D"), { ssr: false });
 
@@ -46,7 +47,7 @@ export default function Model3DSection({ data }: { data: ThreeDShakerData }) {
     return null;
   }
 
-  const { modelSrc, title, subtitle, description, features, topMarquee, bottomMarquee } = data;
+  const { modelSrc, subtitle, description, features, topMarquee, bottomMarquee } = data;
 
   // Fixed eye-level front view (no scroll-driven rotation)
   const cameraOrbit = `0deg 75deg ${isDesktop ? "220%" : "170%"}`;
@@ -92,11 +93,11 @@ export default function Model3DSection({ data }: { data: ThreeDShakerData }) {
 
         {/* Bottom Black Marquee Bar (Moving Right - Seamless Infinite Loop) */}
         <div className="absolute bottom-0 left-0 right-0 overflow-hidden pointer-events-none z-20 select-none bg-black py-6 sm:py-7 flex items-center border-t border-zinc-800 shadow-md">
-          <div className="animate-marquee-right flex gap-8 whitespace-nowrap text-xs sm:text-xs font-bold uppercase tracking-[0.25em] text-white py-2.5 leading-relaxed">
-            <span>{bottomMarquee} &nbsp;•&nbsp;</span>
-            <span>{bottomMarquee} &nbsp;•&nbsp;</span>
-            <span>{bottomMarquee} &nbsp;•&nbsp;</span>
-            <span>{bottomMarquee} &nbsp;•&nbsp;</span>
+          <div className="animate-marquee-right flex gap-8 whitespace-nowrap text-xs sm:text-xs font-bold tracking-[0.25em] text-white py-2.5 leading-relaxed">
+            <span>{formatCapacity(bottomMarquee)} &nbsp;•&nbsp;</span>
+            <span>{formatCapacity(bottomMarquee)} &nbsp;•&nbsp;</span>
+            <span>{formatCapacity(bottomMarquee)} &nbsp;•&nbsp;</span>
+            <span>{formatCapacity(bottomMarquee)} &nbsp;•&nbsp;</span>
           </div>
         </div>
 
@@ -114,9 +115,9 @@ export default function Model3DSection({ data }: { data: ThreeDShakerData }) {
 
             <div ref={modelContainer} className="w-full h-[250px] sm:h-[340px] lg:h-[520px] max-w-[250px] sm:max-w-[340px] lg:max-w-[520px] relative flex items-center justify-center z-10">
               {showModel ? (
-                <Model3D src={modelSrc} poster={data.fallbackImage} alt={title} cameraOrbit={cameraOrbit} />
+                <Model3D src={modelSrc} poster={data.fallbackImage} alt={SHAKER_TITLE} cameraOrbit={cameraOrbit} />
               ) : (
-                <Image src={data.fallbackImage} alt={title} fill sizes="(min-width: 1024px) 520px, (min-width: 640px) 340px, 250px" className="object-contain" />
+                <Image src={data.fallbackImage} alt={SHAKER_TITLE} fill sizes="(min-width: 1024px) 520px, (min-width: 640px) 340px, 250px" className="object-contain" />
               )}
             </div>
           </div>
@@ -125,10 +126,10 @@ export default function Model3DSection({ data }: { data: ThreeDShakerData }) {
           <div className="col-span-1 hero-specs-panel">
             <div>
               <h2 className="hero-spec-title">
-                {title}
+                {SHAKER_TITLE}
               </h2>
               <p className="hero-spec-subtitle">
-                {subtitle} • {localVariant.name}
+                {subtitle} • <span style={{ textTransform: "none" }}>{formatCapacity(localVariant.name)}</span>
               </p>
             </div>
 
@@ -165,7 +166,7 @@ export default function Model3DSection({ data }: { data: ThreeDShakerData }) {
                       localVariant.name === variant.name ? "active" : ""
                     }`}
                   >
-                    {variant.name}
+                    <span style={{ textTransform: "none" }}>{formatCapacity(variant.name)}</span>
                   </button>
                 ))}
               </div>

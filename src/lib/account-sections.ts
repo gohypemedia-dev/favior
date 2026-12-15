@@ -1,10 +1,12 @@
+import { RETURNS_LABEL, SHIPPING_LABEL } from "@/lib/storefront-labels";
+
 export const accountSections = [
   {
     title: "Your Orders",
     links: [
       { label: "My Orders", href: "/profile/orders" },
       { label: "Track Orders", href: "/profile/orders" },
-      { label: "Returns & Exchanges", href: "/returns" },
+      { label: RETURNS_LABEL, href: "/returns" },
       { label: "Buy Again", href: "/profile/orders" },
     ],
   },
@@ -22,7 +24,7 @@ export const accountSections = [
     links: [
       { label: "Wishlist & Saved Products", href: "/profile/wishlist" },
       { label: "Reviews & Ratings", href: "/profile/reviews" },
-      { label: "Shopping Cart", href: "/cart" },
+      { label: "Cart", href: "/cart" },
     ],
   },
   {
@@ -30,8 +32,8 @@ export const accountSections = [
     links: [
       { label: "Contact Us", href: "/contact" },
       { label: "Help Centre", href: "/profile/support" },
-      { label: "Shipping Policy", href: "/shipping" },
-      { label: "Return Policy", href: "/returns" },
+      { label: SHIPPING_LABEL, href: "/shipping" },
+      { label: RETURNS_LABEL, href: "/returns" },
     ],
   },
 ];

@@ -1,3 +1,4 @@
+import { getStorefrontProductName } from "@/lib/fitness-product-details";
 import { getCurrentUser } from "@/lib/server/dal/auth";
 import { redirect } from "next/navigation";
 import { db } from "@/lib/db";
@@ -51,7 +52,7 @@ export default async function MyOrdersPage() {
               unitPrice: i.unitPrice,
               product: {
                 id: i.product.id,
-                name: i.product.name,
+                name: getStorefrontProductName(i.product.name, i.product.slug),
                 mainImage: i.product.mainImage,
                 slug: i.product.slug,
               },

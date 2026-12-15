@@ -1,8 +1,9 @@
+import { getFitnessProductDetails, getStorefrontProductName } from "@/lib/fitness-product-details";
+import { formatINR } from "@/lib/format-price";
 import { NextResponse } from "next/server";
 import { getCurrentUser } from "@/lib/server/dal/auth";
 import { db } from "@/lib/db";
-import { formatShakerPrice, isShakerCatalogSlug, SHAKER_PRICE, SHAKER_TITLE } from "@/lib/shaker-product";
-import { getFitnessProductDetails } from "@/lib/fitness-product-details";
+import { formatShakerPrice, isShakerCatalogSlug, SHAKER_PRICE } from "@/lib/shaker-product";
 import {
   getWishlist,
   addToWishlist as addDbWishlist,
@@ -52,9 +53,9 @@ export async function GET() {
     const items = records.map((r) => ({
       id: r.product.id,
       productId: r.product.id,
-      name: isShakerCatalogSlug(r.product.slug) ? SHAKER_TITLE : r.product.name,
-      price: isShakerCatalogSlug(r.product.slug) ? formatShakerPrice(SHAKER_PRICE) : `₹${r.product.price}`,
-      originalPrice: !isShakerCatalogSlug(r.product.slug) && r.product.oldPrice ? `₹${r.product.oldPrice}` : undefined,
+      name: getStorefrontProductName(r.product.name, r.product.slug),
+      price: isShakerCatalogSlug(r.product.slug) ? formatShakerPrice(SHAKER_PRICE) : formatINR(r.product.price),
+      originalPrice: !isShakerCatalogSlug(r.product.slug) && r.product.oldPrice ? formatINR(r.product.oldPrice) : undefined,
       image: r.product.mainImage || "",
       slug: r.product.slug,
       ...getFitnessProductDetails(r.product.slug)?.card,

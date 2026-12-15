@@ -1,5 +1,6 @@
 "use client";
 
+import { formatCapacity } from "@/lib/format-capacity";
 import React, { useState, useRef } from "react";
 import Image from "next/image";
 import Link from "next/link";
@@ -254,7 +255,7 @@ export function ProductCard({
       <div className="mt-4 flex items-center justify-between gap-2 px-1" style={{ marginTop: "16px" }}>
         <Link href={productHref} className="min-w-0 flex-1 block group/title">
           <h3 className="truncate text-[13px] sm:text-[14px] font-bold text-neutral-900 transition-colors group-hover/title:text-neutral-600">
-            {product.name}
+            {formatCapacity(product.name)}
           </h3>
           <div className="mt-0.5 flex items-center gap-2">
             <span className="text-[11px] sm:text-[12px] font-medium text-neutral-500">

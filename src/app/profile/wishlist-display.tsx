@@ -1,5 +1,6 @@
 "use client";
 
+import { formatCapacity } from "@/lib/format-capacity";
 import { useState } from "react";
 import { useWishlist, formatPrice, parseNumericPrice } from "@/context/WishlistContext";
 import { useCart } from "@/context/CartContext";
@@ -28,7 +29,7 @@ export default function WishlistDisplay() {
         <div style={{ display: "flex", flexDirection: "column", gap: "16px" }}>
           {wishlist.map((item) => (
             <div key={item.id} style={{ border: "1px solid #f4f4f5", padding: "16px", display: "flex", alignItems: "center", gap: "16px" }}>
-              <img src={item.image} alt={item.name} style={{ width: "64px", height: "64px", objectFit: "cover", backgroundColor: "#fafafa" }} />
+              <img src={item.image} alt={formatCapacity(item.name)} style={{ width: "64px", height: "64px", objectFit: "cover", backgroundColor: "#fafafa" }} />
               <div style={{ flex: 1 }}>
                 <Link href={`/products/${item.slug || item.productId}`} style={{ fontSize: "13px", fontWeight: "bold", textTransform: "uppercase", color: "#18181b", textDecoration: "none", display: "block", marginBottom: "4px" }}>
                   {item.name}
@@ -36,7 +37,7 @@ export default function WishlistDisplay() {
                 <p style={{ fontSize: "12px", color: "#71717a", margin: 0 }}>{formatPrice(parseNumericPrice(item.price) || item.numericPrice || 0)}</p>
                 {(item.color || item.size) && (
                   <p style={{ fontSize: "11px", color: "#a1a1aa", margin: "4px 0 0 0" }}>
-                    {item.color} {item.size ? `/ ${item.size}` : ""}
+                    {item.color} {item.size ? `/ ${formatCapacity(item.size)}` : ""}
                   </p>
                 )}
               </div>

@@ -1,3 +1,4 @@
+import { formatINR } from "@/lib/format-price";
 import type { ThreeDShakerData, ThreeDShakerVariant } from "@/lib/server/controllers/three-d-shaker.controller";
 import type { Product } from "@/components/ProductCard";
 
@@ -6,14 +7,12 @@ export const SHAKER_SIZES = ["300ml", "750ml"] as const;
 export const SHAKER_PRICE = "499";
 export const SHAKER_TITLE = "FAVIOR Premium Gym Shaker";
 export const SHAKER_DESCRIPTION =
-  "A stylish, portable shaker for everyday fitness, protein mixing and hydration.";
+  "Mix a protein shake or bring water to training in a 300 mL or 750 mL shaker.";
 export const SHAKER_DETAILS =
-  "Mix and carry your favourite fitness drinks at the gym, while travelling or during outdoor workouts. The sleek, practical design makes it easy to use every day.";
+  "Choose the 300 mL size for a smaller serving or the 750 mL size when you want more room for your drink. Add your liquid and powder, close the shaker and shake before drinking.";
 export const SHAKER_FEATURES = [
-  "Premium, stylish design",
-  "Easy to use and carry",
-  "Suitable for protein shakes and other beverages",
-  "Ideal for gym, sports, fitness and travel",
+  "Available in 300 mL and 750 mL",
+  "Use for protein powder, other drink mixes or plain water",
 ];
 
 export function getShakerVariantSlug(size: string) {
@@ -62,7 +61,7 @@ export function isShakerVariantSlug(slug: unknown): slug is string {
 }
 
 export function formatShakerPrice(price: string) {
-  return `₹${price.trim().replace(/^₹\s*/, "") || SHAKER_PRICE}`;
+  return formatINR(price) || formatINR(SHAKER_PRICE);
 }
 
 export function getShakerCartItem(data: ThreeDShakerData, variant: ThreeDShakerVariant) {
@@ -71,7 +70,7 @@ export function getShakerCartItem(data: ThreeDShakerData, variant: ThreeDShakerV
     id: variantSlug,
     productId: variantSlug,
     slug: variantSlug,
-    name: `${data.title} (${variant.name})`,
+    name: SHAKER_TITLE,
     price: formatShakerPrice(variant.price),
     image: data.fallbackImage,
     color: "Matte Black",

@@ -1,3 +1,5 @@
+import { RETURN_EXCHANGE_WINDOW_DAYS } from "@/lib/order-returns";
+import { formatINR } from "@/lib/format-price";
 import type { Metadata } from "next";
 import { cache } from "react";
 import { notFound, redirect } from "next/navigation";
@@ -10,7 +12,7 @@ import SiteFooter from "@/components/SiteFooter";
 import { db } from "@/lib/db";
 import { getProductHighlights } from "@/lib/server/controllers/product-highlights.controller";
 import { isGymBagSlug } from "@/lib/gym-bag-product";
-import { getFitnessProductDetails, GYM_KIT_SLUG, GYM_TOWEL_SLUG, gymKitDetails } from "@/lib/fitness-product-details";
+import { getStorefrontProductName, getFitnessProductDetails, GYM_KIT_SLUG, GYM_TOWEL_SLUG, gymKitDetails } from "@/lib/fitness-product-details";
 import type { ProductDetail } from "@/components/product/productData";
 
 export const dynamic = "force-dynamic";
@@ -85,7 +87,7 @@ const fetchDbProduct = cache(async (slug: string) => {
   if (targetSlug === "favior-heavy-duty-wrist-wraps") {
     return {
       id: "favior-heavy-duty-wrist-wraps",
-      name: "Favior Phantom Shaker (700ml)",
+      name: "Favior Phantom Shaker (700 mL)",
       slug: "favior-pro-series-shaker-stealth-black",
       price: "899",
       oldPrice: "1299",
@@ -103,7 +105,7 @@ const fetchDbProduct = cache(async (slug: string) => {
         { featureText: "100% leak-proof acoustic seal cap" },
       ],
       specs: [
-        { label: "Capacity", value: "700ml" },
+        { label: "Capacity", value: "700 mL" },
         { label: "Material", value: "BPA-Free Tritan" },
       ],
     };
@@ -124,15 +126,8 @@ const fetchDbProduct = cache(async (slug: string) => {
 
 function mapToProductDetail(p: any): ProductDetail {
   const fitnessDetails = getFitnessProductDetails(p.slug);
-  const priceDisplay = p.price?.toString().startsWith("₹") || p.price?.toString().startsWith("RS.")
-    ? p.price
-    : `₹${p.price}`;
-
-  const oldPriceDisplay = p.oldPrice
-    ? p.oldPrice.toString().startsWith("₹") || p.oldPrice.toString().startsWith("RS.")
-      ? p.oldPrice
-      : `₹${p.oldPrice}`
-    : "";
+  const priceDisplay = formatINR(p.price);
+  const oldPriceDisplay = formatINR(p.oldPrice);
 
   const isShaker =
     (p.slug && p.slug.toLowerCase().includes("shaker")) ||
@@ -156,12 +151,12 @@ function mapToProductDetail(p: any): ProductDetail {
 
   const shakerGallery = isNudeShaker
     ? [
-        { src: "/favior_pro_shaker_nude.jpg", alt: "Favior Dune Shaker (700ml)" },
-        { src: "/favior_pro_shaker_black.jpg", alt: "Favior Phantom Shaker (700ml)" },
+        { src: "/favior_pro_shaker_nude.jpg", alt: "Favior Dune Shaker (700 mL)" },
+        { src: "/favior_pro_shaker_black.jpg", alt: "Favior Phantom Shaker (700 mL)" },
       ]
     : [
-        { src: "/favior_pro_shaker_black.jpg", alt: "Favior Phantom Shaker (700ml)" },
-        { src: "/favior_pro_shaker_nude.jpg", alt: "Favior Dune Shaker (700ml)" },
+        { src: "/favior_pro_shaker_black.jpg", alt: "Favior Phantom Shaker (700 mL)" },
+        { src: "/favior_pro_shaker_nude.jpg", alt: "Favior Dune Shaker (700 mL)" },
       ];
 
   const defaultGallery = [
@@ -191,11 +186,11 @@ function mapToProductDetail(p: any): ProductDetail {
     merchandiseId: p.id,
     slug: p.slug,
     editLabel: fitnessDetails ? "Everyday Fitness" : p.subtitle || "FAVIOR PRO ATHLETICS",
-    title: fitnessDetails ? fitnessDetails.card.name : p.name,
+    title: getStorefrontProductName(p.name, p.slug),
     breadcrumb: [
       { label: "Homepage", href: "/" },
       { label: "Collections", href: "/all-products" },
-      { label: fitnessDetails ? fitnessDetails.card.name : p.name },
+      { label: getStorefrontProductName(p.name, p.slug) },
     ],
     originalPrice: fitnessDetails ? "" : oldPriceDisplay,
     price: fitnessDetails ? fitnessDetails.card.price : priceDisplay,
@@ -205,7 +200,7 @@ function mapToProductDetail(p: any): ProductDetail {
     socialProofText: fitnessDetails ? "" : p.socialProofText || "1,238+ SOLD TODAY • LOVED BY THE COMMUNITY",
     shippingNotice: fitnessDetails ? "" : p.shippingNotice || undefined,
     description: fitnessDetails ? fitnessDetails.card.desc : p.description,
-    detailsBody: fitnessDetails ? fitnessDetails.description : p.detailsBody || p.description,
+    detailsBody: fitnessDetails?.description ?? (p.detailsBody?.trim() === p.description?.trim() ? "" : p.detailsBody || ""),
     specifications:
       fitnessDetails ? fitnessDetails.features : p.features && p.features.length > 0
         ? p.features.map((f: any) => f.featureText)
@@ -230,7 +225,7 @@ function mapToProductDetail(p: any): ProductDetail {
     gallery: fitnessDetails ? finalGallery.map((image: ProductDetail["gallery"][number]) => ({ ...image, alt: fitnessDetails.card.name })) : finalGallery,
     deliveryPerks: fitnessDetails ? [] : [
       { label: "Fast delivery", detail: "2-4 days", icon: "truck" },
-      { label: "Easy exchange", detail: "7 days", icon: "exchange" },
+      { label: "Easy exchange", detail: `${RETURN_EXCHANGE_WINDOW_DAYS} days`, icon: "exchange" },
       { label: "Secure checkout", detail: "UPI / COD", icon: "shield" },
       { label: "Tracked shipping", detail: "Live updates", icon: "card" },
     ],
@@ -281,7 +276,7 @@ export default async function ProductDetailPage({ params }: PageProps) {
     ...detail,
     highlights: fitnessDetails ? [{
       title: fitnessDetails.highlight,
-      description: fitnessDetails.description,
+      description: fitnessDetails.highlightDescription,
       imageSrc: detail.gallery[0]?.src || fitnessDetails.image,
       imageAlt: fitnessDetails.card.name,
     }] : highlights,

@@ -1,5 +1,6 @@
 "use client";
 
+import { RETURN_EXCHANGE_WINDOW_DAYS } from "@/lib/order-returns";
 import React, { useState } from "react";
 import Link from "next/link";
 import { canCancelOrder } from "@/lib/order-cancellation";
@@ -334,8 +335,8 @@ export function OrderListClient({ initialOrders }: { initialOrders: OrderData[] 
                     <RotateCcw size={14} style={{ color: eligibleForReturn ? "#16a34a" : "#71717a" }} />
                     <span style={{ color: "#18181b", fontWeight: 500 }}>
                       {eligibleForReturn
-                        ? "7-Day Easy Returns Active on this order"
-                        : "7-Day Return window has expired"}
+                        ? `${RETURN_EXCHANGE_WINDOW_DAYS}-Day Easy Returns Active on this order`
+                        : `${RETURN_EXCHANGE_WINDOW_DAYS}-Day Return window has expired`}
                     </span>
                   </div>
                   {eligibleForReturn && (
@@ -498,7 +499,7 @@ export function OrderListClient({ initialOrders }: { initialOrders: OrderData[] 
                     gap: "8px",
                   }}
                 >
-                  <RotateCcw size={18} /> 7-Day Easy Return Request
+                  <RotateCcw size={18} /> {RETURN_EXCHANGE_WINDOW_DAYS}-Day Easy Return Request
                 </h3>
                 <p style={{ margin: "4px 0 0 0", fontSize: "12px", color: "#71717a" }}>
                   Order #{returningOrder.id.slice(-8).toUpperCase()} • Delivered
@@ -553,7 +554,7 @@ export function OrderListClient({ initialOrders }: { initialOrders: OrderData[] 
                     lineHeight: "1.5",
                   }}
                 >
-                  <strong style={{ color: "#18181b" }}>Favior 7-Day Return Promise:</strong> You can return unused items in their original packaging with tags intact. Pickup is 100% free.
+                  <strong style={{ color: "#18181b" }}>Favior {RETURN_EXCHANGE_WINDOW_DAYS}-Day Return Promise:</strong> You can return unused items in their original packaging with tags intact. Pickup is 100% free.
                 </div>
 
                 {/* Reason Selection */}

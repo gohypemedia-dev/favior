@@ -1,5 +1,6 @@
 "use client";
 
+import { formatINR } from "@/lib/format-price";
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { groupShakerProducts } from "@/lib/shaker-product";
@@ -70,14 +71,8 @@ export function ProductRecommendations({
             slug: p.slug,
             name: p.name,
             desc: p.description,
-            price: p.price?.toString().startsWith("RS.") || p.price?.toString().startsWith("₹")
-              ? p.price
-              : `RS. ${p.price}`,
-            originalPrice: p.oldPrice
-              ? p.oldPrice.toString().startsWith("RS.") || p.oldPrice.toString().startsWith("₹")
-                ? p.oldPrice
-                : `RS. ${p.oldPrice}`
-              : undefined,
+            price: formatINR(p.price),
+            originalPrice: p.oldPrice ? formatINR(p.oldPrice) : undefined,
             rating: p.rating,
             reviews: parseInt(p.reviewsCount, 10) || 0,
             img: p.mainImage,

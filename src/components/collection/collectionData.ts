@@ -1,3 +1,4 @@
+import { SHAKER_DESCRIPTION, SHAKER_TITLE } from "@/lib/shaker-product";
 import type { Product } from "@/components/ProductCard";
 import { GYM_BAG_PRICE, gymBagCardDetails } from "@/lib/gym-bag-product";
 import { GYM_KIT_SLUG, gymKitDetails, gymTowelDetails } from "@/lib/fitness-product-details";
@@ -35,8 +36,8 @@ export const catalogProducts: CatalogItem[] = [
   {
     id: "p2",
     slug: "favior-pro-series-shaker-stealth-black",
-    name: "Favior Phantom Shaker (700ml)",
-    desc: "Shatterproof BPA-free Tritan with cyclone turbine mixing wheel and 100% leak-proof lid.",
+    name: SHAKER_TITLE,
+    desc: SHAKER_DESCRIPTION,
     price: "₹899",
     originalPrice: "₹1,299",
     numericPrice: 899,
@@ -86,7 +87,7 @@ export const catalogProducts: CatalogItem[] = [
   {
     id: "c1",
     name: "Pro Stainless Steel Shaker — Matte",
-    desc: "750ml large capacity kitchen-grade 18/8 stainless steel bottle with acoustic leak-proof gasket.",
+    desc: "750 mL large capacity kitchen-grade 18/8 stainless steel bottle with acoustic leak-proof gasket.",
     price: "₹1,699",
     originalPrice: "₹2,199",
     numericPrice: 1699,
@@ -107,8 +108,8 @@ export const catalogProducts: CatalogItem[] = [
   {
     id: "c2",
     slug: "favior-pro-series-shaker-stealth-black",
-    name: "Favior Phantom Shaker (700ml)",
-    desc: "Shatterproof BPA-free Tritan with cyclone turbine mixing wheel and 100% leak-proof lid.",
+    name: SHAKER_TITLE,
+    desc: SHAKER_DESCRIPTION,
     price: "₹899",
     originalPrice: "₹1,299",
     numericPrice: 899,
@@ -128,7 +129,7 @@ export const catalogProducts: CatalogItem[] = [
   {
     id: "c3",
     name: "Thermal Insulated Gym Flask 1L",
-    desc: "1000ml double-wall thermal flask that preserves icy temperature for 24 hours without condensation.",
+    desc: "1000 mL double-wall thermal flask that preserves icy temperature for 24 hours without condensation.",
     price: "₹1,899",
     originalPrice: "₹2,499",
     numericPrice: 1899,

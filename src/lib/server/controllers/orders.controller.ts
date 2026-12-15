@@ -3,7 +3,7 @@ import * as productsDal from "@/lib/server/dal/products.dal";
 import { isShakerCatalogSlug, SHAKER_PRICE, SHAKER_TITLE } from "@/lib/shaker-product";
 import { getFitnessProductDetails } from "@/lib/fitness-product-details";
 import { canCancelOrder } from "@/lib/order-cancellation";
-import { isWithinReturnWindow } from "@/lib/order-returns";
+import { isWithinReturnWindow, RETURN_EXCHANGE_WINDOW_DAYS } from "@/lib/order-returns";
 
 // ─── List ────────────────────────────────────────────────────────────────────
 
@@ -266,7 +266,7 @@ export async function requestOrderReturn(orderId: string, userId: string, reason
   }
 
   if (!isWithinReturnWindow(order.updatedAt)) {
-    throw new Error("7-day return window has expired for this order");
+    throw new Error(`${RETURN_EXCHANGE_WINDOW_DAYS}-day return window has expired for this order`);
   }
 
   const { db } = await import("@/lib/db");

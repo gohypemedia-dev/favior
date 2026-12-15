@@ -27,9 +27,9 @@ export default function ShakerBanner({ href, name, price }: { href: string; name
           transition={{ duration: 0.8, ease: [0.22, 1, 0.36, 1] }}
         >
           <p className={styles.product}>{name}</p>
-          <h2 id={titleId}>Never miss a rep</h2>
+          <h2 id={titleId}>Mix your shake on the go</h2>
           <p className={styles.description}>
-            A portable gym shaker for protein shakes and everyday hydration.
+            Pack the 300 mL shaker for a smaller serving, or choose 750 mL for a larger drink.
           </p>
           <div className={styles.actions}>
             <Link href={href} className={styles.shop}>

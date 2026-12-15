@@ -1,3 +1,5 @@
+import { getStorefrontProductName } from "@/lib/fitness-product-details";
+import { formatINR } from "@/lib/format-price";
 import { getCurrentUser } from "@/lib/server/dal/auth";
 import { redirect } from "next/navigation";
 import { getWishlist } from "@/lib/server/controllers/wishlist.controller";
@@ -30,15 +32,15 @@ export default async function WishlistPage() {
             <div key={item.id} style={{ border: "1px solid #f4f4f5", padding: "16px", position: "relative" }}>
               <Link href={`/product/${item.product.slug}`} style={{ textDecoration: "none", color: "inherit" }}>
                 {item.product.mainImage ? (
-                  <img src={item.product.mainImage} alt={item.product.name} style={{ width: "100%", aspectRatio: "1/1", objectFit: "cover", backgroundColor: "#fafafa", marginBottom: "16px" }} />
+                  <img src={item.product.mainImage} alt={getStorefrontProductName(item.product.name, item.product.slug)} style={{ width: "100%", aspectRatio: "1/1", objectFit: "cover", backgroundColor: "#fafafa", marginBottom: "16px" }} />
                 ) : (
                   <div style={{ width: "100%", aspectRatio: "1/1", backgroundColor: "#fafafa", marginBottom: "16px" }} />
                 )}
-                <p style={{ fontSize: "13px", fontWeight: "bold", color: "#18181b", margin: "0 0 8px 0" }}>{item.product.name}</p>
+                <p style={{ fontSize: "13px", fontWeight: "bold", color: "#18181b", margin: "0 0 8px 0" }}>{getStorefrontProductName(item.product.name, item.product.slug)}</p>
                 <div style={{ display: "flex", gap: "8px", alignItems: "center" }}>
-                  <p style={{ fontSize: "12px", color: "#18181b", fontWeight: "bold", margin: 0 }}>₹{item.product.price}</p>
+                  <p style={{ fontSize: "12px", color: "#18181b", fontWeight: "bold", margin: 0 }}>{formatINR(item.product.price)}</p>
                   {item.product.oldPrice && (
-                    <p style={{ fontSize: "11px", color: "#a1a1aa", textDecoration: "line-through", margin: 0 }}>₹{item.product.oldPrice}</p>
+                    <p style={{ fontSize: "11px", color: "#a1a1aa", textDecoration: "line-through", margin: 0 }}>{formatINR(item.product.oldPrice)}</p>
                   )}
                 </div>
               </Link>
@@ -47,7 +49,7 @@ export default async function WishlistPage() {
                  <WishlistClientActions
                    userId={user.id}
                    productId={item.productId}
-                   name={item.product.name}
+                   name={getStorefrontProductName(item.product.name, item.product.slug)}
                    price={item.product.price}
                    originalPrice={item.product.oldPrice || undefined}
                    image={item.product.mainImage || ""}

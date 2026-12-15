@@ -269,14 +269,14 @@ export default function Navbar({ loginHref = "/login", onLoginClick, collectionL
                 <div className={accountMenu.panel}>
                   <div className={accountMenu.header}>
                     <Link href={accountHref} onClick={user ? undefined : onLoginClick} className={accountMenu.primaryAction}>
-                      {user ? "My account" : "Sign in"}
+                      {user ? "My account" : "Sign In"}
                     </Link>
                     {user ? (
                       <button type="button" onClick={() => authClient.signOut().then(() => window.location.reload())} className={accountMenu.secondaryAction}>
                         <LogOut size={15} aria-hidden="true" /> Sign Out
                       </button>
                     ) : (
-                      <Link href="/signup" className={accountMenu.secondaryAction}>Create account</Link>
+                      <Link href="/signup" className={accountMenu.secondaryAction}>Create Account</Link>
                     )}
                   </div>
                   <nav aria-label="Account shortcuts" className={accountMenu.shortcuts} data-lenis-prevent>

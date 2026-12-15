@@ -1,3 +1,4 @@
+import { RETURN_EXCHANGE_WINDOW_DAYS } from "@/lib/order-returns";
 import { GYM_BAG_DESCRIPTION, GYM_BAG_DETAILS, GYM_BAG_FEATURES, GYM_BAG_TITLE, gymBagCardDetails } from "@/lib/gym-bag-product";
 import { gymTowelDetails } from "@/lib/fitness-product-details";
 
@@ -160,7 +161,7 @@ export const featuredProduct: ProductDetail = {
     },
     {
       label: "Easy exchange",
-      detail: "7 days",
+      detail: `${RETURN_EXCHANGE_WINDOW_DAYS} days`,
       icon: "exchange",
     },
     {
