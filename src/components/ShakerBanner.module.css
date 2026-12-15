@@ -97,10 +97,6 @@
   transform: none !important;
 }
 
-.banner:focus-within .imageFrame {
-  clip-path: none !important;
-}
-
 @media (min-width: 768px) {
   .banner {
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -115,9 +111,5 @@
   .copyReveal {
     opacity: 1 !important;
     transform: none !important;
-  }
-
-  .imageFrame {
-    clip-path: none !important;
   }
 }

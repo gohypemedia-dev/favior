@@ -9,13 +9,9 @@ import styles from "./ShakerBanner.module.css";
 
 export default function ShakerBanner({ href, name, price }: { href: string; name: string; price: string }) {
   const copy = useRef<HTMLDivElement>(null);
-  const media = useRef<HTMLDivElement>(null);
   const titleId = useId();
   const copyInView = useInView(copy, { amount: 0.2, once: true });
-  const mediaInView = useInView(media, { once: true });
-  const [imageLoaded, setImageLoaded] = useState(false);
   const [useFallbackImage, setUseFallbackImage] = useState(false);
-  const revealImage = mediaInView && imageLoaded;
 
   return (
     <section className={styles.banner} aria-labelledby={titleId}>
@@ -39,29 +35,19 @@ export default function ShakerBanner({ href, name, price }: { href: string; name
           </div>
         </motion.div>
       </div>
-      <div ref={media} className={styles.media}>
+      <div className={styles.media}>
         <Link href={href} className={styles.imageLink} aria-label={`Shop ${name}`}>
-          <motion.div
-            className={styles.imageFrame}
-            initial={{ clipPath: "inset(0% 0% 0% 100%)" }}
-            animate={revealImage ? { clipPath: "inset(0% 0% 0% 0%)" } : undefined}
-            transition={{ duration: 1.15, ease: [0.4, 0, 0.2, 1] }}
-          >
+          <div className={styles.imageFrame}>
             <Image
               src={useFallbackImage ? "/shaker-hero-banner.jpg" : "/shaker-hero-gym.webp"}
               alt="FAVIOR Premium Gym Shaker on a workout bench"
               fill
               unoptimized
-              loading="lazy"
-              sizes="(min-width: 768px) 50vw, 100vw"
+              loading="eager"
               className={styles.image}
-              onLoad={() => setImageLoaded(true)}
-              onError={() => {
-                if (useFallbackImage) setImageLoaded(true);
-                else setUseFallbackImage(true);
-              }}
+              onError={useFallbackImage ? undefined : () => setUseFallbackImage(true)}
             />
-          </motion.div>
+          </div>
         </Link>
       </div>
     </section>
