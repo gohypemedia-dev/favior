@@ -17,9 +17,9 @@ export async function getAllOrders() {
   });
 }
 
-export async function getOrderById(id: string) {
+export async function getOrderById(id: string, userId?: string) {
   return db.order.findUnique({
-    where: { id },
+    where: { id, userId },
     include: {
       user: { select: { id: true, name: true, email: true, phone: true } },
       items: {

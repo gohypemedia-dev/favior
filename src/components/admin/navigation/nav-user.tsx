@@ -95,15 +95,15 @@ export function NavUser() {
           <AlertDialog>
             <AlertDialogTrigger
               disabled={isSigningOut}
-              title="Log out"
-              aria-label="Log out"
+              title="Sign Out"
+              aria-label="Sign Out"
               style={{"display":"flex","width":"2rem","height":"2rem","flexShrink":"0","cursor":"pointer","alignItems":"center","justifyContent":"center","borderRadius":"0.5rem","borderWidth":"1px","borderColor":"rgb(254,202,202)","backgroundColor":"rgb(254,242,242)","color":"rgb(220,38,38)","transitionProperty":"all","transitionTimingFunction":"cubic-bezier(0.4, 0, 0.2, 1)","transitionDuration":"150ms"}}
             >
               <LogOutIcon style={{"width":"0.875rem","height":"0.875rem"}} />
             </AlertDialogTrigger>
             <AlertDialogContent>
               <AlertDialogHeader>
-                <AlertDialogTitle>Are you sure you want to log out?</AlertDialogTitle>
+                <AlertDialogTitle>Are you sure you want to sign out?</AlertDialogTitle>
                 <AlertDialogDescription>
                   You will be signed out of your account and redirected to the login page.
                 </AlertDialogDescription>
@@ -111,7 +111,7 @@ export function NavUser() {
               <AlertDialogFooter>
                 <AlertDialogCancel>Cancel</AlertDialogCancel>
                 <AlertDialogAction onClick={() => void handleSignOut()}>
-                  Log out
+                  Sign Out
                 </AlertDialogAction>
               </AlertDialogFooter>
             </AlertDialogContent>

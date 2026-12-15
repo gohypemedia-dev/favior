@@ -3,6 +3,7 @@ import * as productsDal from "@/lib/server/dal/products.dal";
 import { isShakerCatalogSlug, SHAKER_PRICE, SHAKER_TITLE } from "@/lib/shaker-product";
 import { getFitnessProductDetails } from "@/lib/fitness-product-details";
 import { canCancelOrder } from "@/lib/order-cancellation";
+import { isWithinReturnWindow } from "@/lib/order-returns";
 
 // ─── List ────────────────────────────────────────────────────────────────────
 
@@ -15,8 +16,8 @@ export async function listOrders(userId?: string) {
 
 // ─── Get One ─────────────────────────────────────────────────────────────────
 
-export async function getOrder(id: string) {
-  const order = await ordersDal.getOrderById(id);
+export async function getOrder(id: string, userId?: string) {
+  const order = await ordersDal.getOrderById(id, userId);
   if (!order) throw new Error("Order not found");
   return order;
 }
@@ -264,30 +265,18 @@ export async function requestOrderReturn(orderId: string, userId: string, reason
     throw new Error("Only delivered orders are eligible for return");
   }
 
-  // Check 7-day return policy based on updated_at or created_at
-  const deliveredDate = new Date(order.updatedAt || order.createdAt);
-  const now = new Date();
-  const diffDays = (now.getTime() - deliveredDate.getTime()) / (1000 * 3600 * 24);
-  if (diffDays > 7) {
+  if (!isWithinReturnWindow(order.updatedAt)) {
     throw new Error("7-day return window has expired for this order");
   }
 
-  // Update order status to RETURNED
-  const updated = await ordersDal.updateOrderStatus(orderId, "RETURNED");
-
-  // Also append return reason to shippingAddress for visibility
-  if (reason) {
-    const { db } = await import("@/lib/db");
-    const currentAddress = order.shippingAddress || "";
-    await db.order.update({
-      where: { id: orderId },
-      data: {
-        shippingAddress: `${currentAddress} [Return Reason: ${reason}]`,
-      },
-    });
-  }
-
-  return updated;
+  const { db } = await import("@/lib/db");
+  return db.order.update({
+    where: { id: orderId, userId, status: "DELIVERED", updatedAt: order.updatedAt },
+    data: {
+      status: "RETURNED",
+      shippingAddress: reason ? `${order.shippingAddress || ""} [Return Reason: ${reason}]` : undefined,
+    },
+  });
 }
 
 // ─── Delete ──────────────────────────────────────────────────────────────────

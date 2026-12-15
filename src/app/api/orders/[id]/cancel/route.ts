@@ -6,7 +6,7 @@ export async function POST(_request: Request, { params }: { params: Promise<{ id
   try {
     const user = await getCurrentUser();
     if (!user) {
-      return NextResponse.json({ error: "Please log in to cancel your order." }, { status: 401 });
+      return NextResponse.json({ error: "Please sign in to cancel your order." }, { status: 401 });
     }
 
     const { id } = await params;

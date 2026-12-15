@@ -856,7 +856,7 @@ export function ProductSummary({
                 ? "ADD TO CART"
                 : cartState === "adding"
                 ? "ADDING..."
-                : "ADDED TO BAG ✓"}
+                : "ADDED TO CART ✓"}
             </button>
 
             <button

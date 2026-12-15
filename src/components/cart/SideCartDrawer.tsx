@@ -190,7 +190,7 @@ export function SideCartDrawer() {
                       margin: 0,
                     }}
                   >
-                    YOUR SHOPPING BAG ({totalItems})
+                    YOUR SHOPPING CART ({totalItems})
                   </h2>
                 </div>
                 <button
@@ -363,7 +363,7 @@ export function SideCartDrawer() {
                       marginBottom: "6px",
                     }}
                   >
-                    Your bag is empty
+                    Your cart is empty
                   </h3>
                   <p
                     style={{

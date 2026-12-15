@@ -28,12 +28,12 @@ export default function CartPage() {
         </div>
 
         <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight uppercase text-zinc-900">
-          Your Shopping Bag
+          Your Shopping Cart
         </h1>
         <p className="mt-2 text-sm text-zinc-500 max-w-md">
           {totalItems > 0
-            ? `You have ${totalItems} item${totalItems > 1 ? "s" : ""} in your bag with subtotal of ${formatPrice(subtotal, currencySymbol)}.`
-            : "Your shopping bag is currently empty."}
+            ? `You have ${totalItems} item${totalItems > 1 ? "s" : ""} in your cart, with a subtotal of ${formatPrice(subtotal, currencySymbol)}.`
+            : "Your cart is empty."}
         </p>
 
         <div className="mt-8 flex flex-col sm:flex-row gap-4 items-center justify-center">

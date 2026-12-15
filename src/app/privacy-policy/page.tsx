@@ -57,7 +57,7 @@ export default function PrivacyPolicyPage() {
       <section>
         <h2>Cookies and Tracking</h2>
         <p>We may use cookies and similar technologies to remember preferences, improve browsing and understand website performance. You can manage cookie preferences in your browser settings.</p>
-        <p>We use cookies to keep you signed in. Browser storage can remember your shopping bag, wishlist and coupon. If you sign in during checkout, the browser can temporarily keep the delivery details you entered so you can resume checkout.</p>
+        <p>We use cookies to keep you signed in. Browser storage can remember your shopping cart, wishlist and coupon. If you sign in during checkout, the browser can temporarily keep the delivery details you entered so you can resume checkout.</p>
       </section>
       <section>
         <h2>Data Security</h2>

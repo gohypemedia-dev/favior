@@ -3,8 +3,35 @@ type SearchFields = {
   details?: (string | null | undefined)[];
 };
 
+type SearchResult<T> = {
+  products: T[];
+  correction?: { query: string; automatic: boolean };
+  partialMatch?: boolean;
+};
+
+const commonWords = new Set(["and", "for", "the", "with"]);
+const hindiFillerWords = new Set([
+  "ka", "ki", "ke", "wala", "wali", "wale", "chahiye", "dikhao", "mujhe",
+  "का", "की", "के", "वाला", "वाली", "वाले", "चाहिए", "दिखाओ", "मुझे",
+]);
+
+const searchAliases = new Map<string, string>(Object.entries({
+  towel: ["tol", "taw", "twl", "twol", "toliya", "tauliya", "tauliyaa", "toliyaa", "towelia", "gamcha", "gamchha", "rumal", "rumaal", "तौलिया", "तोलिया", "टॉवल", "टावल", "तौलिए", "गमछा", "रुमाल", "रूमाल"],
+  bag: ["बैग", "बेग", "bagpack", "backpack", "बैगपैक", "jhola", "झोला", "थैला", "thaila"],
+  duffle: ["duffel", "डफल", "डफ्ल", "डफ़ल"],
+  shaker: ["shk", "botal", "botel", "bottal", "बोतल", "बॉटल", "shekar", "sheker", "शेकर", "शैकर"],
+  gym: ["jim", "जिम"],
+  kit: ["combo", "किट", "कॉम्बो", "कौम्बो"],
+  wrist: ["kalai", "कलाई", "रिस्ट"],
+  wrap: ["patti", "पट्टी", "रैप"],
+  strap: ["स्ट्रैप", "स्ट्रेप"],
+}).flatMap(([keyword, aliases]) => aliases.map((alias) => [alias.normalize("NFKC"), keyword] as const)));
+
 function words(value: string) {
-  return value.normalize("NFKD").toLowerCase().replace(/\p{M}/gu, "").match(/[\p{L}\p{N}]+/gu) ?? [];
+  return value.normalize("NFKD").toLowerCase()
+    .replace(/(\p{Script=Latin})\p{M}+/gu, "$1")
+    .normalize("NFKC")
+    .match(/[\p{L}\p{N}][\p{L}\p{N}\p{M}]*/gu) ?? [];
 }
 
 // Adjacent letters swapped by mistake count as one edit.
@@ -24,44 +51,115 @@ function editDistance(query: string, word: string) {
   return rows[query.length][word.length];
 }
 
-function matchWord(term: string, names: string[], details: string[], literal: boolean) {
+function soundKey(word: string) {
+  if (!/^[a-z]{4,24}$/.test(word)) return "";
+
+  const key = word.replace(/ph/g, "f")
+    .replace(/c(?=[eiy])/g, "s")
+    .replace(/[cq]/g, "k")
+    .replace(/(?!^)h/g, "")
+    .replace(/[aeiou]/g, "")
+    .replace(/(.)\1+/g, "$1");
+  return key.length >= 3 ? key : "";
+}
+
+function resolveAlias(term: string) {
+  const exact = searchAliases.get(term);
+  if (exact) return exact;
+  if (term.length < 4 || term.length > 16 || !/^\p{L}[\p{L}\p{M}]+$/u.test(term)) return term;
+
+  const matches = new Set<string>();
+  const soundMatches = new Set<string>();
+  const key = soundKey(term);
+  for (const [alias, keyword] of searchAliases) {
+    if (alias.startsWith(term) || (alias.length >= 5 && Math.abs(alias.length - term.length) <= 1 && editDistance(term, alias) === 1)) {
+      matches.add(keyword);
+    }
+    if (key && key === soundKey(alias)) soundMatches.add(keyword);
+  }
+  if (matches.size === 1) return [...matches][0];
+  return matches.size === 0 && soundMatches.size === 1 ? [...soundMatches][0] : term;
+}
+
+function matchWord(term: string, names: string[], details: string[], joinedNames: Map<string, string>, literal: boolean) {
   if (names.includes(term)) return { term, edits: 0, score: 0 };
   if (term.length > 1 && names.some((word) => word.startsWith(term))) return { term, edits: 0, score: 1 };
   if (details.includes(term)) return { term, edits: 0, score: 2 };
   if (term.length > 1 && details.some((word) => word.startsWith(term))) return { term, edits: 0, score: 3 };
+  const splitName = joinedNames.get(term);
+  if (!literal && splitName) return { term: splitName, edits: 0, score: 1 };
   if (literal || !/^\p{L}{3,}$/u.test(term) || term.length > 40) return null;
 
   const maxEdits = term.length >= 5 ? 2 : 1;
+  const key = soundKey(term);
   let closest: { term: string; edits: number; score: number } | null = null;
   for (const word of names) {
     if (!/^\p{L}{3,}$/u.test(word)) continue;
-    const fullEdits = Math.abs(word.length - term.length) <= maxEdits ? editDistance(term, word) : Infinity;
+    const singular = word.length > 3 && word.endsWith("s") && !word.endsWith("ss") ? word.slice(0, -1) : word;
+    const fullEdits = Math.min(...[word, singular].map((candidate) =>
+      Math.abs(candidate.length - term.length) <= maxEdits ? editDistance(term, candidate) : Infinity
+    ));
     const prefixEdits = term.length >= 4 && word.length > term.length + 1
       ? editDistance(term, word.slice(0, term.length + 1))
       : Infinity;
     const partial = prefixEdits === 1 && prefixEdits < fullEdits;
-    const edits = partial ? prefixEdits : fullEdits;
-    const score = edits * 4 + Number(partial);
-    if (edits <= maxEdits && (!closest || score < closest.score)) {
+    const soundsAlike = !partial && key && fullEdits > maxEdits && key === soundKey(singular);
+    const edits = soundsAlike ? 2 : partial ? prefixEdits : fullEdits;
+    const score = edits * 4 + Number(partial || soundsAlike);
+    if ((edits <= maxEdits || soundsAlike) && (!closest || score < closest.score)) {
       closest = { term: word, edits, score };
     }
   }
   return closest;
 }
 
-export function searchCatalog<T>(items: T[], query: string, fields: (item: T) => SearchFields, literal = false) {
+export function searchCatalog<T>(items: T[], query: string, fields: (item: T) => SearchFields, literal = false): SearchResult<T> {
   if (!query.trim()) return { products: items.slice() };
-  const terms = words(query.slice(0, 200));
-  if (!terms.length) return { products: [] };
+  const originalTerms = words(query.slice(0, 200));
+  if (!originalTerms.length) return { products: [] };
+  const meaningfulTerms = originalTerms.filter((term) => !hindiFillerWords.has(term));
+  const translatedTerms = meaningfulTerms.map(resolveAlias);
+  const terms = literal || !translatedTerms.length ? originalTerms : translatedTerms;
+  const translated = !literal && terms.some((term, index) => term !== meaningfulTerms[index]);
   const phrase = terms.join(" ");
+  const fallbackMatches: { item: T; matchedWords: number; edits: number; score: number }[] = [];
 
   const matches = items.flatMap((item) => {
     const { names, details = [] } = fields(item);
     const nameFields = names.map((name) => words(name ?? "").join(" "));
     const nameWords = [...new Set(nameFields.flatMap((name) => words(name)))];
     const detailWords = details.flatMap((detail) => words(detail ?? ""));
-    const matches = terms.map((term) => matchWord(term, nameWords, detailWords, literal));
-    if (matches.some((match) => match === null)) return [];
+    const joinedNames = new Map<string, string>();
+    for (const name of nameFields) {
+      const tokens = name.split(" ");
+      for (let index = 0; index < tokens.length - 1; index++) {
+        const pair = tokens.slice(index, index + 2);
+        joinedNames.set(pair.join(""), pair.join(" "));
+      }
+    }
+    const matches = terms.map((term) => matchWord(term, nameWords, detailWords, joinedNames, literal));
+    if (matches.some((match) => match === null)) {
+      if (!literal && terms.length > 1) {
+        const matchedWords = new Map<string, NonNullable<ReturnType<typeof matchWord>>>();
+        for (const [index, match] of matches.entries()) {
+          const term = terms[index];
+          if (!match || term.length < 3 || commonWords.has(term) || commonWords.has(match.term)) continue;
+          if (match.score === 2 || match.score === 3) continue;
+
+          const previous = matchedWords.get(match.term);
+          if (!previous || match.score < previous.score) {
+            matchedWords.set(match.term, match);
+          }
+        }
+        if (matchedWords.size) {
+          const evidence = [...matchedWords.values()];
+          const edits = evidence.reduce((sum, match) => sum + match.edits, 0);
+          const score = evidence.reduce((sum, match) => sum + match.score, 0);
+          fallbackMatches.push({ item, matchedWords: matchedWords.size, edits, score });
+        }
+      }
+      return [];
+    }
 
     const edits = matches.reduce((sum, match) => sum + (match?.edits ?? 0), 0);
     const exactNamePhrase = nameFields.some((name) => ` ${name} `.includes(` ${phrase} `));
@@ -71,8 +169,20 @@ export function searchCatalog<T>(items: T[], query: string, fields: (item: T) =>
   }).sort((first, second) => first.edits - second.edits || first.score - second.score);
 
   const best = matches[0];
+  if (!best && fallbackMatches.length) {
+    fallbackMatches.sort((first, second) => second.matchedWords - first.matchedWords || first.edits - second.edits || first.score - second.score);
+    const strongest = fallbackMatches[0];
+    return {
+      products: fallbackMatches
+        .filter(({ matchedWords, edits }) => matchedWords === strongest.matchedWords && edits === strongest.edits)
+        .map(({ item }) => item),
+      partialMatch: true,
+    };
+  }
   return {
     products: matches.filter(({ edits }) => edits === best?.edits).map(({ item }) => item),
-    correction: best?.edits ? { query: best.correction, automatic: best.edits === 1 } : undefined,
+    correction: best && (best.edits || translated || best.correction !== phrase)
+      ? { query: best.correction, automatic: best.edits <= 1 }
+      : undefined,
   };
 }

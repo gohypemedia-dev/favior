@@ -259,7 +259,7 @@ export default function Navbar({ loginHref = "/login", onLoginClick, collectionL
                     </Link>
                     {user ? (
                       <button type="button" onClick={() => authClient.signOut().then(() => window.location.reload())} className={accountMenu.secondaryAction}>
-                        <LogOut size={15} aria-hidden="true" /> Sign out
+                        <LogOut size={15} aria-hidden="true" /> Sign Out
                       </button>
                     ) : (
                       <Link href="/signup" className={accountMenu.secondaryAction}>Create account</Link>
@@ -558,7 +558,7 @@ export default function Navbar({ loginHref = "/login", onLoginClick, collectionL
                   }}
                   className="flex items-center justify-between h-[54px] border-b border-zinc-100 text-[13px] font-medium uppercase tracking-[0.08em] text-zinc-600 hover:text-zinc-900 transition-colors cursor-pointer w-full text-left"
                 >
-                  <span>MY BAG ({totalItems})</span>
+                  <span>MY CART ({totalItems})</span>
                   <CartIcon className="size-4 sm:size-[17px]" />
                 </button>
               </div>
@@ -567,7 +567,7 @@ export default function Navbar({ loginHref = "/login", onLoginClick, collectionL
             <div className={accountMenu.mobileFooter}>
               {user && (
                 <button type="button" className={accountMenu.mobileLogout} onClick={() => authClient.signOut().then(() => window.location.reload())}>
-                  <span>Logout</span>
+                  <span>Sign Out</span>
                   <LogOut size={17} aria-hidden="true" />
                 </button>
               )}

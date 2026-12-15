@@ -351,7 +351,7 @@ export function ProductQuickViewModal({
                       ? "Add To Cart"
                       : cartState === "adding"
                       ? "Adding..."
-                      : "Added To Bag ✓"}
+                      : "Added to Cart ✓"}
                   </button>
                   <button
                     type="button"

@@ -1,6 +1,7 @@
 import { getCurrentUser } from "@/lib/server/dal/auth";
 import { redirect } from "next/navigation";
 import { db } from "@/lib/db";
+import { isWithinReturnWindow } from "@/lib/order-returns";
 import Link from "next/link";
 import { Package } from "lucide-react";
 import { OrderListClient } from "./order-list-client";
@@ -42,6 +43,7 @@ export default async function MyOrdersPage() {
             total: o.total,
             status: o.status,
             createdAt: o.createdAt.toISOString(),
+            eligibleForReturn: o.status === "DELIVERED" && isWithinReturnWindow(o.updatedAt),
             shippingAddress: o.shippingAddress,
             items: o.items.map((i) => ({
               id: i.id,

@@ -14,7 +14,7 @@ export const accountSections = [
       { label: "Profile Details", href: "/profile/settings" },
       { label: "Saved Addresses", href: "/profile/addresses" },
       { label: "Payment Options", href: "/faq#payment-methods" },
-      { label: "Login & Security", href: "/profile/settings#change-password" },
+      { label: "Sign-In & Security", href: "/profile/settings#change-password" },
     ],
   },
   {

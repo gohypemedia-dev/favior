@@ -104,7 +104,7 @@ export function CollectionPage({
     }
   };
 
-  const { products: filteredAndSortedProducts, correction } = useMemo(() => {
+  const { products: filteredAndSortedProducts, correction, partialMatch, recommendations } = useMemo(() => {
     let result = products.slice();
 
     // 1. Category Filter
@@ -135,7 +135,8 @@ export function CollectionPage({
       names: [item.name, item.slug, item.category],
       details: [item.desc, item.badge],
     }), literalQuery === filterState.searchQuery);
-    result = search.products;
+    const recommendProducts = filterState.searchQuery.trim() && !search.products.length;
+    result = recommendProducts ? result : search.products;
 
     if (filterState.sortBy === "price-asc") {
       result.sort((a, b) => a.numericPrice - b.numericPrice);
@@ -147,8 +148,13 @@ export function CollectionPage({
       result.sort((a, b) => a.name.localeCompare(b.name));
     }
 
-    return { products: result, correction: search.correction };
+    return {
+      ...search,
+      products: recommendProducts ? [] : result,
+      recommendations: recommendProducts ? result.slice(0, 4) : [],
+    };
   }, [activeCategory, filterState, literalQuery, products]);
+  const displayedProducts = filteredAndSortedProducts.length ? filteredAndSortedProducts : recommendations;
 
   const handleAddToCart = (product: Product) => {
     addToCart({
@@ -241,7 +247,16 @@ export function CollectionPage({
             )}
           </div>
         )}
-        {filteredAndSortedProducts.length === 0 ? (
+        {partialMatch && (
+          <p className="mb-5 text-sm" aria-live="polite">Showing products that match part of your search.</p>
+        )}
+        {recommendations.length > 0 && (
+          <div className="mb-5 text-sm" aria-live="polite">
+            <h3 className="font-semibold">Explore other products</h3>
+            <p>No matches for “{filterState.searchQuery.trim()}”.</p>
+          </div>
+        )}
+        {displayedProducts.length === 0 ? (
           <section className={styles.emptyState} aria-labelledby="empty-products-title">
             <span className={styles.emptyIcon} aria-hidden="true"><Search size={22} /></span>
             <h3 id="empty-products-title">No products found</h3>
@@ -265,7 +280,7 @@ export function CollectionPage({
               "grid-cols-2 md:grid-cols-3 lg:grid-cols-4"
             )}
           >
-            {filteredAndSortedProducts.map((product) => (
+            {displayedProducts.map((product) => (
               <ProductCard
                 key={product.id}
                 product={product}

@@ -4,15 +4,10 @@ import React, { useState } from "react";
 import Link from "next/link";
 import { canCancelOrder } from "@/lib/order-cancellation";
 import {
-  Package,
   Truck,
   CheckCircle2,
-  Clock,
   RotateCcw,
   X,
-  ExternalLink,
-  ChevronRight,
-  AlertCircle,
 } from "lucide-react";
 
 type OrderItem = {
@@ -32,6 +27,7 @@ type OrderData = {
   total: number;
   status: string;
   createdAt: string | Date;
+  eligibleForReturn: boolean;
   shippingAddress: string | null;
   items: OrderItem[];
 };
@@ -86,15 +82,6 @@ export function OrderListClient({ initialOrders }: { initialOrders: OrderData[] 
     }
   };
 
-  // Check if eligible for 7-day return
-  const isEligibleForReturn = (order: OrderData) => {
-    if (order.status !== "DELIVERED") return false;
-    const orderDate = new Date(order.createdAt).getTime();
-    const now = Date.now();
-    const daysDiff = (now - orderDate) / (1000 * 3600 * 24);
-    return daysDiff <= 7;
-  };
-
   const handleReturnSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!returningOrder) return;
@@ -135,7 +122,7 @@ export function OrderListClient({ initialOrders }: { initialOrders: OrderData[] 
     <>
       <div style={{ display: "flex", flexDirection: "column", gap: "32px" }}>
         {orders.map((order) => {
-          const eligibleForReturn = isEligibleForReturn(order);
+          const eligibleForReturn = order.eligibleForReturn;
           const isDelivered = order.status === "DELIVERED";
           const isReturned = order.status === "RETURNED";
 

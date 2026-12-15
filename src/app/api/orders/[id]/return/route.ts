@@ -10,7 +10,7 @@ export async function POST(
     const user = await getCurrentUser();
     if (!user) {
       return NextResponse.json(
-        { success: false, error: "Please log in to submit a return." },
+        { success: false, error: "Please sign in to submit a return." },
         { status: 401 }
       );
     }

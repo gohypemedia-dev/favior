@@ -236,7 +236,7 @@ export default function CheckoutPage() {
     for (const item of cart) {
       if (typeof item.maxStock === "number") {
         if (item.maxStock <= 0) {
-          setError(`"${item.name}" is currently out of stock. Please remove it from your bag.`);
+          setError(`"${item.name}" is currently out of stock. Please remove it from your cart.`);
           return;
         }
         if (item.quantity > item.maxStock) {
@@ -306,7 +306,7 @@ export default function CheckoutPage() {
         <Navbar loginHref={shippingLoginHref} />
         <main style={{ flex: 1, maxWidth: "896px", margin: isMobile ? "48px auto 0" : "64px auto 0", width: "100%", padding: isMobile ? "32px 16px" : "96px 24px", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", textAlign: "center" }}>
           <h1 style={{ fontSize: "24px", fontWeight: "bold", textTransform: "uppercase", letterSpacing: "0.1em", color: "#18181b", marginBottom: "16px" }}>Checkout</h1>
-          <p style={{ color: "#71717a", marginBottom: "32px" }}>Your shopping bag is empty.</p>
+          <p style={{ color: "#71717a", marginBottom: "32px" }}>Your cart is empty.</p>
           <Link href="/all-products" style={{ backgroundColor: "#000", color: "#fff", padding: "16px 32px", fontSize: "12px", fontWeight: "bold", textTransform: "uppercase", letterSpacing: "0.1em", textDecoration: "none" }}>
             Return to Shop
           </Link>

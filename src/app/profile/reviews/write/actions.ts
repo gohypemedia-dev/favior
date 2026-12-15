@@ -14,7 +14,7 @@ export async function submitReview(data: {
   try {
     const user = await getCurrentUser();
     if (!user) {
-      return { error: "You must be logged in to submit a review." };
+      return { error: "Please sign in to submit a review." };
     }
 
     await createReview(user.id, data.productId, data.orderId, {

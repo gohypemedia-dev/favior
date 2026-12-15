@@ -9,7 +9,7 @@ export async function POST(req: Request) {
     
     if (!user) {
       return NextResponse.json(
-        { error: "You must be logged in to place an order." },
+        { error: "Please sign in to place an order." },
         { status: 401 }
       );
     }

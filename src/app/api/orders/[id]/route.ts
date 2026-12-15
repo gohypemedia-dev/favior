@@ -1,16 +1,22 @@
 import { NextRequest, NextResponse } from "next/server";
 import * as ordersController from "@/lib/server/controllers/orders.controller";
-import { requireAdmin, AuthError } from "@/lib/server/dal/auth";
+import { requireAdmin, requireAuth, AuthError } from "@/lib/server/dal/auth";
 
 type RouteParams = { params: Promise<{ id: string }> };
 
 // GET /api/orders/:id
 export async function GET(_request: NextRequest, { params }: RouteParams) {
   try {
+    const user = await requireAuth();
     const { id } = await params;
-    const order = await ordersController.getOrder(id);
-    return NextResponse.json({ success: true, data: order });
+    const order = await ordersController.getOrder(id, user.role === "ADMIN" ? undefined : user.id);
+    return NextResponse.json({ success: true, data: order }, {
+      headers: { "Cache-Control": "private, no-store" },
+    });
   } catch (error) {
+    if (error instanceof AuthError) {
+      return NextResponse.json({ success: false, error: error.message }, { status: error.status });
+    }
     const message = error instanceof Error ? error.message : "Internal server error";
     const status = message.includes("not found") ? 404 : 500;
     return NextResponse.json({ success: false, error: message }, { status });

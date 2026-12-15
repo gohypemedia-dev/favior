@@ -93,7 +93,7 @@ function AuthForm() {
           }),
         });
         const data = await res.json();
-        if (!res.ok) throw new Error(data.error || "Signup failed");
+        if (!res.ok) throw new Error(data.error || "Could not create your account. Please try again.");
         if (returnTo) {
           window.location.replace(returnTo);
           return;
@@ -113,7 +113,7 @@ function AuthForm() {
         });
 
         const data = await res.json();
-        if (!res.ok) throw new Error(data.error || "Login failed");
+        if (!res.ok) throw new Error(data.error || "Could not sign in. Please try again.");
         if (returnTo) {
           window.location.replace(returnTo);
           return;

@@ -60,7 +60,7 @@ export default function SiteFooter({ showNewsletter = false }: { showNewsletter?
             <li><Link href="/shipping">Shipping &amp; delivery</Link></li>
             <li><Link href="/returns">Exchange &amp; returns</Link></li>
             <li><Link href="/faq">Frequently asked questions</Link></li>
-            <li><Link href="/contact">Contact us</Link></li>
+            <li><Link href="/contact">Contact Us</Link></li>
           </ul>
         </nav>
 
