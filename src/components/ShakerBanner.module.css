@@ -76,9 +76,29 @@
 }
 
 .imageLink,
-.imageFrame {
+.imageFrame,
+.imageReveal {
   position: absolute;
   inset: 0;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .imageReveal {
+    animation: reveal-image 1.15s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+
+  @keyframes reveal-image {
+    from {
+      clip-path: inset(0 0 0 100%);
+    }
+    to {
+      clip-path: inset(0);
+    }
+  }
+
+  .banner:focus-within .imageReveal {
+    animation: none;
+  }
 }
 
 .imageLink:focus-visible {

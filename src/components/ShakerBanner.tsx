@@ -9,8 +9,11 @@ import styles from "./ShakerBanner.module.css";
 
 export default function ShakerBanner({ href, name, price }: { href: string; name: string; price: string }) {
   const copy = useRef<HTMLDivElement>(null);
+  const media = useRef<HTMLDivElement>(null);
   const titleId = useId();
   const copyInView = useInView(copy, { amount: 0.2, once: true });
+  const mediaInView = useInView(media, { once: true });
+  const [imageLoaded, setImageLoaded] = useState(false);
   const [useFallbackImage, setUseFallbackImage] = useState(false);
 
   return (
@@ -35,9 +38,9 @@ export default function ShakerBanner({ href, name, price }: { href: string; name
           </div>
         </motion.div>
       </div>
-      <div className={styles.media}>
+      <div ref={media} className={styles.media}>
         <Link href={href} className={styles.imageLink} aria-label={`Shop ${name}`}>
-          <div className={styles.imageFrame}>
+          <div className={mediaInView && imageLoaded ? styles.imageReveal : styles.imageFrame}>
             <Image
               src={useFallbackImage ? "/shaker-hero-banner.jpg" : "/shaker-hero-gym.webp"}
               alt="FAVIOR Premium Gym Shaker on a workout bench"
@@ -45,6 +48,7 @@ export default function ShakerBanner({ href, name, price }: { href: string; name
               unoptimized
               loading="eager"
               className={styles.image}
+              onLoad={() => setImageLoaded(true)}
               onError={useFallbackImage ? undefined : () => setUseFallbackImage(true)}
             />
           </div>
