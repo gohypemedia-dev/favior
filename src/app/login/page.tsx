@@ -129,21 +129,9 @@ function AuthForm() {
           <div className="mx-auto w-full max-w-[460px]">
             
             <div style={{ marginBottom: "2rem" }}>
-              <div className="flex flex-wrap items-center justify-between gap-x-4">
-                <h2 style={{ fontSize: "1.25rem", fontWeight: 500, textTransform: "uppercase", letterSpacing: "0.05em", color: "#0f172a" }}>
-                  {mode === "signup" ? "Create Account" : "Sign In"}
-                </h2>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setMode(mode === "signup" ? "login" : "signup");
-                    setErrorMsg(null);
-                  }}
-                  className="min-h-11 cursor-pointer text-xs font-bold text-slate-900 underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2"
-                >
-                  {mode === "signup" ? "Sign In" : "Create Account"}
-                </button>
-              </div>
+              <h2 style={{ fontSize: "1.25rem", fontWeight: 500, textTransform: "uppercase", letterSpacing: "0.05em", color: "#0f172a" }}>
+                {mode === "signup" ? "Create Account" : "Sign In"}
+              </h2>
               <p style={{ marginTop: "0.5rem", fontSize: "0.75rem", lineHeight: 1.625, color: "#64748b", fontWeight: 400 }}>
                 {mode === "signup"
                   ? "Save your favourites, follow your orders, and receive access to our latest edits."
@@ -336,6 +324,22 @@ function AuthForm() {
                 Continue with Google
               </a>
             )}
+
+            <div className="mt-5 text-center text-xs text-slate-600">
+              <span>
+                {mode === "signup" ? "Already have an account? " : "Don\u2019t have an account? "}
+              </span>
+              <button
+                type="button"
+                onClick={() => {
+                  setMode(mode === "signup" ? "login" : "signup");
+                  setErrorMsg(null);
+                }}
+                className="min-h-11 cursor-pointer font-bold text-slate-900 underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2"
+              >
+                {mode === "signup" ? "Sign In" : "Create Account"}
+              </button>
+            </div>
 
           </div>
         </div>

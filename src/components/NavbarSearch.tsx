@@ -71,10 +71,27 @@ export default function NavbarSearch({ initialQuery, close, trigger, container }
               <Search size={19} aria-hidden="true" />
               <input ref={input} type="search" aria-label="Search products" value={draft} maxLength={200}
                 placeholder="Try ‘black shaker’" onChange={(event) => setDraft(event.target.value)} />
-              {draft && <button type="button" className={styles.iconButton} aria-label="Clear search" onClick={() => {
-                setDraft("");
-                input.current?.focus();
-              }}><X size={16} /></button>}
+              {draft && (
+                <button
+                  type="button"
+                  aria-label="Clear search"
+                  onClick={() => {
+                    setDraft("");
+                    input.current?.focus();
+                  }}
+                  style={{
+                    background: "none",
+                    border: "none",
+                    padding: "4px 8px",
+                    fontSize: "12px",
+                    fontWeight: 600,
+                    color: "#71717a",
+                    cursor: "pointer",
+                  }}
+                >
+                  Clear
+                </button>
+              )}
               <button type="submit" className={styles.submit}>Search</button>
             </form>
 
