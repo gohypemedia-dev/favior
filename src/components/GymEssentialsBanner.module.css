@@ -1,0 +1,93 @@
+.banner {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  align-content: center;
+  min-height: 110vh;
+  min-height: 110svh;
+  background: radial-gradient(ellipse at 74% 52%, #fcfaf7, #f0ebe3);
+  color: #111;
+}
+
+.copy {
+  position: relative;
+  z-index: 1;
+  padding: clamp(2.75rem, 7vw, 7rem) clamp(1.5rem, 6vw, 7rem) 0;
+}
+
+.copy h2 {
+  max-width: 10ch;
+  font-size: clamp(2rem, 4vw, 4.75rem);
+  font-weight: 600;
+  letter-spacing: -0.055em;
+  line-height: 0.98;
+  text-transform: uppercase;
+}
+
+.copy p {
+  max-width: 31ch;
+  margin-top: 1.5rem;
+  color: #45413d;
+  font-size: clamp(1rem, 1.4vw, 1.3rem);
+  line-height: 1.6;
+}
+
+.shop {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1rem;
+  min-height: 50px;
+  margin-top: 2rem;
+  padding: 0.75rem 1.5rem;
+  border-radius: 999px;
+  background: #111;
+  color: #fff;
+  font-size: 0.875rem;
+  font-weight: 700;
+  text-transform: uppercase;
+}
+
+.shop:hover {
+  background: #303030;
+}
+
+.shop:active {
+  background: #45413d;
+}
+
+.shop:focus-visible {
+  outline: 2px solid #111;
+  outline-offset: 4px;
+}
+
+.media {
+  display: grid;
+  place-items: center;
+  min-width: 0;
+  mix-blend-mode: multiply;
+  pointer-events: none;
+}
+
+.image {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 100%;
+  object-fit: contain;
+  mask-image: radial-gradient(ellipse farthest-corner, #000 64%, transparent 96%);
+}
+
+@media (min-width: 900px) {
+  .copy {
+    max-width: 48%;
+    padding-block: clamp(2.75rem, 7vw, 7rem);
+    padding-inline-end: 0;
+  }
+
+  .media {
+    position: absolute;
+    inset: 3% 0 3% 38%;
+    grid-template-rows: minmax(0, 1fr);
+  }
+}

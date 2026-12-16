@@ -13,7 +13,6 @@ export default async function MaterialsCraftPage() {
     select: { id: true, name: true, mainImage: true },
   });
 
-  const heroImg = dbProducts[0]?.mainImage || "";
   const detailProducts = [dbProducts[1], dbProducts[2]]
     .map((product) => (product?.mainImage ? product : dbProducts[0]))
     .filter((product) => Boolean(product?.mainImage));
@@ -25,26 +24,29 @@ export default async function MaterialsCraftPage() {
 
       <main className={styles.main}>
         {/* Hero Section */}
-        <section className={styles.hero}>
-          {/* Subtle background image/texture overlay */}
-          {heroImg && (
-            <div
-              className={styles.heroImage}
-              style={{ backgroundImage: `url('${heroImg}')` }}
-            />
-          )}
-          <div className={styles.heroShade}></div>
-
+        <section className={styles.hero} aria-labelledby="materials-craft-heading">
+          <Image
+            src="/favior_combo_pack_banner.jpg"
+            alt="Favior Heritage Duffle, shaker bottle with mixing wheel, and white gym towel"
+            width={2560}
+            height={900}
+            sizes="(min-width: 1440px) 1440px, 100vw"
+            fetchPriority="high"
+            loading="eager"
+            className={styles.heroImage}
+          />
           <div className={styles.heroCopy}>
             <span className={styles.eyebrow}>
               Materials &amp; Craft
             </span>
-            <h1 className={styles.heroTitle}>
-              Engineered <br />
-              To Endure
+            <h1 id="materials-craft-heading" className={styles.heroTitle}>
+              Built for daily training
             </h1>
             <p className={styles.heroIntro}>
-              We source only the highest grade materials to build training tools that withstand the test of time, intensity, and relentless pursuit.
+              A BPA-free Tritan shaker with a mixing wheel, a Heritage Duffle
+              with zippered storage, and a gym towel with a soft looped surface.
+              Each detail serves a purpose, from packing your kit to wiping down
+              between sets.
             </p>
           </div>
         </section>

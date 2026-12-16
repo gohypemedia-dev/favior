@@ -1,7 +1,7 @@
 "use client";
 
 import { RETURN_EXCHANGE_WINDOW_DAYS } from "@/lib/order-returns";
-import React, { useState, useMemo, useEffect } from "react";
+import React, { useState, useMemo } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { Search, Truck, ShieldCheck, RefreshCcw, Award } from "lucide-react";
 import { ProductCard, type Product } from "@/components/ProductCard";
@@ -20,7 +20,7 @@ import type {
   FilterState,
 } from "@/types/collection";
 import { cn } from "@/lib/utils";
-import { searchCatalog } from "@/lib/product-search";
+import { getStorefrontSearchFields, searchCatalog } from "@/lib/product-search";
 import styles from "./CollectionPage.module.css";
 
 interface CollectionPageProps {
@@ -50,18 +50,9 @@ export function CollectionPage({
 
   const activeCategory = initialCategory;
   const categoryTabs = getAvailableCollectionCategories(products);
-  const [filterState, setFilterState] =
-    useState<FilterState>(() => ({
-      ...DEFAULT_FILTER_STATE,
-      searchQuery: searchParams?.get("search") || "",
-    }));
-
-  useEffect(() => {
-    const q = searchParams?.get("search") || "";
-    setFilterState((prev) =>
-      prev.searchQuery === q ? prev : { ...prev, searchQuery: q }
-    );
-  }, [searchParams]);
+  const searchQuery = searchParams.get("search") ?? "";
+  const [filters, setFilters] = useState(DEFAULT_FILTER_STATE);
+  const filterState = useMemo(() => ({ ...filters, searchQuery }), [filters, searchQuery]);
   const [gridCols, setGridCols] = useState<2 | 3 | 4>(4);
   const [literalQuery, setLiteralQuery] = useState<string | null>(null);
 
@@ -90,14 +81,13 @@ export function CollectionPage({
   };
 
   const handleFilterUpdate = (updates: Partial<FilterState>) => {
-    if (updates.searchQuery !== undefined) setLiteralQuery(null);
-    setFilterState((prev) => ({ ...prev, ...updates }));
+    setFilters((prev) => ({ ...prev, ...updates }));
   };
 
   const submitSearch = (value: string) => {
     const search = value.trim();
-    handleFilterUpdate({ searchQuery: search });
-    if (search === (searchParams.get("search") ?? "")) return;
+    setLiteralQuery(null);
+    if (search === searchQuery) return;
 
     const params = new URLSearchParams(searchParams.toString());
     if (search) params.set("search", search);
@@ -108,7 +98,7 @@ export function CollectionPage({
 
   const handleResetFilters = () => {
     setLiteralQuery(null);
-    setFilterState(DEFAULT_FILTER_STATE);
+    setFilters(DEFAULT_FILTER_STATE);
     if (searchParams.has("search")) {
       const params = new URLSearchParams(searchParams.toString());
       params.delete("search");
@@ -145,10 +135,8 @@ export function CollectionPage({
       );
     }
 
-    const search = searchCatalog(result, filterState.searchQuery, (item) => ({
-      names: [item.name, item.slug, item.category],
-      details: [item.desc, item.badge],
-    }), literalQuery === filterState.searchQuery);
+    const search = searchCatalog(result, filterState.searchQuery, getStorefrontSearchFields,
+      literalQuery === filterState.searchQuery);
     const recommendProducts = filterState.searchQuery.trim() && !search.products.length;
     result = recommendProducts ? result : search.products;
 

@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState, useEffect, useRef } from "react";
-import { useRouter, useSearchParams } from "next/navigation";
+import { useSearchParams } from "next/navigation";
 import Link from "next/link";
 import { CartIcon } from "@/components/ui/cart-icon";
 import { ChevronDown, Flame, LogOut } from "lucide-react";
@@ -13,6 +13,7 @@ import { getLoginHref } from "@/lib/auth-redirect";
 import { collectionCategories } from "./collection/collectionData";
 import type { CollectionCategory } from "@/types/collection";
 import NavbarDeliveryLocation from "./NavbarDeliveryLocation";
+import NavbarSearch from "./NavbarSearch";
 import accountMenu from "./NavbarAccountMenu.module.css";
 
 const shopCategorySlugs = ["shakers", "duffle-bags", "gym-towels", "bundles"];
@@ -96,30 +97,10 @@ export default function Navbar({ loginHref = "/login", onLoginClick, collectionL
   const [isVisible, setIsVisible] = useState(true);
   const [isScrolled, setIsScrolled] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const [searchVisibility, setSearchVisibility] = useState<{ query: string; open: boolean } | null>(null);
-  const [menuSearchOpen, setMenuSearchOpen] = useState(false);
-  const [searchDraft, setSearchDraft] = useState<{ query: string; value: string } | null>(null);
-  const searchOpen = searchVisibility?.query === submittedSearch ? searchVisibility.open : Boolean(submittedSearch.trim());
-  const searchQuery = searchDraft?.query === submittedSearch ? searchDraft.value : submittedSearch;
-  const setSearchOpen = (open: boolean) => setSearchVisibility({ query: submittedSearch, open });
-  const setSearchQuery = (value: string) => setSearchDraft({ query: submittedSearch, value });
-  const router = useRouter();
+  const [searchOpen, setSearchOpen] = useState(false);
+  const headerRef = useRef<HTMLElement>(null);
+  const searchTrigger = useRef<HTMLButtonElement>(null);
   const { totalItems, openCart } = useCart();
-
-  const handleSearchSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    const q = searchQuery.trim();
-    setSearchOpen(true);
-    setSearchQuery(q);
-    setMenuSearchOpen(false);
-    setMobileMenuOpen(false);
-    const href = q ? `/collections?search=${encodeURIComponent(q)}` : "/collections";
-    if (window.location.pathname === "/collections") {
-      window.history.pushState(null, "", href);
-    } else {
-      router.push(href);
-    }
-  };
   const { totalItems: wishlistTotalItems, openWishlist } = useWishlist();
   const { data } = authClient.useSession();
   const user = data?.user;
@@ -175,6 +156,7 @@ export default function Navbar({ loginHref = "/login", onLoginClick, collectionL
   return (
     <>
       <header
+        ref={headerRef}
         className={`aesop-header ${isScrolled ? "is-scrolled" : ""
           } ${isVisible || searchOpen ? "nav-visible" : "nav-hidden"}`}
       >
@@ -185,7 +167,6 @@ export default function Navbar({ loginHref = "/login", onLoginClick, collectionL
               aria-label="Toggle navigation menu"
               onClick={() => {
                 setSearchOpen(false);
-                setMenuSearchOpen(false);
                 setMobileMenuOpen(!mobileMenuOpen);
               }}
               className="mobile-menu-toggle flex items-center justify-center p-1 sm:p-2 text-zinc-900 lg:hidden cursor-pointer"
@@ -211,13 +192,19 @@ export default function Navbar({ loginHref = "/login", onLoginClick, collectionL
                 <li>
                   <Link href={bestsellersHref}>
                     <Flame size={15} aria-hidden="true" />
-                    Bestsellers
+                    <span className="nav-category-label">
+                      <span>Bestsellers</span>
+                      <span aria-hidden="true">Bestsellers</span>
+                    </span>
                   </Link>
                 </li>
                 <li>
                   <Link href="/collections">
                     <CollectionsIcon />
-                    Collections
+                    <span className="nav-category-label">
+                      <span>Collections</span>
+                      <span aria-hidden="true">Collections</span>
+                    </span>
                   </Link>
                 </li>
               </ul>
@@ -244,7 +231,9 @@ export default function Navbar({ loginHref = "/login", onLoginClick, collectionL
                 type="button"
                 aria-label="Search"
                 aria-expanded={searchOpen}
-                aria-controls="navbar-search"
+                aria-haspopup="dialog"
+                aria-controls={searchOpen ? "navbar-search" : undefined}
+                ref={searchTrigger}
                 onClick={() => setSearchOpen(!searchOpen)}
                 className="nav-icon-link flex items-center justify-center w-6 h-6 sm:w-8 sm:h-8 cursor-pointer text-zinc-900 hover:opacity-60 transition-opacity"
                 title="Search"
@@ -333,116 +322,8 @@ export default function Navbar({ loginHref = "/login", onLoginClick, collectionL
           </div>
         </div>
 
-        {/* Navbar search panel */}
         {searchOpen && (
-          <div
-            id="navbar-search"
-            className="nav-search-panel"
-            style={{
-              width: "100%",
-              borderTop: "1px solid #e5e5e5",
-              backgroundColor: "#ffffff",
-              boxShadow: "0 8px 24px rgba(0, 0, 0, 0.06)",
-            }}
-          >
-            <form
-              className="nav-search-form"
-              onSubmit={handleSearchSubmit}
-              style={{
-                maxWidth: "720px",
-                width: "100%",
-                margin: "0 auto",
-                display: "flex",
-                alignItems: "center",
-                backgroundColor: "#fafafa",
-                border: "1.5px solid #d4d4d8",
-                borderRadius: "8px",
-                boxSizing: "border-box",
-              }}
-            >
-              <span className="nav-search-leading" aria-hidden="true">
-                <SearchIcon />
-              </span>
-              <input
-                type="search"
-                aria-label="Search products"
-                className="nav-search-field"
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder="Search products"
-                autoFocus={!submittedSearch}
-                style={{
-                  flex: 1,
-                  backgroundColor: "transparent",
-                  border: "none",
-                  outline: "none",
-                  fontWeight: 500,
-                  color: "#111111",
-                  minWidth: 0,
-                }}
-              />
-              {searchQuery && (
-                <button
-                  type="button"
-                  className="nav-search-clear"
-                  onClick={() => setSearchQuery("")}
-                  style={{
-                    background: "none",
-                    border: "none",
-                    fontSize: "11px",
-                    fontWeight: 600,
-                    textTransform: "uppercase",
-                    letterSpacing: "0.08em",
-                    color: "#71717a",
-                    cursor: "pointer",
-                    padding: "4px 6px",
-                  }}
-                >
-                  Clear
-                </button>
-              )}
-              <button
-                type="submit"
-                className="nav-search-submit"
-                aria-label="Submit search"
-                style={{
-                  backgroundColor: "#111111",
-                  color: "#ffffff",
-                  fontSize: "11px",
-                  fontWeight: 700,
-                  textTransform: "uppercase",
-                  letterSpacing: "0.12em",
-                  borderRadius: "6px",
-                  border: "none",
-                  cursor: "pointer",
-                  flexShrink: 0,
-                }}
-              >
-                <span>Search</span>
-                <SearchIcon />
-              </button>
-              <button
-                type="button"
-                className="nav-search-close"
-                onClick={() => {
-                  setSearchOpen(false);
-                  setSearchDraft(null);
-                }}
-                aria-label="Close search"
-                style={{
-                  background: "none",
-                  border: "none",
-                  color: "#71717a",
-                  cursor: "pointer",
-                  fontSize: "16px",
-                  lineHeight: 1,
-                  flexShrink: 0,
-                }}
-              >
-                ✕
-              </button>
-            </form>
-          </div>
+          <NavbarSearch initialQuery={submittedSearch} close={() => setSearchOpen(false)} trigger={searchTrigger} container={headerRef} />
         )}
       </header>
 
@@ -493,47 +374,18 @@ export default function Navbar({ loginHref = "/login", onLoginClick, collectionL
                 <span className="shrink-0"><UserIcon /></span>
               </Link>
 
-              {/* Search row */}
-              <div className="border-b border-zinc-100">
-                {menuSearchOpen ? (
-                  <form onSubmit={handleSearchSubmit} className="flex items-center justify-between h-[54px] gap-2">
-                    <input
-                      type="text"
-                      value={searchQuery}
-                      onChange={(e) => setSearchQuery(e.target.value)}
-                      placeholder="SEARCH PRODUCTS..."
-                      autoFocus
-                      className="w-full bg-transparent text-[13px] font-medium uppercase tracking-[0.08em] text-zinc-900 outline-none placeholder:text-zinc-400"
-                    />
-                    <button
-                      type="submit"
-                      aria-label="Submit search"
-                      className="text-zinc-700 hover:text-black p-1 cursor-pointer"
-                    >
-                      <SearchIcon />
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setMenuSearchOpen(false);
-                        setSearchQuery("");
-                      }}
-                      className="text-zinc-400 hover:text-black text-xs font-bold p-1 cursor-pointer"
-                    >
-                      ✕
-                    </button>
-                  </form>
-                ) : (
-                  <button
-                    type="button"
-                    onClick={() => setMenuSearchOpen(true)}
-                    className="w-full flex items-center justify-between h-[54px] text-[13px] font-medium uppercase tracking-[0.08em] text-zinc-600 hover:text-zinc-900 transition-colors cursor-pointer"
-                  >
-                    <span>SEARCH</span>
-                    <SearchIcon />
-                  </button>
-                )}
-              </div>
+              <button
+                type="button"
+                aria-haspopup="dialog"
+                onClick={() => {
+                  setMobileMenuOpen(false);
+                  setSearchOpen(true);
+                }}
+                className="flex h-[54px] w-full cursor-pointer items-center justify-between border-b border-zinc-100 text-[13px] font-medium uppercase tracking-[0.08em] text-zinc-600 hover:text-zinc-900"
+              >
+                <span>Search</span>
+                <SearchIcon />
+              </button>
 
               <div className="flex flex-col">
                 <Link

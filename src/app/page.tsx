@@ -1,4 +1,4 @@
-import { groupShakerProducts, SHAKER_PRICE, SHAKER_PRODUCT_SLUG, SHAKER_TITLE } from "@/lib/shaker-product";
+import { groupShakerProducts, SHAKER_PRODUCT_SLUG } from "@/lib/shaker-product";
 import { GYM_BAG_DESCRIPTION, GYM_BAG_TITLE, gymBagCardDetails } from "@/lib/gym-bag-product";
 import { getFitnessProductDetails, getStorefrontProductName, GYM_KIT_SLUG, GYM_TOWEL_SLUG, gymKitDetails, gymTowelDetails } from "@/lib/fitness-product-details";
 import { Suspense } from "react";
@@ -19,8 +19,9 @@ import CustomerReviewsSection from "@/components/CustomerReviewsSection";
 import SiteFooter from "@/components/SiteFooter";
 import { BuildYourKitSection } from "@/components/BuildYourKitSection";
 import DuffleBannerReveal from "@/components/DuffleBannerReveal";
-import ShakerBanner from "@/components/ShakerBanner";
+import GymEssentialsBanner from "@/components/GymEssentialsBanner";
 import { Skeleton } from "@/components/ui/skeleton";
+import { LoadingIndicator } from "@/components/ui/loading-indicator";
 import { db } from "@/lib/db";
 import { formatINR } from "@/lib/format-price";
 import { CATALOG_CACHE_TAG } from "@/lib/server/storefront-cache";
@@ -88,19 +89,6 @@ export default async function Home() {
   const banners = listActiveBanners("all");
   return (
     <div className={intro.home}>
-      <div className={intro.entryLoader} aria-hidden="true">
-        <div className={intro.entryArch} />
-        <div className={intro.entryCover} />
-        <Image
-          className={intro.entryLogo}
-          src="/favior-intro-logo.webp"
-          alt=""
-          width={640}
-          height={163}
-          loading="eager"
-          unoptimized
-        />
-      </div>
       <AnnouncementBar />
       <Navbar />
       <Suspense fallback={<HomeHeroSkeleton />}>
@@ -116,7 +104,7 @@ export default async function Home() {
 function HomeHeroSkeleton() {
   return (
     <section role="status" className={`hero-main-container ${intro.heroPlaceholder}`}>
-      <span className="sr-only">Loading homepage banner</span>
+      <LoadingIndicator label="Loading banner…" />
       <div aria-hidden="true" className="grid w-full max-w-[1440px] flex-1 items-center gap-6 px-2 min-[901px]:grid-cols-[2fr_3fr] min-[901px]:px-10">
         <div className="flex flex-col items-center gap-3 min-[901px]:items-start">
           <Skeleton className="h-9 w-28 bg-white/75 sm:h-12 sm:w-44" />
@@ -136,7 +124,7 @@ function HomeHeroSkeleton() {
 function HomeCategoriesSkeleton() {
   return (
     <section role="status" className="bg-[#f7f5f2]">
-      <span className="sr-only">Loading shop categories</span>
+      <div className="pt-6"><LoadingIndicator label="Loading shop categories…" /></div>
       <div aria-hidden="true">
         <div className="h-5 bg-black" />
         <div className="mx-auto max-w-[1568px] px-[clamp(1rem,4vw,4rem)] py-[clamp(3rem,6vw,6rem)]">
@@ -199,11 +187,6 @@ async function HomeContent({ banners }: { banners: HomeBanners }) {
     ?? allProducts.find((p) => p.slug === "favior-heritage-gym-duffle-bag");
   const duffle = duffleProductCard && { ...duffleProductCard, ...gymBagCardDetails };
   const shaker = allProducts.find((p) => p.slug === SHAKER_PRODUCT_SLUG);
-  const shakerPreview = {
-    name: SHAKER_TITLE,
-    price: formatINR(SHAKER_PRICE),
-    href: shaker?.href ?? `/products/${SHAKER_PRODUCT_SLUG}`,
-  };
   const comboKit = allProducts.find((p) => p.slug === GYM_KIT_SLUG);
   const towelProductCard = allProducts.find((p) => p.slug === GYM_TOWEL_SLUG);
   const towel = towelProductCard && { ...towelProductCard, ...gymTowelDetails.card };
@@ -385,7 +368,7 @@ async function HomeContent({ banners }: { banners: HomeBanners }) {
         />
       )}
 
-      <ShakerBanner {...shakerPreview} />
+      <GymEssentialsBanner />
 
 
 

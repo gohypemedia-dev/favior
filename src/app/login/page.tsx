@@ -1,13 +1,13 @@
 "use client";
 
 import { useEffect, useState, Suspense } from "react";
-import Image from "next/image";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import Navbar from "@/components/Navbar";
 import { Skeleton } from "@/components/ui/skeleton";
 import { ArrowUpRight, Eye, EyeOff } from "lucide-react";
 import { getLocalRedirect } from "@/lib/auth-redirect";
+import LoginProductShowcase from "./LoginProductShowcase";
 
 function AuthForm() {
   const router = useRouter();
@@ -49,7 +49,6 @@ function AuthForm() {
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [loading, setLoading] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
-  const [bgImage, setBgImage] = useState<string>("");
   const googleError = searchParams.get("google");
   const signInMessage = errorMsg ?? (mode === "login" && googleError
     ? googleError === "unavailable"
@@ -58,17 +57,6 @@ function AuthForm() {
         ? "This email already has an account. Sign in with your password."
         : "Google sign-in could not be completed. Please try again."
     : null);
-
-  useEffect(() => {
-    fetch("/api/products")
-      .then((res) => res.json())
-      .then((json) => {
-        if (json.success && Array.isArray(json.data) && json.data.length > 0) {
-          setBgImage(json.data[0].mainImage);
-        }
-      })
-      .catch(() => {});
-  }, []);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -134,19 +122,7 @@ function AuthForm() {
     <div style={{ width: "100%", display: "flex", flex: "1 1 0%", backgroundColor: "#fff" }}>
       <div className="grid grid-cols-1 lg:grid-cols-2" style={{ width: "100%", minHeight: "calc(100vh - 70px)" }}>
         
-        {/* Left Side: Editorial Lifestyle Photo */}
-        <div className="relative hidden lg:block">
-          {bgImage && (
-            <Image
-              src={bgImage}
-              alt="Favior Athletic Gear"
-              fill
-              loading="eager"
-              unoptimized
-              style={{ objectFit: "contain" }}
-            />
-          )}
-        </div>
+        <LoginProductShowcase />
 
         {/* Right Side: Editorial Form */}
         <div className="flex flex-col items-center justify-center w-full" style={{ padding: "3rem 1.5rem", backgroundColor: "#fff" }}>

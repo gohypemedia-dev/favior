@@ -110,11 +110,6 @@ textarea,
   letter-spacing: 0.08em;
   color: #111111;
   text-decoration: none;
-  transition: opacity 200ms ease;
-}
-
-.nav-category-links a:hover {
-  opacity: 0.6;
 }
 
 .nav-logo-centered {
@@ -1316,7 +1311,7 @@ body {
   transition: opacity 0.2s ease;
 }
 
-.aesop-nav-top a:hover {
+.aesop-nav-top a:hover:not(.nav-category-links a) {
   opacity: 0.6;
 }
 
@@ -1435,12 +1430,31 @@ body {
   display: flex;
   align-items: center;
   gap: 7px;
-  transition: opacity 0.2s ease;
   white-space: nowrap;
 }
 
-.nav-category-links a:hover {
-  opacity: 0.6;
+.nav-category-label {
+  display: grid;
+}
+
+.nav-category-label > span {
+  grid-area: 1 / 1;
+}
+
+/* Reserve the bold label's width so adjacent links stay in place. */
+.nav-category-label > [aria-hidden="true"] {
+  font-weight: 800;
+  visibility: hidden;
+}
+
+.nav-category-links a:is(:hover, :focus-visible) .nav-category-label {
+  font-weight: 800;
+}
+
+.nav-category-links a:active {
+  box-shadow: 0 0 0 4px #e5e5e5;
+  background-color: #e5e5e5;
+  border-radius: 2px;
 }
 
 .nav-search-wrap {
@@ -3094,12 +3108,13 @@ body {
 
 .faq-bg-watermark {
   position: absolute;
-  top: 55%;
-  left: 50%;
-  transform: translate(-50%, -50%);
+  inset: 0;
+  display: grid;
+  place-items: center;
   font-family: 'Inter', sans-serif;
-  font-size: clamp(140px, 22vw, 320px);
+  font-size: min(22vw, 320px);
   font-weight: 900;
+  line-height: 1;
   color: rgba(0, 0, 0, 0.025);
   letter-spacing: 0.05em;
   user-select: none;
@@ -3123,6 +3138,7 @@ body {
   line-height: var(--section-heading-line-height);
   letter-spacing: 0.04em;
   text-transform: uppercase;
+  text-align: center;
   color: #111111;
   margin-bottom: 40px;
 }
@@ -3130,6 +3146,35 @@ body {
 .faq-list {
   display: flex;
   flex-direction: column;
+}
+
+.faq-more-button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 152px;
+  min-height: 46px;
+  margin: 28px auto 0;
+  padding: 10px 24px;
+  border: 1px solid #111;
+  border-radius: 999px;
+  background: #fff;
+  color: #111;
+  cursor: pointer;
+  font-size: 0.875rem;
+  font-weight: 700;
+  line-height: 1.25;
+}
+
+.faq-more-button:hover,
+.faq-more-button:active {
+  background: #111;
+  color: #fff;
+}
+
+.faq-more-button:focus-visible {
+  outline: 2px solid #111;
+  outline-offset: 4px;
 }
 
 .faq-item {

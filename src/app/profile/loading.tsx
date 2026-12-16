@@ -1,9 +1,10 @@
 import { Skeleton } from "@/components/ui/skeleton";
+import { LoadingIndicator } from "@/components/ui/loading-indicator";
 
 export default function ProfileLoading() {
   return (
     <div role="status" className="min-h-60">
-      <span className="sr-only">Loading account section</span>
+      <div className="mb-4"><LoadingIndicator label="Loading account…" /></div>
       <div aria-hidden="true" className="space-y-6">
         <Skeleton className="h-6 w-36" />
         <Skeleton className="h-4 w-48" />

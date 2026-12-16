@@ -1,9 +1,10 @@
 import { Skeleton } from "@/components/ui/skeleton";
+import { LoadingIndicator } from "@/components/ui/loading-indicator";
 
 export default function CollectionSkeleton() {
   return (
     <div role="status" className="w-full flex-1">
-      <span className="sr-only">Loading products</span>
+      <div className="pt-6"><LoadingIndicator label="Loading products…" /></div>
       <div aria-hidden="true">
         <div className="flex flex-col items-center px-6 pt-10 pb-7">
           <Skeleton className="h-[26px] w-52 sm:h-8 md:h-[42px]" />
