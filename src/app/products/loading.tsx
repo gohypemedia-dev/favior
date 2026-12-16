@@ -2,7 +2,6 @@ import AnnouncementBar from "@/components/AnnouncementBar";
 import Navbar from "@/components/Navbar";
 import styles from "@/components/product/ProductPage.module.css";
 import { Skeleton } from "@/components/ui/skeleton";
-import { LoadingIndicator } from "@/components/ui/loading-indicator";
 
 export default function ProductLoading() {
   return (
@@ -10,7 +9,7 @@ export default function ProductLoading() {
       <AnnouncementBar />
       <Navbar />
       <main role="status" className="flex-1 pt-20 sm:pt-24">
-        <LoadingIndicator label="Loading product…" />
+        <span className="sr-only">Loading product</span>
         <div className={styles.section} aria-hidden="true">
           <div className={styles.grid}>
             <div className={styles.gallery}>

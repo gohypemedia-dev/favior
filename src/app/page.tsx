@@ -21,7 +21,6 @@ import { BuildYourKitSection } from "@/components/BuildYourKitSection";
 import DuffleBannerReveal from "@/components/DuffleBannerReveal";
 import GymEssentialsBanner from "@/components/GymEssentialsBanner";
 import { Skeleton } from "@/components/ui/skeleton";
-import { LoadingIndicator } from "@/components/ui/loading-indicator";
 import { db } from "@/lib/db";
 import { formatINR } from "@/lib/format-price";
 import { CATALOG_CACHE_TAG } from "@/lib/server/storefront-cache";
@@ -104,7 +103,7 @@ export default async function Home() {
 function HomeHeroSkeleton() {
   return (
     <section role="status" className={`hero-main-container ${intro.heroPlaceholder}`}>
-      <LoadingIndicator label="Loading banner…" />
+      <span className="sr-only">Loading banner</span>
       <div aria-hidden="true" className="grid w-full max-w-[1440px] flex-1 items-center gap-6 px-2 min-[901px]:grid-cols-[2fr_3fr] min-[901px]:px-10">
         <div className="flex flex-col items-center gap-3 min-[901px]:items-start">
           <Skeleton className="h-9 w-28 bg-white/75 sm:h-12 sm:w-44" />
@@ -124,7 +123,7 @@ function HomeHeroSkeleton() {
 function HomeCategoriesSkeleton() {
   return (
     <section role="status" className="bg-[#f7f5f2]">
-      <div className="pt-6"><LoadingIndicator label="Loading shop categories…" /></div>
+      <span className="sr-only">Loading shop categories</span>
       <div aria-hidden="true">
         <div className="h-5 bg-black" />
         <div className="mx-auto max-w-[1568px] px-[clamp(1rem,4vw,4rem)] py-[clamp(3rem,6vw,6rem)]">

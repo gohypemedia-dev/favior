@@ -4,7 +4,7 @@ import { useEffect, useState, Suspense } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import Navbar from "@/components/Navbar";
-import { Skeleton } from "@/components/ui/skeleton";
+import { LoginFormSkeleton } from "@/components/StorefrontSkeletons";
 import { ArrowUpRight, Eye, EyeOff } from "lucide-react";
 import { getLocalRedirect } from "@/lib/auth-redirect";
 import LoginProductShowcase from "./LoginProductShowcase";
@@ -366,20 +366,7 @@ export default function LoginPage() {
     <div style={{ display: "flex", flexDirection: "column", minHeight: "100vh", backgroundColor: "#fff" }}>
       <Navbar />
       <div style={{ flex: 1, display: "flex", flexDirection: "column", paddingTop: "3.5rem" }}>
-        <Suspense
-          fallback={
-            <div role="status" className="mx-auto w-full max-w-md px-5 py-10">
-              <span className="sr-only">Loading sign-in form</span>
-              <div aria-hidden="true" className="space-y-5 rounded-2xl border border-zinc-200 p-6">
-                <Skeleton className="mx-auto h-7 w-32" />
-                <Skeleton className="mx-auto h-4 w-3/4" />
-                <Skeleton className="h-11 w-full" />
-                <Skeleton className="h-11 w-full" />
-                <Skeleton className="h-11 w-full bg-zinc-200" />
-              </div>
-            </div>
-          }
-        >
+        <Suspense fallback={<LoginFormSkeleton />}>
           <AuthForm />
         </Suspense>
       </div>

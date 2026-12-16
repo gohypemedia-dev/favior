@@ -1,5 +1,6 @@
 import type { Metadata } from "next"
 import { Suspense } from "react"
+import AdminSkeleton from "@/components/admin/AdminSkeleton"
 
 import { CreateOrderClient } from "./create-order-client"
 
@@ -10,7 +11,7 @@ export const metadata: Metadata = {
 
 export default function CreateOrderPage() {
   return (
-    <Suspense fallback={<div style={{"padding":"1.5rem","color":"rgb(148,163,184)"}}>Loading order form...</div>}>
+    <Suspense fallback={<AdminSkeleton layout="editor" />}>
       <CreateOrderClient />
     </Suspense>
   )

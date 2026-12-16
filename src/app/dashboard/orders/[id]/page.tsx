@@ -3,6 +3,8 @@
 import { useEffect, useState, use } from "react";
 import Image from "next/image";
 import Link from "next/link";
+import { AdminEditorSkeleton } from "@/components/admin/AdminSkeleton";
+import { Skeleton } from "@/components/ui/skeleton";
 import {
   ArrowLeft,
   Calendar,
@@ -152,8 +154,10 @@ export default function OrderDetailPage({ params }: { params: Promise<{ id: stri
       <SidebarProvider className="min-h-svh">
         <AppSidebar />
         <SidebarInset>
-          <div style={{"display":"flex","minHeight":"70vh","alignItems":"center","justifyContent":"center","backgroundColor":"rgb(245,245,245)"}}>
-            <div style={{"animation":"spin 1s linear infinite","borderRadius":"9999px","borderWidth":"4px","borderColor":"rgb(0,0,0)","borderTopColor":"transparent"}} />
+          <div role="status" className="min-h-[70vh] space-y-5 bg-[#f5f5f5] p-6">
+            <span className="sr-only">Loading order details</span>
+            <Skeleton aria-hidden="true" className="h-7 w-36" />
+            <AdminEditorSkeleton />
           </div>
         </SidebarInset>
       </SidebarProvider>

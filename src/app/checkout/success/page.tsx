@@ -4,7 +4,7 @@ import React, { useEffect, useState, Suspense } from "react";
 import { useSearchParams } from "next/navigation";
 import Navbar from "@/components/Navbar";
 import SiteFooter from "@/components/SiteFooter";
-import { Skeleton } from "@/components/ui/skeleton";
+import ConfirmationSkeleton from "./confirmation-skeleton";
 import {
   CheckCircle2,
   ArrowRight,
@@ -50,8 +50,8 @@ function CheckoutSuccessContent() {
   const { clearCart } = useCart();
 
   const [copied, setCopied] = useState(false);
-  const [order, setOrder] = useState<OrderDetail | null>(null);
-  const [loadingOrder, setLoadingOrder] = useState(false);
+  const [response, setResponse] = useState<{ orderId: string; order: OrderDetail | null } | null>(null);
+  const order = response?.orderId === orderId ? response.order : null;
 
   useEffect(() => {
     // Clear cart once landing on success page
@@ -61,27 +61,22 @@ function CheckoutSuccessContent() {
   useEffect(() => {
     if (!orderId) return;
 
-    let isMounted = true;
-    setLoadingOrder(true);
-
-    fetch(`/api/orders/${orderId}`)
+    const controller = new AbortController();
+    fetch(`/api/orders/${orderId}`, { signal: controller.signal })
       .then((res) => (res.ok ? res.json() : null))
       .then((data) => {
-        if (isMounted && data?.success && data?.data) {
-          setOrder(data.data);
+        if (!controller.signal.aborted) {
+          setResponse({ orderId, order: data?.success ? data.data ?? null : null });
         }
       })
       .catch(() => {
-        // Fallback silently to basic orderId display
-      })
-      .finally(() => {
-        if (isMounted) setLoadingOrder(false);
+        if (!controller.signal.aborted) setResponse({ orderId, order: null });
       });
 
-    return () => {
-      isMounted = false;
-    };
+    return () => controller.abort();
   }, [orderId]);
+
+  if (orderId && response?.orderId !== orderId) return <ConfirmationSkeleton />;
 
   const displayOrderRef = orderId
     ? `#${orderId.slice(-8).toUpperCase()}`
@@ -468,23 +463,7 @@ export default function CheckoutSuccessPage() {
           boxSizing: "border-box",
         }}
       >
-        <Suspense
-          fallback={
-            <div role="status" className="w-full max-w-xl">
-              <span className="sr-only">Loading order confirmation</span>
-              <div aria-hidden="true" className="space-y-5 rounded-xl border border-zinc-200 bg-white p-6 sm:p-8">
-                <Skeleton className="mx-auto size-12 rounded-full" />
-                <Skeleton className="mx-auto h-7 w-3/5" />
-                <Skeleton className="mx-auto h-4 w-4/5" />
-                <div className="space-y-3 border-t border-zinc-200 pt-5">
-                  <Skeleton className="h-5 w-32" />
-                  <Skeleton className="h-4 w-3/4" />
-                  <Skeleton className="h-4 w-1/2" />
-                </div>
-              </div>
-            </div>
-          }
-        >
+        <Suspense fallback={<ConfirmationSkeleton />}>
           <CheckoutSuccessContent />
         </Suspense>
       </main>

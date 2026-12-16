@@ -1,13 +1,12 @@
 import Navbar from "@/components/Navbar";
 import { Skeleton } from "@/components/ui/skeleton";
-import { LoadingIndicator } from "@/components/ui/loading-indicator";
 
 export default function CheckoutLoading() {
   return (
     <div className="flex min-h-screen flex-col bg-[#fafafa]">
       <Navbar />
       <main role="status" className="mx-auto mt-12 w-full max-w-[1152px] px-4 pt-2 pb-6 md:mt-16 md:px-6 md:py-12">
-        <div className="mb-4"><LoadingIndicator label="Loading checkout…" /></div>
+        <span className="sr-only">Loading checkout</span>
         <div aria-hidden="true" className="grid gap-8 md:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
           <div className="space-y-6">
             <div className="space-y-3">
