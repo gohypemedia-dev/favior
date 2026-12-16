@@ -31,7 +31,7 @@ interface CollectionPageProps {
 
 const DEFAULT_FILTER_STATE: FilterState = {
   searchQuery: "",
-  inStockOnly: false,
+  availability: "all",
   minPrice: 0,
   maxPrice: 10000,
   selectedColor: undefined,
@@ -125,9 +125,10 @@ export function CollectionPage({
       result = result.filter((item) => item.category === activeCategory);
     }
 
-    // 3. In Stock Only
-    if (filterState.inStockOnly) {
-      result = result.filter((item) => item.inStock);
+    // Availability filter
+    if (filterState.availability !== "all") {
+      const inStock = filterState.availability === "in-stock";
+      result = result.filter((item) => item.inStock === inStock);
     }
 
     // 4. Max Price Filter

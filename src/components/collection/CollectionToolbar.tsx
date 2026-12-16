@@ -1,7 +1,7 @@
 "use client";
 
-import React, { useState } from "react";
-import { ChevronDown, Search, X } from "lucide-react";
+import React, { useId, useState } from "react";
+import { ChevronDown } from "lucide-react";
 import type { SortOption, FilterState, CollectionCategory, CollectionCategoryKey } from "@/types/collection";
 import { cn } from "@/lib/utils";
 
@@ -27,11 +27,21 @@ export function CollectionToolbar({
   onFilterChange,
   onResetFilters,
 }: CollectionToolbarProps) {
-  const [filterDrawerOpen, setFilterDrawerOpen] = useState(false);
+  const [openFilter, setOpenFilter] = useState<"price" | "availability" | null>(null);
+  const priceFilterOpen = openFilter === "price";
+  const availabilityOpen = openFilter === "availability";
+  const priceFilterId = useId();
+  const availabilityFilterId = useId();
+  const maxPriceId = useId();
+  const availabilityActive = filterState.availability !== "all";
+
+  const toggleFilter = (filter: "price" | "availability") => {
+    setOpenFilter((current) => current === filter ? null : filter);
+  };
 
   const hasActiveFilters =
     filterState.searchQuery.trim() !== "" ||
-    filterState.inStockOnly ||
+    availabilityActive ||
     filterState.maxPrice < 10000 ||
     filterState.minPrice > 0 ||
     Boolean(filterState.selectedColor);
@@ -127,26 +137,30 @@ export function CollectionToolbar({
               boxSizing: "border-box",
             }}
           >
-            {/* Top Row: FILTER, CATEGORY, AVAILABILITY */}
+            {/* Filter controls */}
             <div style={{ display: "flex", alignItems: "center", gap: "12px", flexWrap: "wrap", width: "100%", boxSizing: "border-box" }}>
               <span style={{ fontSize: "11px", fontWeight: 700, textTransform: "uppercase", letterSpacing: "0.16em", color: "#111111" }}>
                 FILTER:
               </span>
               <button
                 type="button"
-                onClick={() => setFilterDrawerOpen(!filterDrawerOpen)}
+                aria-expanded={priceFilterOpen}
+                aria-controls={priceFilterId}
+                onClick={() => toggleFilter("price")}
                 style={{ display: "inline-flex", alignItems: "center", gap: "6px", paddingLeft: "14px", paddingRight: "12px", paddingTop: "7px", paddingBottom: "7px", borderRadius: "6px", backgroundColor: "#ffffff", border: "1px solid #d1d5db", fontSize: "10.5px", fontWeight: 700, letterSpacing: "0.14em", textTransform: "uppercase", color: "#111111", cursor: "pointer", boxSizing: "border-box" }}
               >
-                <span>CATEGORY</span>
-                <ChevronDown className={cn("h-3.5 w-3.5 stroke-[2] transition-transform duration-200", filterDrawerOpen && "rotate-180")} />
+                <span>PRICE</span>
+                <ChevronDown className={cn("h-3.5 w-3.5 stroke-[2] transition-transform duration-200", priceFilterOpen && "rotate-180")} />
               </button>
               <button
                 type="button"
-                onClick={() => onFilterChange({ inStockOnly: !filterState.inStockOnly })}
-                style={{ display: "inline-flex", alignItems: "center", gap: "6px", paddingLeft: "14px", paddingRight: "12px", paddingTop: "7px", paddingBottom: "7px", borderRadius: "6px", backgroundColor: filterState.inStockOnly ? "#111111" : "#ffffff", border: filterState.inStockOnly ? "1px solid #111111" : "1px solid #d1d5db", fontSize: "10.5px", fontWeight: 700, letterSpacing: "0.14em", textTransform: "uppercase", color: filterState.inStockOnly ? "#ffffff" : "#111111", cursor: "pointer", boxSizing: "border-box" }}
+                aria-expanded={availabilityOpen}
+                aria-controls={availabilityFilterId}
+                onClick={() => toggleFilter("availability")}
+                style={{ display: "inline-flex", alignItems: "center", gap: "6px", paddingLeft: "14px", paddingRight: "12px", paddingTop: "7px", paddingBottom: "7px", borderRadius: "6px", backgroundColor: availabilityActive ? "#111111" : "#ffffff", border: availabilityActive ? "1px solid #111111" : "1px solid #d1d5db", fontSize: "10.5px", fontWeight: 700, letterSpacing: "0.14em", textTransform: "uppercase", color: availabilityActive ? "#ffffff" : "#111111", cursor: "pointer", boxSizing: "border-box" }}
               >
                 <span>AVAILABILITY</span>
-                <ChevronDown className="h-3.5 w-3.5 stroke-[2]" />
+                <ChevronDown className={cn("h-3.5 w-3.5 stroke-[2] transition-transform duration-200", availabilityOpen && "rotate-180")} />
               </button>
               {hasActiveFilters && (
                 <button
@@ -266,14 +280,16 @@ export function CollectionToolbar({
               gap: "16px",
             }}
           >
-            {/* Left: FILTER, CATEGORY, AVAILABILITY */}
+            {/* Filter controls */}
             <div className="flex items-center gap-5">
               <span className="text-[11px] font-semibold uppercase tracking-[0.18em] text-neutral-800">
                 FILTER:
               </span>
               <button
                 type="button"
-                onClick={() => setFilterDrawerOpen(!filterDrawerOpen)}
+                aria-expanded={priceFilterOpen}
+                aria-controls={priceFilterId}
+                onClick={() => toggleFilter("price")}
                 style={{
                   display: "flex",
                   alignItems: "center",
@@ -294,12 +310,14 @@ export function CollectionToolbar({
                   boxSizing: "border-box",
                 }}
               >
-                <span>CATEGORY</span>
-                <ChevronDown className={cn("h-3.5 w-3.5 stroke-[2] transition-transform duration-200", filterDrawerOpen && "rotate-180")} />
+                <span>PRICE</span>
+                <ChevronDown className={cn("h-3.5 w-3.5 stroke-[2] transition-transform duration-200", priceFilterOpen && "rotate-180")} />
               </button>
               <button
                 type="button"
-                onClick={() => onFilterChange({ inStockOnly: !filterState.inStockOnly })}
+                aria-expanded={availabilityOpen}
+                aria-controls={availabilityFilterId}
+                onClick={() => toggleFilter("availability")}
                 style={{
                   display: "flex",
                   alignItems: "center",
@@ -309,8 +327,8 @@ export function CollectionToolbar({
                   paddingTop: "7px",
                   paddingBottom: "7px",
                   borderRadius: "6px",
-                  backgroundColor: filterState.inStockOnly ? "#f3f4f6" : "#ffffff",
-                  border: filterState.inStockOnly ? "1px solid #111111" : "1px solid #d1d5db",
+                  backgroundColor: availabilityActive ? "#f3f4f6" : "#ffffff",
+                  border: availabilityActive ? "1px solid #111111" : "1px solid #d1d5db",
                   fontSize: "11px",
                   fontWeight: 600,
                   letterSpacing: "0.14em",
@@ -321,7 +339,7 @@ export function CollectionToolbar({
                 }}
               >
                 <span>AVAILABILITY</span>
-                <ChevronDown className="h-3.5 w-3.5 stroke-[2]" />
+                <ChevronDown className={cn("h-3.5 w-3.5 stroke-[2] transition-transform duration-200", availabilityOpen && "rotate-180")} />
               </button>
               {hasActiveFilters && (
                 <button
@@ -382,8 +400,7 @@ export function CollectionToolbar({
         </div>
       </div>
 
-      {/* Shared Expandable Filter Drawer Panel */}
-      {filterDrawerOpen && (
+      <div hidden={openFilter === null}>
         <div
           style={{
             maxWidth: "1400px",
@@ -392,9 +409,6 @@ export function CollectionToolbar({
             paddingBottom: "20px",
             paddingLeft: "24px",
             paddingRight: "24px",
-            display: "grid",
-            gridTemplateColumns: "repeat(auto-fit, minmax(240px, 1fr))",
-            gap: "24px",
             backgroundColor: "#ffffff",
             borderRadius: "12px",
             boxShadow: "0 4px 20px rgba(0,0,0,0.06)",
@@ -403,38 +417,48 @@ export function CollectionToolbar({
           }}
         >
           {/* Price Filter Slider */}
-          <div style={{ display: "flex", flexDirection: "column", gap: "8px" }}>
-            <span style={{ fontSize: "10.5px", fontWeight: 700, textTransform: "uppercase", letterSpacing: "0.08em", color: "#111111" }}>
-              Max Price: ₹{filterState.maxPrice.toLocaleString()}
-            </span>
-            <input
-              type="range"
-              min={500}
-              max={10000}
-              step={250}
-              value={filterState.maxPrice}
-              onChange={(e) => onFilterChange({ maxPrice: Number(e.target.value) })}
-              style={{ width: "100%", accentColor: "#000000", cursor: "pointer", marginTop: "4px" }}
-            />
+          <div id={priceFilterId} hidden={!priceFilterOpen}>
+            <div className="flex flex-col gap-2">
+              <label htmlFor={maxPriceId} style={{ fontSize: "10.5px", fontWeight: 700, textTransform: "uppercase", letterSpacing: "0.08em", color: "#111111" }}>
+                Max Price: ₹{filterState.maxPrice.toLocaleString()}
+              </label>
+              <input
+                id={maxPriceId}
+                type="range"
+                min={500}
+                max={10000}
+                step={250}
+                value={filterState.maxPrice}
+                onChange={(e) => onFilterChange({ maxPrice: Number(e.target.value) })}
+                style={{ width: "100%", accentColor: "#000000", cursor: "pointer", marginTop: "4px" }}
+              />
+            </div>
           </div>
 
-          {/* Availability Checkbox */}
-          <div style={{ display: "flex", flexDirection: "column", justifyContent: "center", gap: "8px" }}>
-            <span style={{ fontSize: "10.5px", fontWeight: 700, textTransform: "uppercase", letterSpacing: "0.08em", color: "#111111" }}>
-              Stock Status
-            </span>
-            <label style={{ display: "flex", alignItems: "center", gap: "8px", fontSize: "10.5px", fontWeight: 700, color: "#111111", cursor: "pointer" }}>
-              <input
-                type="checkbox"
-                checked={filterState.inStockOnly}
-                onChange={(e) => onFilterChange({ inStockOnly: e.target.checked })}
-                style={{ width: "16px", height: "16px", accentColor: "#000000", cursor: "pointer" }}
-              />
-              <span>In Stock Items Only</span>
-            </label>
-          </div>
+          <fieldset id={availabilityFilterId} hidden={!availabilityOpen}>
+            <legend className="sr-only">Availability</legend>
+            <div className="flex flex-wrap gap-x-6 gap-y-3 text-sm font-medium">
+              {([
+                ["all", "All"],
+                ["in-stock", "In Stock"],
+                ["out-of-stock", "Out of Stock"],
+              ] as const).map(([value, label]) => (
+                <label key={value} className="inline-flex cursor-pointer items-center gap-2">
+                  <input
+                    type="radio"
+                    name={availabilityFilterId}
+                    value={value}
+                    checked={filterState.availability === value}
+                    onChange={() => onFilterChange({ availability: value })}
+                    className="accent-black"
+                  />
+                  {label}
+                </label>
+              ))}
+            </div>
+          </fieldset>
         </div>
-      )}
+      </div>
     </div>
   );
 }

@@ -39,7 +39,7 @@ export type SortOption =
 
 export interface FilterState {
   searchQuery: string;
-  inStockOnly: boolean;
+  availability: "all" | "in-stock" | "out-of-stock";
   minPrice: number;
   maxPrice: number;
   selectedColor?: string;
