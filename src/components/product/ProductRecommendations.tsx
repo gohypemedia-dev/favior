@@ -1,6 +1,7 @@
 "use client";
 
 import { formatINR } from "@/lib/format-price";
+import { getProductGallery } from "@/lib/product-gallery";
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { groupShakerProducts } from "@/lib/shaker-product";
@@ -76,7 +77,7 @@ export function ProductRecommendations({
             rating: p.rating,
             reviews: parseInt(p.reviewsCount, 10) || 0,
             img: p.mainImage,
-            gallery: [p.mainImage],
+            gallery: getProductGallery(p),
             href: `/products/${p.slug}`,
             quantity: p.quantity,
             ...getFitnessProductDetails(p.slug)?.card,

@@ -20,5 +20,4 @@ export const gymBagCardDetails = {
   name: GYM_BAG_TITLE,
   desc: GYM_BAG_DESCRIPTION,
   price: formatINR(GYM_BAG_PRICE),
-  originalPrice: undefined,
 };

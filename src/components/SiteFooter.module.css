@@ -136,24 +136,105 @@
   }
 }
 
-@media (max-width: 540px) {
+@media (max-width: 700px) {
+  .footer {
+    min-height: 0;
+    padding: 0 clamp(20px, 7vw, 36px);
+  }
+
   .grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-areas:
+      "brand brand"
+      "follow company"
+      "support ."
+      "bag bag";
+    align-items: start;
+    gap: 24px clamp(14px, 5vw, 28px);
+    padding-block: 28px 12px;
   }
 
   .brand {
-    grid-column: 1;
+    grid-area: brand;
+    padding: 0 0 6px;
+    text-align: center;
   }
 
-  .bag {
-    grid-column: 2;
+  .logo {
+    width: min(100%, 160px);
+    margin-inline: auto;
+  }
+
+  .brand p {
+    max-width: 24rem;
+    margin: 10px auto 0;
+    font-size: 0.75rem;
+    letter-spacing: 0.02em;
+  }
+
+  .brand br {
+    display: none;
   }
 
   .column {
     min-height: 0;
+    padding-inline: 0;
+    border: 0;
+  }
+
+  .column h2 {
+    margin-bottom: 10px;
+    font-size: 0.875rem;
+    font-weight: 750;
+    letter-spacing: 0;
+  }
+
+  .column ul {
+    gap: 0;
+    padding: 0;
+  }
+
+  .column a {
+    display: flex;
+    min-height: 36px;
+    align-items: center;
+    font-size: 0.8125rem;
+    letter-spacing: 0;
+    line-height: 1.45;
+  }
+
+  .social a > svg {
+    width: 1rem;
+    height: 1rem;
+  }
+
+  .follow {
+    grid-area: follow;
+  }
+
+  .company {
+    grid-area: company;
+  }
+
+  .support {
+    grid-area: support;
+  }
+
+  .bag {
+    grid-area: bag;
+    width: min(100%, 15rem);
+    height: 160px;
+    justify-self: center;
   }
 
   .bottom {
     flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    padding: 16px 0 24px;
+    border-color: #e0e0e0;
+    font-size: 0.6875rem;
+    letter-spacing: 0.02em;
+    text-align: center;
   }
 }

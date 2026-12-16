@@ -14,3 +14,20 @@ export async function uploadProductImage(file: File): Promise<UploadedProductIma
   }
   return result.data as UploadedProductImage;
 }
+
+const productUploads = new WeakMap<File, Promise<UploadedProductImage>>();
+
+export function uploadProductGallery(files: File[], startIndex = 0) {
+  return Promise.all(files.map(async (file, index) => {
+    let upload = productUploads.get(file);
+    if (!upload) {
+      upload = uploadProductImage(file).catch((error) => {
+        productUploads.delete(file);
+        throw error;
+      });
+      productUploads.set(file, upload);
+    }
+
+    return { ...await upload, mimeType: file.type, sortOrder: startIndex + index };
+  }));
+}

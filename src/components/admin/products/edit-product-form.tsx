@@ -9,7 +9,7 @@ import { useRouter } from "next/navigation";
 import { ProductDescriptionEditor } from "@/components/admin/products/product-description-editor";
 import { HomeShowcaseToggle } from "@/components/admin/products/home-showcase-toggle";
 import { ProductMediaUploader } from "@/components/admin/products/product-media-uploader";
-import { uploadProductImage } from "@/lib/client/upload-product-image";
+import { uploadProductGallery } from "@/lib/client/upload-product-image";
 import { parsePriceNumber } from "@/lib/format-price";
 import { ProductFeaturesSection } from "@/components/admin/products/product-features-section";
 
@@ -213,6 +213,7 @@ export function EditProductForm({ product, categories }: { product: EditableProd
 
   async function saveProduct(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (isSaving) return;
     const numericPrice = Number(price);
     const numericCompareAtPrice = compareAtPrice.trim() ? Number(compareAtPrice) : undefined;
     const numericQuantity = Number(quantity);
@@ -226,6 +227,10 @@ export function EditProductForm({ product, categories }: { product: EditableProd
       setMessage("Enter a valid compare-at price or leave it blank.");
       return;
     }
+    if (product.mainImage && !orderedMedia.length && !mediaFiles.length) {
+      setMessage("Keep one image or add a replacement main image before saving.");
+      return;
+    }
 
     setIsSaving(true);
     setMessage("");
@@ -234,16 +239,11 @@ export function EditProductForm({ product, categories }: { product: EditableProd
         orderedMedia.length,
         ...product.media.map((media) => media.sortOrder + 1)
       );
-      const uploadedMedia = await Promise.all(
-        mediaFiles.map(async (file, index) => ({
-          ...(await uploadProductImage(file)),
-          mimeType: file.type,
-          sortOrder: nextMediaSortOrder + index,
-        }))
-      );
+      const uploadedMedia = await uploadProductGallery(mediaFiles, nextMediaSortOrder);
       const removedMediaIds = product.media
         .filter((media) => !orderedMedia.some((currentMedia) => currentMedia.id === media.id))
         .map((media) => media.id);
+      const previousMainIndex = orderedMedia.findIndex((media) => !media.id && media.url === product.mainImage);
       const response = await fetch(`/api/products/${encodeURIComponent(product.id)}`, {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
@@ -258,6 +258,7 @@ export function EditProductForm({ product, categories }: { product: EditableProd
           showInBestSellers,
           mainImage: orderedMedia[0]?.url ?? uploadedMedia[0]?.url ?? "",
           newMedia: uploadedMedia,
+          keepPreviousMainAt: previousMainIndex > 0 ? previousMainIndex : undefined,
           removeMediaIds: removedMediaIds,
           mediaOrder: orderedMedia.flatMap((media, sortOrder) =>
             media.id ? [{ id: media.id, sortOrder }] : []
@@ -333,7 +334,13 @@ export function EditProductForm({ product, categories }: { product: EditableProd
                   }`}
                 >
                   {media.url && <Image src={media.url} alt={`${title} image ${index + 1}`} fill style={{"objectFit":"contain","padding":"0.25rem"}} />}
-                  {index === 0 ? <span style={{"position":"absolute","bottom":"0.25rem","left":"0.25rem","borderRadius":"0.25rem","backgroundColor":"rgb(0,0,0,0.7)","paddingLeft":"0.375rem","paddingRight":"0.375rem","paddingTop":"0.125rem","paddingBottom":"0.125rem","fontSize":"10px","fontWeight":"500","color":"rgb(255,255,255)"}}>Primary</span> : null}
+                  {index === 0 ? (
+                    <span className="absolute bottom-1 left-1 rounded bg-black/70 px-2 py-1 text-xs text-white">Main image</span>
+                  ) : (
+                    <button type="button" disabled={isSaving} onClick={() => moveMedia(index, 0)} className="absolute bottom-1 left-1 rounded border bg-white px-2 py-1 text-xs">
+                      Set as main
+                    </button>
+                  )}
                   <div style={{"position":"absolute","right":"0.25rem","top":"0.25rem","display":"flex","alignItems":"center","borderRadius":"0.375rem","borderWidth":"1px","borderColor":"rgb(0,0,0,0.1)","backgroundColor":"rgb(255,255,255,0.95)","padding":"0.125rem","boxShadow":"0 0 #0000, 0 0 #0000, 0 1px 2px 0 rgb(0,0,0,0.05)"}}>
                     <GripVertical aria-hidden="true" className="size-3.5 text-black/45" />
                     <button type="button" aria-label={`Move image ${index + 1} earlier`} disabled={index === 0} onClick={() => moveMedia(index, index - 1)} style={{"borderRadius":"0.25rem","padding":"0.125rem","color":"rgb(0,0,0,0.6)","backgroundColor":"rgb(0,0,0,0.06)","cursor":"not-allowed","opacity":"0.25"}}><ArrowLeft className="size-3.5" /></button>
@@ -344,7 +351,7 @@ export function EditProductForm({ product, categories }: { product: EditableProd
               ))}
             </div>
             <p style={{"marginTop":"0.75rem","fontSize":"0.875rem","lineHeight":"1.25rem","color":"rgb(0,0,0,0.6)"}}>Drag images to reorder them or use the arrows. The first image is the primary product image.</p>
-            <div style={{"marginTop":"1rem"}}><ProductMediaUploader onFilesChange={setMediaFiles} /></div>
+            <div style={{"marginTop":"1rem"}}><ProductMediaUploader onFilesChange={setMediaFiles} hasExistingMain={orderedMedia.length > 0} disabled={isSaving} /></div>
           </Card>
           <Card title="Price">
             <div style={{"display":"grid","gap":"1rem"}}>

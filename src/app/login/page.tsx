@@ -120,18 +120,30 @@ function AuthForm() {
 
   return (
     <div style={{ width: "100%", display: "flex", flex: "1 1 0%", backgroundColor: "#fff" }}>
-      <div className="grid grid-cols-1 lg:grid-cols-2" style={{ width: "100%", minHeight: "calc(100vh - 70px)" }}>
+      <div className="grid w-full grid-cols-1 lg:min-h-[calc(100svh-7.5rem)] lg:grid-cols-2">
         
         <LoginProductShowcase />
 
         {/* Right Side: Editorial Form */}
-        <div className="flex flex-col items-center justify-center w-full" style={{ padding: "3rem 1.5rem", backgroundColor: "#fff" }}>
-          <div className="w-full max-w-[460px] mx-auto py-6 px-4 sm:px-0">
+        <div className="flex w-full flex-col items-center justify-center bg-white px-6 py-8 lg:py-12">
+          <div className="mx-auto w-full max-w-[460px]">
             
             <div style={{ marginBottom: "2rem" }}>
-              <h2 style={{ fontSize: "1.25rem", fontWeight: 500, textTransform: "uppercase", letterSpacing: "0.05em", color: "#0f172a" }}>
-                {mode === "signup" ? "Create Account" : "Sign In"}
-              </h2>
+              <div className="flex flex-wrap items-center justify-between gap-x-4">
+                <h2 style={{ fontSize: "1.25rem", fontWeight: 500, textTransform: "uppercase", letterSpacing: "0.05em", color: "#0f172a" }}>
+                  {mode === "signup" ? "Create Account" : "Sign In"}
+                </h2>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setMode(mode === "signup" ? "login" : "signup");
+                    setErrorMsg(null);
+                  }}
+                  className="min-h-11 cursor-pointer text-xs font-bold text-slate-900 underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2"
+                >
+                  {mode === "signup" ? "Sign In" : "Create Account"}
+                </button>
+              </div>
               <p style={{ marginTop: "0.5rem", fontSize: "0.75rem", lineHeight: 1.625, color: "#64748b", fontWeight: 400 }}>
                 {mode === "signup"
                   ? "Save your favourites, follow your orders, and receive access to our latest edits."
@@ -325,35 +337,6 @@ function AuthForm() {
               </a>
             )}
 
-            <div style={{ marginTop: "2.5rem", textAlign: "center", paddingTop: "1.25rem", borderTop: "1px solid #f1f5f9" }}>
-              {mode === "signup" ? (
-                <p style={{ fontSize: "11px", color: "#64748b" }}>
-                  Already have an account?{" "}
-                  <button
-                    onClick={() => {
-                      setMode("login");
-                      setErrorMsg(null);
-                    }}
-                    style={{ fontWeight: "bold", color: "#0f172a", background: "none", border: "none", cursor: "pointer" }}
-                  >
-                    Sign In
-                  </button>
-                </p>
-              ) : (
-                <p style={{ fontSize: "11px", color: "#64748b" }}>
-                  Don&apos;t have an account?{" "}
-                  <button
-                    onClick={() => {
-                      setMode("signup");
-                      setErrorMsg(null);
-                    }}
-                    style={{ fontWeight: "bold", color: "#0f172a", background: "none", border: "none", cursor: "pointer" }}
-                  >
-                    Create Account
-                  </button>
-                </p>
-              )}
-            </div>
           </div>
         </div>
       </div>

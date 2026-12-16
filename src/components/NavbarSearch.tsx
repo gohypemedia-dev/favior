@@ -28,7 +28,9 @@ export default function NavbarSearch({ initialQuery, close, trigger, container }
   const [response, setResponse] = useState<SearchResponse | null>(null);
   const query = draft.trim().slice(0, 200);
   const current = response?.query === query ? response : null;
-  const correctedProduct = current?.data?.correction ? current.data.products[0] : undefined;
+  const products = current?.data?.products ?? [];
+  const correctedProduct = current?.data?.correction ? products[0] : undefined;
+  const showDiscovery = !query || (current !== null && !products.length);
 
   useEffect(() => {
     if (!query) return;
@@ -79,7 +81,7 @@ export default function NavbarSearch({ initialQuery, close, trigger, container }
             {query && (
               <section className={styles.section} aria-label="Product suggestions">
                 <h2>Product matches</h2>
-                <p role="status" className={styles.status}>
+                <p role="status" className={correctedProduct ? "sr-only" : styles.status}>
                   {!current ? "Finding products…" : !current.data ? "Suggestions are unavailable. You can still open the results page." :
                     !current.data.products.length ? `No matches for “${query}”.` : current.data.partialMatch ? "Closest matches" :
                     `${current.data.products.length} suggested ${current.data.products.length === 1 ? "product" : "products"}`}
@@ -90,21 +92,26 @@ export default function NavbarSearch({ initialQuery, close, trigger, container }
                     <Link href={productHref(correctedProduct.slug)} onNavigate={close}>{correctedProduct.name}</Link>
                   </p>
                 )}
-                {current?.data?.products.map((product) => (
-                  <Link key={product.id} className={styles.product} href={productHref(product.slug)} prefetch={false} onNavigate={close}>
-                    <span className={styles.thumbnail}>
-                      {product.image && <Image src={product.image} alt="" width={58} height={58} unoptimized />}
-                    </span>
-                    <span><strong>{product.name}</strong><small>{product.price}</small></span>
-                    <ArrowUpRight size={16} aria-hidden="true" />
-                  </Link>
-                ))}
+                {products.length > 0 && (
+                  <div className={styles.results}>
+                    {products.map((product) => (
+                      <Link key={product.id} className={styles.product} href={productHref(product.slug)} prefetch={false} onNavigate={close}>
+                        <span className={styles.thumbnail}>
+                          {product.image && <Image src={product.image} alt="" width={58} height={58} unoptimized />}
+                        </span>
+                        <span><strong>{product.name}</strong><small>{product.price}</small></span>
+                        <ArrowUpRight size={16} aria-hidden="true" />
+                      </Link>
+                    ))}
+                  </div>
+                )}
                 <Link href={resultsHref(query)} onNavigate={close} className={styles.allResults}>
                   View all results <ArrowUpRight size={16} aria-hidden="true" />
                 </Link>
               </section>
             )}
 
+            {showDiscovery && <>
             <section className={styles.section} aria-label="Suggested searches">
               <h2>Try a search</h2>
               <div className={styles.chips}>
@@ -122,6 +129,7 @@ export default function NavbarSearch({ initialQuery, close, trigger, container }
               <Link href="/collections" onNavigate={close} className={styles.discovery}>All collections <ArrowUpRight size={17} aria-hidden="true" /></Link>
               <Link href="/#bestsellers" onNavigate={close} className={styles.discovery}>Bestsellers <ArrowUpRight size={17} aria-hidden="true" /></Link>
             </nav>
+            </>}
           </div>
         </Dialog.Popup>
       </Dialog.Portal>

@@ -257,21 +257,6 @@ export function ProductSummary({
           </button>
           )}
 
-          {!isSizeVariantShaker && (
-            <p
-              style={{
-                fontSize: "11px",
-                fontWeight: "600",
-                textTransform: "uppercase",
-                letterSpacing: "0.22em",
-                color: "#767676",
-                margin: "0 0 6px 0",
-              }}
-            >
-              {product.editLabel || "FAVIOR CORE"}
-            </p>
-          )}
-
           {/* Main Product Title */}
           <h1
             style={{

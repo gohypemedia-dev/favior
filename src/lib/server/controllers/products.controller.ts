@@ -63,20 +63,24 @@ export async function createProduct(data: CreateProductInput) {
     throw new Error("Missing required fields: name, slug, categoryId, price");
   }
 
+  const [firstImage] = [...(data.media ?? [])].sort((first, second) => first.sortOrder - second.sortOrder);
+  const mainImage = data.mainImage?.trim() || firstImage?.url;
+  if (!mainImage) throw new Error("Missing main product image");
+
   // Check if slug already exists
   const existing = await productsDal.getProductBySlug(data.slug);
   if (existing) {
     throw new Error(`Product with slug "${data.slug}" already exists`);
   }
 
-  return productsDal.createProduct(data);
+  return productsDal.createProduct({ ...data, mainImage });
 }
 
 // ─── Update ──────────────────────────────────────────────────────────────────
 
 export async function updateProduct(
   idOrSlug: string,
-  data: Parameters<typeof productsDal.updateProduct>[1]
+  { keepPreviousMainAt, ...data }: Parameters<typeof productsDal.updateProduct>[1] & { keepPreviousMainAt?: number },
 ) {
   const existing =
     (await productsDal.getProductById(idOrSlug)) ??
@@ -90,6 +94,20 @@ export async function updateProduct(
     if (duplicate && duplicate.id !== existing.id) {
       throw new Error(`Product with slug "${data.slug}" already exists`);
     }
+  }
+
+  if (data.mainImage === "" && existing.mainImage) throw new Error("Missing main product image");
+
+  if (keepPreviousMainAt !== undefined && Number.isSafeInteger(keepPreviousMainAt) && keepPreviousMainAt > 0
+    && data.mainImage && data.mainImage !== existing.mainImage && existing.mainImage
+    && !existing.media.some(({ url }) => url === existing.mainImage)) {
+    const extension = existing.mainImage.match(/\.(png|webp|gif|avif)(?:[?#]|$)/i)?.[1]?.toLowerCase() ?? "jpeg";
+    data.newMedia = [...(data.newMedia ?? []), {
+      key: `legacy-cover/${existing.id}/${crypto.randomUUID()}`,
+      url: existing.mainImage,
+      mimeType: `image/${extension}`,
+      sortOrder: keepPreviousMainAt,
+    }];
   }
 
   return productsDal.updateProduct(existing.id, data);

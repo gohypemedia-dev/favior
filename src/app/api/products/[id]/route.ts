@@ -36,7 +36,7 @@ export async function PUT(request: NextRequest, { params }: RouteParams) {
       return NextResponse.json({ success: false, error: error.message }, { status: error.status });
     }
     const message = error instanceof Error ? error.message : "Internal server error";
-    const status = message.includes("not found") ? 404 : 500;
+    const status = message.includes("not found") ? 404 : message.includes("Missing main product image") ? 400 : 500;
     return NextResponse.json({ success: false, error: message }, { status });
   }
 }

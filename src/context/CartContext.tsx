@@ -3,6 +3,7 @@
 import React, { createContext, useContext, useState, useEffect, useCallback } from "react";
 import { formatShakerPrice, isShakerCatalogSlug, SHAKER_PRICE } from "@/lib/shaker-product";
 import { getFitnessProductDetails, getStorefrontProductName } from "@/lib/fitness-product-details";
+import { formatCompareAtPrice } from "@/lib/format-price";
 
 export interface CartItem {
   id: string; // Unique cart item ID (productId + variant)
@@ -192,7 +193,8 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
             parsed.map((item: CartItem) => {
               const details = getFitnessProductDetails(item.slug) ?? getFitnessProductDetails(item.productId);
               if (details) {
-                const { name, price, originalPrice } = details.card;
+                const { name, price } = details.card;
+                const originalPrice = formatCompareAtPrice(price, item.originalPrice) || undefined;
                 return { ...item, name, price, originalPrice, numericPrice: details.numericPrice };
               }
               if (isShakerCatalogSlug(item.slug) || isShakerCatalogSlug(item.productId)) {

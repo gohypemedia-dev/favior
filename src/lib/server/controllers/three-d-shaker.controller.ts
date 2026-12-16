@@ -1,4 +1,5 @@
 import { db } from "@/lib/db"
+import { getProductGallery } from "@/lib/product-gallery"
 import { getShakerVariantSlug, SHAKER_DESCRIPTION, SHAKER_FEATURES, SHAKER_SIZES, SHAKER_TITLE } from "@/lib/shaker-product"
 
 export type ThreeDShakerVariant = {
@@ -7,6 +8,7 @@ export type ThreeDShakerVariant = {
   desc?: string
   stock?: number
   image?: string
+  gallery?: string[]
   productId?: string
 }
 
@@ -75,7 +77,10 @@ async function attachVariantStocks(data: ThreeDShakerData): Promise<ThreeDShaker
     const slugs = SHAKER_SIZES.map(getShakerVariantSlug)
     const products = await db.product.findMany({
       where: { slug: { in: slugs } },
-      select: { id: true, slug: true, quantity: true, price: true, mainImage: true },
+      select: {
+        id: true, slug: true, quantity: true, price: true, mainImage: true,
+        media: { orderBy: { sortOrder: "asc" }, select: { url: true } },
+      },
     })
     return {
       ...data,
@@ -90,6 +95,7 @@ async function attachVariantStocks(data: ThreeDShakerData): Promise<ThreeDShaker
           price: product?.price ?? variant.price,
           stock: product?.quantity ?? 0,
           image: product?.mainImage,
+          gallery: product ? getProductGallery(product) : undefined,
           productId: product?.id,
         }
       }),

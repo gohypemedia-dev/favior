@@ -22,7 +22,8 @@ import DuffleBannerReveal from "@/components/DuffleBannerReveal";
 import GymEssentialsBanner from "@/components/GymEssentialsBanner";
 import { Skeleton } from "@/components/ui/skeleton";
 import { db } from "@/lib/db";
-import { formatINR } from "@/lib/format-price";
+import { formatCompareAtPrice, formatINR } from "@/lib/format-price";
+import { getProductGallery } from "@/lib/product-gallery";
 import { CATALOG_CACHE_TAG } from "@/lib/server/storefront-cache";
 import { listActiveBanners } from "@/lib/server/controllers/banners.controller";
 import intro from "./home-intro.module.css";
@@ -147,7 +148,11 @@ type HomeBanners = ReturnType<typeof listActiveBanners>;
 const loadHomeProducts = unstable_cache(
   () => db.product.findMany({
     orderBy: { createdAt: "desc" },
-    select: { id: true, slug: true, name: true, description: true, price: true, oldPrice: true, rating: true, reviewsCount: true, mainImage: true, quantity: true },
+    select: {
+      id: true, slug: true, name: true, description: true, price: true, oldPrice: true,
+      rating: true, reviewsCount: true, mainImage: true, quantity: true,
+      media: { orderBy: { sortOrder: "asc" }, select: { url: true } },
+    },
   }),
   ["homepage-products"],
   { tags: [CATALOG_CACHE_TAG], revalidate: 30 },
@@ -173,11 +178,11 @@ async function HomeContent({ banners }: { banners: HomeBanners }) {
     name: getStorefrontProductName(p.name, p.slug),
     desc: getFitnessProductDetails(p.slug)?.card.desc ?? p.description,
     price: formatINR(p.price),
-    originalPrice: p.oldPrice ? formatINR(p.oldPrice) : undefined,
+    originalPrice: formatCompareAtPrice(getFitnessProductDetails(p.slug)?.card.price ?? p.price, p.oldPrice) || undefined,
     rating: p.rating,
     reviews: parseInt(p.reviewsCount, 10) || 0,
     img: p.mainImage,
-    gallery: [p.mainImage],
+    gallery: getProductGallery(p),
     quantity: typeof p.quantity === "number" ? p.quantity : 100,
     inStock: typeof p.quantity === "number" ? p.quantity > 0 : true,
   }))).map((product) => product.slug === GYM_KIT_SLUG ? { ...product, ...gymKitDetails.card } : product);

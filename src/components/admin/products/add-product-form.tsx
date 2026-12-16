@@ -8,7 +8,7 @@ import { ProductAdditionalDetailsSection } from "@/components/admin/products/pro
 import { ProductDescriptionEditor } from "@/components/admin/products/product-description-editor";
 import { HomeShowcaseToggle } from "@/components/admin/products/home-showcase-toggle";
 import { ProductMediaUploader } from "@/components/admin/products/product-media-uploader";
-import { uploadProductImage } from "@/lib/client/upload-product-image";
+import { uploadProductGallery } from "@/lib/client/upload-product-image";
 import { parsePriceNumber } from "@/lib/format-price";
 import { ProductFeaturesSection } from "@/components/admin/products/product-features-section";
 import {
@@ -92,6 +92,7 @@ export function AddProductForm({ categories }: { categories: ProductCategoryOpti
 
   async function saveProduct(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (isSaving) return;
     const numericPrice = Number(price);
     const numericCompareAtPrice = compareAtPrice.trim() ? Number(compareAtPrice) : undefined;
     const numericQuantity = Number(quantity);
@@ -112,16 +113,15 @@ export function AddProductForm({ categories }: { categories: ProductCategoryOpti
       return;
     }
 
+    if (!mediaFiles.length) {
+      setMessage("Add at least one product image before saving.");
+      return;
+    }
+
     setIsSaving(true);
     setMessage("");
     try {
-      const uploadedMedia = await Promise.all(
-        mediaFiles.map(async (file, sortOrder) => ({
-          ...(await uploadProductImage(file)),
-          mimeType: file.type,
-          sortOrder,
-        }))
-      );
+      const uploadedMedia = await uploadProductGallery(mediaFiles);
       const mainImage = uploadedMedia[0]?.url || "";
       const response = await fetch("/api/products", {
         method: "POST",
@@ -201,7 +201,7 @@ export function AddProductForm({ categories }: { categories: ProductCategoryOpti
           <ProductFeaturesSection features={features} onChange={setFeatures} />
 
           <Card title="Media" style={{"marginTop":"1rem"}}>
-            <div style={{"paddingLeft":"1rem","paddingRight":"1rem","paddingBottom":"1rem"}}><ProductMediaUploader onFilesChange={setMediaFiles} /></div>
+            <div style={{"paddingLeft":"1rem","paddingRight":"1rem","paddingBottom":"1rem"}}><ProductMediaUploader onFilesChange={setMediaFiles} disabled={isSaving} /></div>
           </Card>
 
           <Card title="Price" style={{"marginTop":"1rem"}}>

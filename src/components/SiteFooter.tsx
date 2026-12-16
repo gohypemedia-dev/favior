@@ -17,13 +17,13 @@ export default function SiteFooter({ showNewsletter = false }: { showNewsletter?
             alt="Favior"
             width={3914}
             height={994}
-            sizes="(max-width: 700px) 220px, 19vw"
+            sizes="(max-width: 700px) 160px, 19vw"
             className={styles.logo}
           />
           <p>Elevated essentials,<br /> thoughtfully designed<br /> for Favior.</p>
         </div>
 
-        <nav className={styles.column} aria-labelledby="footer-social-heading">
+        <nav className={`${styles.column} ${styles.follow}`} aria-labelledby="footer-social-heading">
           <h2 id="footer-social-heading">Follow us</h2>
           <ul className={styles.social}>
             <li>
@@ -55,7 +55,7 @@ export default function SiteFooter({ showNewsletter = false }: { showNewsletter?
           </ul>
         </nav>
 
-        <nav className={styles.column} aria-labelledby="footer-support-heading">
+        <nav className={`${styles.column} ${styles.support}`} aria-labelledby="footer-support-heading">
           <h2 id="footer-support-heading">Support</h2>
           <ul>
             <li><Link href="/shipping">{SHIPPING_LABEL}</Link></li>
@@ -65,7 +65,7 @@ export default function SiteFooter({ showNewsletter = false }: { showNewsletter?
           </ul>
         </nav>
 
-        <nav className={styles.column} aria-labelledby="footer-company-heading">
+        <nav className={`${styles.column} ${styles.company}`} aria-labelledby="footer-company-heading">
           <h2 id="footer-company-heading">Company</h2>
           <ul>
             <li><Link href="/story">Our story</Link></li>

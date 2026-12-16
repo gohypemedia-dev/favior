@@ -63,13 +63,17 @@ export function ProductPage({ product, shaker }: {
 
   const shakerColor = isNudeColor(selectedColor) ? "nude" : "black";
   const selectedShakerImage = shakerImages?.[shakerColor];
+  const uploadedShakerViews = shakerColor === "black" ? variant?.gallery?.slice(1) : undefined;
   const currentGallery = selectedShakerImage
     ? [
         selectedShakerImage,
-        ...shakerViews.map(({ file, label }) => ({
+        ...(uploadedShakerViews?.length ? uploadedShakerViews.map((src, index) => ({
+          src,
+          alt: `${selectedShakerImage.alt}, view ${index + 2}`,
+        })) : shakerViews.map(({ file, label }) => ({
           src: `/shaker-gallery/${shakerColor}-${file}.webp`,
           alt: `${selectedShakerImage.alt}, ${label}`,
-        })),
+        }))),
       ]
     : product.gallery;
   const colorPreviews = shakerImages && Object.fromEntries(product.colors.map(({ name }) => [

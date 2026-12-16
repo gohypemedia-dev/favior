@@ -45,7 +45,7 @@
 
 .heroTitle {
   margin: 0;
-  font-size: clamp(2rem, 5vw, 4.5rem);
+  font-size: clamp(1.625rem, 4vw, 3.5rem);
   font-weight: 700;
   line-height: 1.05;
   letter-spacing: -0.045em;
@@ -131,15 +131,10 @@
 
 .photo {
   position: relative;
-  aspect-ratio: 4 / 5;
-  overflow: hidden;
-  border: 1px solid #ececee;
-  border-radius: clamp(0.75rem, 1.5vw, 1.25rem);
-  background: #fafafa;
+  aspect-ratio: 1;
 }
 
 .productImage {
-  padding: clamp(0.375rem, 1.3vw, 1rem);
   object-fit: contain;
 }
 

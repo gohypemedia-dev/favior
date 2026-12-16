@@ -65,7 +65,7 @@ export function ProductGallery({ images, animateBottle = false }: { images: Prod
   return (
     <div className="w-full flex flex-col lg:flex-row gap-4 items-start">
       {/* DESKTOP VIEW: Left Vertical Thumbnails */}
-      <div className="hidden lg:flex flex-col gap-2.5 w-[76px] shrink-0 self-start">
+      <div className="scrollbar-hide hidden max-h-[calc(100vh-120px)] w-[76px] shrink-0 flex-col gap-2.5 self-start overflow-x-hidden overflow-y-auto p-0.5 lg:flex">
         {images.map((image, index) => {
           const isSelected = index === activeImageIndex;
           return (
@@ -73,15 +73,17 @@ export function ProductGallery({ images, animateBottle = false }: { images: Prod
               key={`${image.src}-thumb-desk-${index}`}
               type="button"
               onClick={() => handleThumbnailClick(index)}
-              className={`relative w-full aspect-square overflow-hidden rounded-xl bg-white transition-all duration-200 cursor-pointer border-2 ${
+              aria-label={`View image ${index + 1}`}
+              aria-pressed={isSelected}
+              className={`relative w-full shrink-0 aspect-square overflow-hidden rounded-xl bg-white transition-colors duration-200 cursor-pointer border-2 ${
                 isSelected
-                  ? "border-black opacity-100 scale-[1.02] shadow-xs"
+                  ? "border-black opacity-100 shadow-xs"
                   : "border-neutral-200/80 opacity-60 hover:opacity-100 hover:border-neutral-400"
               }`}
             >
               <Image
                 src={image.src}
-                alt={`View thumbnail ${index + 1}`}
+                alt=""
                 fill
                 sizes="76px"
                 className="object-contain p-1"
@@ -162,7 +164,7 @@ export function ProductGallery({ images, animateBottle = false }: { images: Prod
           <div
             className="w-full grid"
             style={{
-              gridTemplateColumns: `repeat(${Math.min(images.length, animateBottle ? 5 : 4)}, minmax(0, 60px))`,
+              gridTemplateColumns: `repeat(${Math.min(images.length, 5)}, minmax(0, 60px))`,
               justifyContent: "center",
               gap: "8px",
             }}
@@ -174,6 +176,8 @@ export function ProductGallery({ images, animateBottle = false }: { images: Prod
                   key={`${image.src}-thumb-mob-${index}`}
                   type="button"
                   onClick={() => handleThumbnailClick(index)}
+                  aria-label={`View image ${index + 1}`}
+                  aria-pressed={isSelected}
                   className={`relative w-full aspect-square overflow-hidden rounded-xl bg-white transition-all duration-200 cursor-pointer border-2 ${
                     isSelected
                       ? "border-black ring-2 ring-black/10 opacity-100 shadow-xs"
@@ -182,7 +186,7 @@ export function ProductGallery({ images, animateBottle = false }: { images: Prod
                 >
                   <Image
                     src={image.src}
-                    alt={`Thumbnail ${index + 1}`}
+                    alt=""
                     fill
                     sizes="60px"
                     className="object-contain p-1"

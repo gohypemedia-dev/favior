@@ -2,6 +2,7 @@
 
 import React, { createContext, useContext, useState, useEffect, useCallback } from "react";
 import { getFitnessProductDetails, getStorefrontProductName } from "@/lib/fitness-product-details";
+import { formatCompareAtPrice } from "@/lib/format-price";
 
 export interface WishlistItem {
   id: string; // Unique item ID
@@ -78,7 +79,8 @@ export function WishlistProvider({ children }: { children: React.ReactNode }) {
             parsed.map((item: WishlistItem) => {
               const details = getFitnessProductDetails(item.slug) ?? getFitnessProductDetails(item.productId);
               if (details) {
-                const { name, price, originalPrice } = details.card;
+                const { name, price } = details.card;
+                const originalPrice = formatCompareAtPrice(price, item.originalPrice) || undefined;
                 return { ...item, name, price, originalPrice, numericPrice: details.numericPrice };
               }
               const repairedPrice = parseNumericPrice(item.price);

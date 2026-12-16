@@ -1423,6 +1423,7 @@ body {
 .nav-category-links a {
   color: #252525;
   text-decoration: none;
+  font-family: var(--font-sans), 'Montserrat', sans-serif;
   font-size: 13px;
   font-weight: 600;
   letter-spacing: 0.03em;

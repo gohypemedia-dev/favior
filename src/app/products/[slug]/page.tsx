@@ -1,5 +1,5 @@
 import { RETURN_EXCHANGE_WINDOW_DAYS } from "@/lib/order-returns";
-import { formatINR } from "@/lib/format-price";
+import { formatCompareAtPrice, formatINR } from "@/lib/format-price";
 import type { Metadata } from "next";
 import { cache } from "react";
 import { notFound, redirect } from "next/navigation";
@@ -12,6 +12,7 @@ import SiteFooter from "@/components/SiteFooter";
 import { db } from "@/lib/db";
 import { getProductHighlights } from "@/lib/server/controllers/product-highlights.controller";
 import { isGymBagSlug } from "@/lib/gym-bag-product";
+import { getProductGallery } from "@/lib/product-gallery";
 import { getStorefrontProductName, getFitnessProductDetails, GYM_KIT_SLUG, GYM_TOWEL_SLUG, gymKitDetails } from "@/lib/fitness-product-details";
 import type { ProductDetail } from "@/components/product/productData";
 
@@ -76,11 +77,6 @@ const fetchDbProduct = cache(async (slug: string) => {
       mainImage: gymKitDetails.image,
       colors: [{ name: "Midnight Black", bgHex: "#111111" }],
       category: { title: "Bundles & Kits", slug: "bundles" },
-      media: [
-        { url: "/favior_pro_shaker_black.jpg", sortOrder: 0 },
-        { url: "/favior_heritage_duffle_bag.jpg", sortOrder: 1 },
-        { url: "/favior_luxury_towel.jpg", sortOrder: 2 },
-      ],
     };
   }
 
@@ -126,8 +122,7 @@ const fetchDbProduct = cache(async (slug: string) => {
 
 function mapToProductDetail(p: any): ProductDetail {
   const fitnessDetails = getFitnessProductDetails(p.slug);
-  const priceDisplay = formatINR(p.price);
-  const oldPriceDisplay = formatINR(p.oldPrice);
+  const priceDisplay = fitnessDetails?.card.price ?? formatINR(p.price);
 
   const isShaker =
     (p.slug && p.slug.toLowerCase().includes("shaker")) ||
@@ -148,27 +143,6 @@ function mapToProductDetail(p: any): ProductDetail {
         { name: "Stealth Black", value: "#111111" },
         { name: "Desert Nude", value: "#D2B48C" },
       ];
-
-  const shakerGallery = isNudeShaker
-    ? [
-        { src: "/favior_pro_shaker_nude.jpg", alt: "Favior Dune Shaker (700 mL)" },
-        { src: "/favior_pro_shaker_black.jpg", alt: "Favior Phantom Shaker (700 mL)" },
-      ]
-    : [
-        { src: "/favior_pro_shaker_black.jpg", alt: "Favior Phantom Shaker (700 mL)" },
-        { src: "/favior_pro_shaker_nude.jpg", alt: "Favior Dune Shaker (700 mL)" },
-      ];
-
-  const defaultGallery = [
-    { src: p.mainImage, alt: p.name },
-    ...(p.media || []).map((m: any) => ({ src: m.url, alt: p.name })),
-  ].filter((img: any) => Boolean(img.src));
-
-  const finalGallery = isShaker
-    ? shakerGallery
-    : defaultGallery.length > 0
-    ? defaultGallery
-    : [{ src: p.mainImage, alt: p.name }];
 
   const parsedColors = (p.colors || []).map((c: any) => ({
     name: c.name,
@@ -192,8 +166,8 @@ function mapToProductDetail(p: any): ProductDetail {
       { label: "Collections", href: "/all-products" },
       { label: getStorefrontProductName(p.name, p.slug) },
     ],
-    originalPrice: fitnessDetails ? "" : oldPriceDisplay,
-    price: fitnessDetails ? fitnessDetails.card.price : priceDisplay,
+    originalPrice: formatCompareAtPrice(priceDisplay, p.oldPrice),
+    price: priceDisplay,
     sold: fitnessDetails ? "" : p.verifiedBadge || `${p.reviewsCount || "150+"} Verified Orders`,
     rating: fitnessDetails ? "0" : (p.rating || 4.9).toString(),
     reviewsCount: fitnessDetails ? "0" : p.reviewsCount || "128",
@@ -222,7 +196,10 @@ function mapToProductDetail(p: any): ProductDetail {
     colorName: finalColors[0].name,
     colors: finalColors,
     sizes: fitnessDetails ? [] : p.sizes && p.sizes.length > 0 ? p.sizes : isShaker ? ["700ML"] : [],
-    gallery: fitnessDetails ? finalGallery.map((image: ProductDetail["gallery"][number]) => ({ ...image, alt: fitnessDetails.card.name })) : finalGallery,
+    gallery: getProductGallery(p).map((src, index) => ({
+      src,
+      alt: `${getStorefrontProductName(p.name, p.slug)}${index > 0 ? `, view ${index + 1}` : ""}`,
+    })),
     deliveryPerks: fitnessDetails ? [] : [
       { label: "Fast delivery", detail: "2-4 days", icon: "truck" },
       { label: "Easy exchange", detail: `${RETURN_EXCHANGE_WINDOW_DAYS} days`, icon: "exchange" },

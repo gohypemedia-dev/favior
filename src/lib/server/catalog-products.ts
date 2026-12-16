@@ -1,4 +1,4 @@
-import { formatINR, parsePriceNumber } from "@/lib/format-price";
+import { formatCompareAtPrice, formatINR, parsePriceNumber } from "@/lib/format-price";
 import "server-only";
 import { unstable_cache } from "next/cache";
 
@@ -7,11 +7,16 @@ import { db } from "@/lib/db";
 import { CATALOG_CACHE_TAG } from "@/lib/server/storefront-cache";
 import { getFitnessProductDetails, gymKitDetails, gymTowelDetails } from "@/lib/fitness-product-details";
 import { isGymBagSlug } from "@/lib/gym-bag-product";
+import { getProductGallery } from "@/lib/product-gallery";
 import { groupShakerProducts, isShakerCatalogSlug, SHAKER_PRICE, SHAKER_PRODUCT_SLUG } from "@/lib/shaker-product";
 
 export const loadCatalogProducts = unstable_cache(async (): Promise<CatalogItem[]> => {
   const products = await db.product.findMany({
-    include: { colors: true, category: { select: { slug: true } } },
+    include: {
+      colors: true,
+      category: { select: { slug: true } },
+      media: { orderBy: { sortOrder: "asc" }, select: { url: true } },
+    },
     orderBy: { createdAt: "desc" },
   });
 
@@ -32,12 +37,12 @@ export const loadCatalogProducts = unstable_cache(async (): Promise<CatalogItem[
       name: product.name,
       desc: product.description,
       price: formatINR(product.price),
-      originalPrice: product.oldPrice ? formatINR(product.oldPrice) : undefined,
+      originalPrice: formatCompareAtPrice(details?.card.price ?? product.price, product.oldPrice) || undefined,
       numericPrice: parsePriceNumber(product.price),
       rating: product.rating,
       reviews: parseInt(product.reviewsCount, 10) || 0,
       img: product.mainImage,
-      gallery: isShaker ? (isNude ? shakerGallery.reverse() : shakerGallery) : [product.mainImage],
+      gallery: isShaker ? (isNude ? shakerGallery.reverse() : shakerGallery) : getProductGallery(product),
       category,
       inStock: product.quantity > 0,
       quantity: product.quantity,

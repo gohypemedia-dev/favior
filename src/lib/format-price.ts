@@ -30,3 +30,15 @@ export function parsePriceNumber(value: string | number | null | undefined): num
   const num = Number(numericText);
   return Number.isFinite(num) ? num : 0;
 }
+
+export function formatCompareAtPrice(
+  price: string | number | null | undefined,
+  compareAtPrice: string | number | null | undefined,
+) {
+  const salePrice = parsePriceNumber(price);
+  const compareAtAmount = stripCurrencyPrefix(compareAtPrice ?? "").replaceAll(",", "");
+  if (!/^\d+(?:\.\d+)?$/.test(compareAtAmount)) return "";
+
+  const compareAt = Number(compareAtAmount);
+  return salePrice > 0 && Number.isFinite(compareAt) && compareAt > salePrice ? formatINR(compareAtPrice) : "";
+}

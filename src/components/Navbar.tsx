@@ -219,7 +219,7 @@ export default function Navbar({ loginHref = "/login", onLoginClick, collectionL
             <img
               src="/FAVIOR BLACK LOGO.png"
               alt="Favior Logo"
-              className="h-4 sm:h-6 md:h-7 max-w-[95px] sm:max-w-none w-auto object-contain"
+              className="h-[18px] sm:h-6 md:h-7 max-w-[105px] sm:max-w-none w-auto object-contain"
             />
           </Link>
 

@@ -17,14 +17,17 @@ function StorefrontShell({ children, announcement = false }: { children: ReactNo
 
 export function LoginFormSkeleton() {
   return (
-    <div role="status" className="grid min-h-[calc(100vh-70px)] w-full lg:grid-cols-2">
+    <div role="status" className="grid w-full lg:min-h-[calc(100svh-7.5rem)] lg:grid-cols-2">
       <span className="sr-only">Loading sign-in form</span>
       <div aria-hidden="true" className="order-1 grid content-center justify-items-center gap-4 px-5 pb-10 lg:order-0">
         <Skeleton className="h-[clamp(15rem,56vh,39rem)] w-full max-w-[42rem] rounded-none" />
         <Skeleton className="h-11 w-32 rounded-full" />
       </div>
-      <div aria-hidden="true" className="mx-auto flex w-full max-w-[508px] flex-col justify-center gap-6 px-6 py-[4.5rem]">
-        <Skeleton className="h-7 w-32" />
+      <div aria-hidden="true" className="mx-auto flex w-full max-w-[508px] flex-col justify-center gap-6 px-6 py-8 lg:py-12">
+        <div className="flex min-h-11 items-center justify-between gap-4">
+          <Skeleton className="h-7 w-32" />
+          <Skeleton className="h-4 w-24" />
+        </div>
         <Skeleton className="h-4 w-4/5" />
         {[0, 1].map((field) => (
           <div key={field} className="space-y-2">
