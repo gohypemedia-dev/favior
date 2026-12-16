@@ -358,7 +358,8 @@ async function HomeContent({ banners }: { banners: HomeBanners }) {
 
       {/* ── Build Your Kit: Interactive 3-Card Essentials Builder ── */}
       {kitBanner.isActive && (
-        <BuildYourKitSection
+        <div style={{ position: "sticky", top: 0, zIndex: 1 }}>
+          <BuildYourKitSection
           items={allProducts.map((p) => ({
             id: p.id,
             slug: p.slug || p.id,
@@ -370,9 +371,12 @@ async function HomeContent({ banners }: { banners: HomeBanners }) {
             quantity: p.quantity,
           }))}
         />
+        </div>
       )}
 
-      <GymEssentialsBanner />
+      <div style={{ position: "relative", zIndex: 10, boxShadow: "0 -24px 60px rgba(0, 0, 0, 0.14)" }}>
+        <GymEssentialsBanner />
+      </div>
 
 
 

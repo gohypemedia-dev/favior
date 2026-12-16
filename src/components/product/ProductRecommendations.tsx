@@ -159,6 +159,8 @@ export function ProductRecommendations({
         (r) =>
           r.id.toLowerCase() === fb.id.toLowerCase() ||
           (r.slug && fb.slug && r.slug.toLowerCase() === fb.slug.toLowerCase()) ||
+          (isGymBagSlug(r.slug) && isGymBagSlug(fb.slug)) ||
+          r.name.toLowerCase() === fb.name.toLowerCase() ||
           (r.href && fb.href && r.href.toLowerCase() === fb.href.toLowerCase())
       );
       if (!isAlreadyInResult) {
