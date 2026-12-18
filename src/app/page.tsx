@@ -89,6 +89,19 @@ export default async function Home() {
   const banners = listActiveBanners("all");
   return (
     <div className={intro.home}>
+      <div className={intro.entryLoader} aria-hidden="true">
+        <div className={intro.entryArch} />
+        <div className={intro.entryCover} />
+        <Image
+          className={intro.entryLogo}
+          src="/favior-intro-logo.webp"
+          alt=""
+          width={640}
+          height={163}
+          loading="eager"
+          unoptimized
+        />
+      </div>
       <AnnouncementBar />
       <Navbar />
       <Suspense fallback={<HomeHeroSkeleton />}>
@@ -357,25 +370,27 @@ async function HomeContent({ banners }: { banners: HomeBanners }) {
       )}
 
       {/* ── Build Your Kit: Interactive 3-Card Essentials Builder ── */}
-      {kitBanner.isActive && (
-        <div style={{ position: "sticky", top: 0, zIndex: 1 }}>
-          <BuildYourKitSection
-          items={allProducts.map((p) => ({
-            id: p.id,
-            slug: p.slug || p.id,
-            name: getStorefrontProductName(p.name, p.slug),
-            tagline: p.desc || "Built for daily training.",
-            price: p.price,
-            image: p.img || "/favior_pro_shaker_black.jpg",
-            hoverImage: hoverImages[p.slug ?? ""],
-            quantity: p.quantity,
-          }))}
-        />
-        </div>
-      )}
+      <div className={intro.kitTransition}>
+        {kitBanner.isActive && (
+          <div className={intro.kitSticky}>
+            <BuildYourKitSection
+              items={allProducts.map((p) => ({
+                id: p.id,
+                slug: p.slug || p.id,
+                name: getStorefrontProductName(p.name, p.slug),
+                tagline: p.desc || "Built for daily training.",
+                price: p.price,
+                image: p.img || "/favior_pro_shaker_black.jpg",
+                hoverImage: hoverImages[p.slug ?? ""],
+                quantity: p.quantity,
+              }))}
+            />
+          </div>
+        )}
 
-      <div style={{ position: "relative", zIndex: 10, boxShadow: "0 -24px 60px rgba(0, 0, 0, 0.14)" }}>
-        <GymEssentialsBanner />
+        <div className={intro.kitBanner}>
+          <GymEssentialsBanner />
+        </div>
       </div>
 
 
